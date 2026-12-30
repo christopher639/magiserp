@@ -1,0 +1,17 @@
+{
+  "name": "samge-school-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "run": "node --env-file-if-exists=.env api/server.mjs",
+    "dev": "node --env-file-if-exists=.env api/server.mjs",
+    "start": "node --env-file-if-exists=.env api/server.mjs",
+    "test": "node --test api/*.test.mjs",
+    "check": "node --check api/server.mjs && node --check api/database.mjs && node --check scripts/migrate-postgres.mjs",
+    "migrate:postgres": "node --env-file-if-exists=.env scripts/migrate-postgres.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}

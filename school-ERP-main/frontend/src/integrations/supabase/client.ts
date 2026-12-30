@@ -1,0 +1,1 @@
+export { azureApi as supabase } from "@/integrations/azure/client";

@@ -1,0 +1,160 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { azureApi } from "@/integrations/azure/client";
+import { useToast } from "@/hooks/use-toast";
+import { sendAdminNotificationSms } from "@/utils/adminNotificationSms";
+
+const fetchLearnersData = async (gradeId?: string, streamId?: string, status: string = "active") => {
+  const normalizedStatus = status?.trim().toLowerCase();
+
+  let query = azureApi
+    .from("learners")
+    .select(`
+      id,
+      admission_number,
+      first_name,
+      last_name,
+      gender,
+      status,
+      boarding_status,
+      enrollment_date,
+      current_grade_id,
+      current_stream_id,
+      parent_id,
+      house_id,
+      transport_route_id,
+      grades:current_grade_id (id, name, grade_level),
+      streams:current_stream_id (id, name),
+      parent:parent_id (id, first_name, last_name, phone),
+      house:house_id (id, name, color),
+      transport_route:transport_route_id (id, name, fee_amount)
+    `)
+    .order("created_at", { ascending: false })
+    .limit(2000);
+
+  if (gradeId) {
+    query = query.eq("current_grade_id", gradeId);
+  }
+
+  if (streamId) {
+    query = query.eq("current_stream_id", streamId);
+  }
+
+  if (normalizedStatus && normalizedStatus !== "all") {
+    query = query.or(
+      `status.eq.${normalizedStatus},status.eq.${normalizedStatus.charAt(0).toUpperCase() + normalizedStatus.slice(1)}`
+    );
+  }
+
+  const { data, error } = await query;
+
+  if (error) throw error;
+
+  const learnerRows = data || [];
+  if (!normalizedStatus || normalizedStatus === "all") {
+    return learnerRows;
+  }
+
+  return learnerRows.filter((learner: any) => {
+    const currentStatus = String(learner.status ?? "").trim().toLowerCase();
+    return currentStatus === normalizedStatus;
+  });
+};
+
+export function useLearners(gradeId?: string, streamId?: string, status: string = "active") {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: learners = [], isLoading: loading, refetch } = useQuery({
+    queryKey: ['learners', gradeId, streamId, status],
+    queryFn: () => fetchLearnersData(gradeId, streamId, status),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 30 * 60 * 1000, // 30 minutes
+  });
+
+
+  const addLearner = async (learnerData: any) => {
+    try {
+      const learnerToCreate = { ...learnerData };
+      let admissionNumber = String(learnerToCreate.admission_number ?? "").trim();
+
+      if (!admissionNumber) {
+        const { data: generatedAdmissionNumber, error: admissionNumberError } =
+          await azureApi.rpc("generate_admission_number");
+        if (admissionNumberError) throw admissionNumberError;
+        admissionNumber = String(generatedAdmissionNumber ?? "").trim();
+        if (!admissionNumber) throw new Error("Could not generate an admission number.");
+      }
+
+      learnerToCreate.admission_number = admissionNumber;
+      
+      // Create the auth user account for learner portal access
+      let userId = null;
+      const tempEmail = `${admissionNumber}@learner.temp`;
+      const { data: authData, error: authError } = await azureApi.auth.signUp({
+        email: tempEmail,
+        password: admissionNumber,
+        options: {
+          data: {
+            admission_number: admissionNumber,
+            is_learner: true,
+          }
+        }
+      });
+
+      if (authError) {
+        console.error("Error creating auth user:", authError);
+      } else if (authData.user) {
+        userId = authData.user.id;
+      }
+
+      const learnerInsertData = userId ? { ...learnerToCreate, user_id: userId } : learnerToCreate;
+      const { data, error } = await azureApi
+        .from("learners")
+        .insert([learnerInsertData])
+        .select()
+        .single();
+
+      if (error) throw error;
+      
+      if (data && userId) {
+        const { error: roleError } = await azureApi
+          .from("user_roles")
+          .insert({
+            user_id: userId,
+            role: "learner",
+          });
+        
+        if (roleError) {
+          console.error("Error creating user role:", roleError);
+        }
+      }
+      
+      toast({
+        title: "Success",
+        description: `Learner added successfully. Admission number: ${data.admission_number}. Use it as both username and password.`,
+      });
+
+      // Send admin notification SMS
+      if (data) {
+        sendAdminNotificationSms(
+          "new_learner",
+          `New learner enrolled: ${learnerData.first_name} ${learnerData.last_name} (${data.admission_number})`
+        );
+      }
+      
+      // Invalidate all learner queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ['learners'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
+      return data;
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  return { learners, loading, fetchLearners: refetch, addLearner };
+}
