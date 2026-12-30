@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Building2, GraduationCap, Home } from "lucide-react";
@@ -15,67 +16,119 @@ function getStatusColor(status?: string) {
   }
 }
 
-export default function LearnerProfileHero({ learnerDetails }: { learnerDetails: any }) {
+interface LearnerProfileHeroProps {
+  learnerDetails: any;
+  extraBadges?: ReactNode;
+  extraDetails?: ReactNode;
+  actions?: ReactNode;
+  personalInfo?: ReactNode;
+  summary?: ReactNode;
+  navigation?: ReactNode;
+}
+
+export default function LearnerProfileHero({
+  learnerDetails,
+  extraBadges,
+  extraDetails,
+  actions,
+  personalInfo,
+  summary,
+  navigation,
+}: LearnerProfileHeroProps) {
   const fullName = `${learnerDetails?.first_name || ""} ${learnerDetails?.last_name || ""}`.trim() || "Learner";
 
   return (
-    <div className="relative overflow-hidden rounded-xl bg-sidebar text-white p-4 sm:p-5 md:p-6 mb-5">
+    <div className="relative mb-5 overflow-hidden rounded-xl bg-sidebar p-4 text-white sm:p-5 md:p-6">
       <div className="absolute inset-0 opacity-10">
         <div className="absolute top-0 left-0 w-40 h-40 bg-white rounded-full -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute bottom-0 right-0 w-60 h-60 bg-white rounded-full translate-x-1/3 translate-y-1/3" />
         <div className="absolute top-1/2 right-1/4 w-20 h-20 bg-white rounded-full" />
       </div>
 
-      <div className="relative flex flex-row items-center gap-4 flex-nowrap">
-        <div className="relative flex-shrink-0">
-          <Avatar className="h-24 w-24 sm:h-28 sm:w-28 ring-4 ring-white/30 shadow-xl">
-            {learnerDetails?.photo_url ? (
-              <AvatarImage src={learnerDetails.photo_url} alt={fullName} className="object-cover" />
-            ) : (
-              <AvatarFallback className="text-3xl md:text-4xl bg-white/20 text-white font-bold backdrop-blur-sm">
-                {fullName
-                  .split(" ")
-                  .map((part) => part?.[0])
-                  .filter(Boolean)
-                  .slice(0, 2)
-                  .join("")}
-              </AvatarFallback>
-            )}
-          </Avatar>
+      <div className="relative flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col items-center gap-4 lg:flex-row lg:items-center">
+          <div className="relative flex-shrink-0">
+            <Avatar className="h-24 w-24 ring-4 ring-white/30 shadow-xl sm:h-28 sm:w-28">
+              {learnerDetails?.photo_url ? (
+                <AvatarImage src={learnerDetails.photo_url} alt={fullName} className="object-cover" />
+              ) : (
+                <AvatarFallback className="text-3xl md:text-4xl bg-white/20 text-white font-bold backdrop-blur-sm">
+                  {fullName
+                    .split(" ")
+                    .map((part) => part?.[0])
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .join("")}
+                </AvatarFallback>
+              )}
+            </Avatar>
 
-          {learnerDetails?.status && (
-            <Badge className={`absolute -bottom-2 left-1/2 -translate-x-1/2 ${getStatusColor(learnerDetails.status)} shadow-lg text-xs px-3`}>
-              {learnerDetails.status}
-            </Badge>
-          )}
-        </div>
-
-        <div className="min-w-0 flex-1 text-center md:text-left text-white">
-          <h1 className="text-lg sm:text-xl md:text-2xl font-bold leading-tight break-words mb-1">{fullName}</h1>
-          {learnerDetails?.admission_number && (
-            <p className="text-white/80 font-mono text-sm mb-3">#{learnerDetails.admission_number}</p>
-          )}
-
-          <div className="flex flex-wrap justify-center md:justify-start gap-2">
-            <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
-              <GraduationCap className="h-3.5 w-3.5 mr-1.5" />
-              {learnerDetails?.current_grade?.name || "N/A"}
-              {learnerDetails?.current_stream?.name ? ` • ${learnerDetails?.current_stream?.name}` : ""}
-            </Badge>
-            {learnerDetails?.house?.name && (
-              <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
-                <Home className="h-3.5 w-3.5 mr-1.5" />
-                {learnerDetails.house.name}
-              </Badge>
-            )}
-            {learnerDetails?.boarding_status && (
-              <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
-                <Building2 className="h-3.5 w-3.5 mr-1.5" />
-                {learnerDetails.boarding_status === "boarder" ? "Boarder" : "Day Scholar"}
+            {learnerDetails?.status && (
+              <Badge className={`absolute -bottom-2 left-1/2 -translate-x-1/2 ${getStatusColor(learnerDetails.status)} shadow-lg text-xs px-3`}>
+                {learnerDetails.status}
               </Badge>
             )}
           </div>
+
+          <div className="min-w-0 flex-1 text-center text-white lg:text-left">
+            <h1 className="mb-1 break-words text-lg font-bold leading-tight sm:text-xl md:text-2xl">{fullName}</h1>
+            {learnerDetails?.admission_number && (
+              <p className="mb-3 break-all font-mono text-sm text-white/80">#{learnerDetails.admission_number}</p>
+            )}
+
+            <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
+              {learnerDetails?.academic_stage && (
+                <Badge className="border-white/30 bg-white/20 text-white backdrop-blur-sm">
+                  Stage: {learnerDetails.academic_stage}
+                </Badge>
+              )}
+              <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
+                <GraduationCap className="h-3.5 w-3.5 mr-1.5" />
+                {learnerDetails?.current_grade?.name || "N/A"}
+                {learnerDetails?.current_stream?.name ? ` • ${learnerDetails?.current_stream?.name}` : ""}
+              </Badge>
+              {learnerDetails?.house?.name && (
+                <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
+                  <Home className="h-3.5 w-3.5 mr-1.5" />
+                  {learnerDetails.house.name}
+                </Badge>
+              )}
+              {learnerDetails?.boarding_status && (
+                <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
+                  <Building2 className="h-3.5 w-3.5 mr-1.5" />
+                  {learnerDetails.boarding_status === "boarder" ? "Boarder" : "Day Scholar"}
+                </Badge>
+              )}
+              {extraBadges}
+            </div>
+            {extraDetails}
+          </div>
+          {actions && (
+            <div className="flex w-full shrink-0 flex-wrap items-center justify-center gap-2 lg:w-auto lg:justify-end">
+              {actions}
+            </div>
+          )}
         </div>
+        {(personalInfo || summary) && (
+          <div className="grid gap-3 border-t border-white/20 pt-3 xl:grid-cols-2">
+            {personalInfo && (
+              <section className="min-w-0">
+                <h2 className="mb-1 text-[10px] font-semibold text-white/70">Personal information</h2>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-4">{personalInfo}</div>
+              </section>
+            )}
+            {summary && (
+              <section className="min-w-0">
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-4">{summary}</div>
+              </section>
+            )}
+          </div>
+        )}
+        {navigation && (
+          <div className="relative -mx-4 -mb-4 overflow-x-auto border-t border-white/20 px-4 py-2 sm:-mx-5 sm:px-5 md:-mx-6 md:px-6">
+            {navigation}
+          </div>
+        )}
       </div>
     </div>
   );

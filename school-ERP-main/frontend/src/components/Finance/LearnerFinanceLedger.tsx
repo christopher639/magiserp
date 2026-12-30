@@ -273,7 +273,7 @@ export default function LearnerFinanceLedger({
             </Button>
             <Button
               size="sm"
-              className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="h-8 text-xs"
               onClick={openPaymentForm}
             >
               <Wallet className="h-3.5 w-3.5 mr-1.5" /> Record payment
@@ -485,7 +485,7 @@ export default function LearnerFinanceLedger({
           <CardTitle className="text-sm font-semibold">Account Entries</CardTitle>
           <div className="flex items-center gap-2">
             {showPaymentAction && (
-              <Button size="sm" className="h-8 bg-emerald-600 text-xs text-white hover:bg-emerald-700" onClick={openPaymentForm}>
+              <Button size="sm" className="h-8 text-xs" onClick={openPaymentForm}>
                 <Wallet className="mr-1.5 h-3.5 w-3.5" /> Record payment
               </Button>
             )}

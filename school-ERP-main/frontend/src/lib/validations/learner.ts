@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+export const LEARNER_ACADEMIC_STAGES = [
+  "Kindergarten",
+  "Primary Stage",
+  "Middle School",
+  "High School",
+] as const;
+
 export const learnerSchema = z.object({
   // Basic Info
   firstName: z.string()
@@ -67,6 +74,10 @@ export const learnerSchema = z.object({
     .optional(),
   
   // Academic Info
+  academicStage: z.enum(LEARNER_ACADEMIC_STAGES, {
+    errorMap: () => ({ message: "Please select an academic stage" }),
+  }),
+
   gradeId: z.string()
     .min(1, "Please select a grade"),
   

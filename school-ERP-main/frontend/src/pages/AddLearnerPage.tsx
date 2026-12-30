@@ -16,7 +16,7 @@ import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { useTransportRoutes } from "@/hooks/useTransportRoutes";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
-import { learnerSchema } from "@/lib/validations/learner";
+import { learnerSchema, LEARNER_ACADEMIC_STAGES } from "@/lib/validations/learner";
 import { useVisitorAccess } from "@/hooks/useVisitorAccess";
 import { useAcademicPeriods } from "@/hooks/useAcademicPeriods";
 import { LearnerOtherPaymentsSelector } from "@/components/LearnerOtherPaymentsSelector";
@@ -72,6 +72,7 @@ interface FormData {
   parentRelationship: string;
   
   // Academic Info
+  academicStage: string;
   gradeId: string;
   streamId: string;
   enrollmentDate: string;
@@ -122,6 +123,7 @@ export default function AddLearnerPage() {
     parentOccupation: "",
     parentAddress: "",
     parentRelationship: "",
+    academicStage: "",
     gradeId: "",
     streamId: "",
     enrollmentDate: new Date().toISOString().split('T')[0],
@@ -161,6 +163,7 @@ export default function AddLearnerPage() {
         setFormData({
           ...parsed,
           admissionNumber: parsed.admissionNumber || "",
+          academicStage: parsed.academicStage || "",
           photoFile: null,
         });
         if (parsed.photoPreview) {
@@ -229,6 +232,7 @@ export default function AddLearnerPage() {
       parentOccupation: "",
       parentAddress: "",
       parentRelationship: "",
+      academicStage: "",
       gradeId: "",
       streamId: "",
       enrollmentDate: new Date().toISOString().split('T')[0],
@@ -401,7 +405,7 @@ export default function AddLearnerPage() {
         setCurrentTab("previous");
       } else if (['medicalInfo', 'allergies', 'emergencyContact', 'emergencyPhone'].includes(firstError.path[0]?.toString())) {
         setCurrentTab("medical");
-      } else if (["firstName", "lastName", "dateOfBirth", "gender"].includes(firstError.path[0]?.toString())) {
+      } else if (["firstName", "lastName", "dateOfBirth", "gender", "academicStage"].includes(firstError.path[0]?.toString())) {
         setCurrentTab("basicA");
       } else {
         setCurrentTab("basicB");
@@ -471,6 +475,7 @@ export default function AddLearnerPage() {
         gender: formData.gender,
         current_grade_id: formData.gradeId,
         current_stream_id: formData.streamId,
+        academic_stage: formData.academicStage,
         photo_url: photoUrl,
         parent_id: parentId,
         enrollment_date: formData.enrollmentDate,
@@ -828,6 +833,23 @@ export default function AddLearnerPage() {
                         value={formData.admissionNumber}
                         onChange={(e) => setFormData({ ...formData, admissionNumber: e.target.value })}
                       />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="academicStage">Academic Stage *</Label>
+                      <Select
+                        value={formData.academicStage}
+                        onValueChange={(value) => setFormData({ ...formData, academicStage: value })}
+                        required
+                      >
+                        <SelectTrigger id="academicStage">
+                          <SelectValue placeholder="Select academic stage" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {LEARNER_ACADEMIC_STAGES.map((stage) => (
+                            <SelectItem key={stage} value={stage}>{stage}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="dateOfBirth">Date of Birth *</Label>

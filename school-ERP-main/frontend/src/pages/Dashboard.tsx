@@ -74,7 +74,7 @@ const Dashboard = () => {
       value: loading ? (
         "..."
       ) : (
-        <span className="text-base">
+        <span className="text-sm sm:text-base">
           {stats.totalLearners} Active • {stats.inactiveLearners} Inactive • {stats.totalAlumni} Alumni
         </span>
       ),
@@ -84,7 +84,7 @@ const Dashboard = () => {
     {
       title: "Grades & Streams",
       value: loading ? "..." : (
-        <span className="text-base">
+        <span className="text-sm sm:text-base">
           {stats.activeGrades} Grades • {stats.activeStreams} Streams
         </span>
       ),
@@ -94,7 +94,7 @@ const Dashboard = () => {
     {
       title: "Total Teachers",
       value: loading ? "..." : (
-        <span className="text-base">
+        <span className="text-sm sm:text-base">
           {stats.totalTeachers} Teachers
         </span>
       ),
@@ -211,14 +211,16 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Stats Grid - one row on large screens */}
-        <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
+        {/* Keep stat cards readable until there is room for four columns. */}
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 2xl:grid-cols-4">
           {statsDisplay.map((stat) => (
-            <div key={stat.title}>
+            <div key={stat.title} className="min-w-0">
               <StatCard {...stat} />
             </div>
           ))}
-          <AttendanceStatCard />
+          <div className="min-w-0">
+            <AttendanceStatCard />
+          </div>
         </div>
 
 

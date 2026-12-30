@@ -220,14 +220,14 @@ export function TeacherPortalLayout() {
         <div className="flex-1 flex flex-col min-h-screen min-w-0 overflow-x-hidden">
           {/* Fixed Header */}
           <header className="fixed top-0 left-0 right-0 md:left-auto z-50 w-full border-b border-border/30 bg-card/70 backdrop-blur-lg supports-[backdrop-filter]:bg-card/60">
-            <div className="flex h-14 md:h-16 items-center justify-between px-4 md:px-6 gap-4 w-full">
+            <div className="flex h-14 md:h-16 lg:h-20 items-center justify-between px-4 md:px-6 gap-4 w-full">
               {/* Left - Sidebar Trigger (mobile) and School Logo */}
               <div className="flex items-center gap-2 md:gap-4 min-w-0 flex-1">
                 <SidebarTrigger className="md:hidden flex-shrink-0 bg-transparent p-0 hover:bg-transparent">
                   <Menu className="!h-7 !w-7" />
                 </SidebarTrigger>
 
-                <div className="h-9 w-9 md:h-10 md:w-10 lg:h-14 lg:w-14 overflow-hidden flex-shrink-0 bg-background/20">
+                <div className="h-9 w-9 md:h-10 md:w-10 lg:h-16 lg:w-16 overflow-hidden flex-shrink-0 bg-background/20">
                   <img
                     src={schoolLogo}
                     alt="School Logo"
@@ -300,7 +300,7 @@ export function TeacherPortalLayout() {
           </header>
 
           {/* Main Content */}
-          <main className="flex-1 mb-14 md:mb-0 overflow-x-hidden overflow-y-auto pt-14 md:pt-16">
+          <main className="flex-1 mb-14 md:mb-0 overflow-x-hidden overflow-y-auto pt-14 md:pt-16 lg:pt-20">
             <div className="max-w-6xl mx-auto px-2 sm:px-3 md:px-4 py-2 md:py-4">
               <Outlet context={{ teacher }} />
             </div>

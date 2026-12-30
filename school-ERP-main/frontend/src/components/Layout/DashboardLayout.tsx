@@ -477,7 +477,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         />
         {/* Top Header - Full Width at the very top */}
         <header className={cn(
-          "sticky top-0 z-40 flex h-14 md:h-16 shrink-0 items-center gap-2 md:gap-3 border-b px-2 sm:px-3 md:px-6 w-full relative",
+          "sticky top-0 z-40 flex h-14 md:h-16 lg:h-20 shrink-0 items-center gap-2 md:gap-3 border-b px-2 sm:px-3 md:px-6 w-full relative",
           getTopbarClass()
         )}>
           <SidebarTrigger className="lg:hidden bg-transparent p-0 hover:bg-transparent">
@@ -486,7 +486,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           
           {/* School Logo and Name */}
           <div className="flex items-center gap-2 min-w-0 sm:justify-center md:justify-start">
-            <div className="h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 overflow-hidden flex-shrink-0">
+            <div className="h-10 w-10 md:h-12 md:w-12 lg:h-16 lg:w-16 overflow-hidden flex-shrink-0">
               <img
                 src={schoolLogo}
                 alt="School Logo"

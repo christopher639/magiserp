@@ -355,11 +355,11 @@ const Parents = () => {
                     <table className="w-full table-fixed text-sm">
                       <thead className="border-b border-border bg-muted/50 sticky top-0 z-10">
                         <tr className="text-left font-medium text-muted-foreground">
-                          <th className="w-12 px-1 py-2 sm:w-16 sm:px-2">Photo</th>
-                          <th className="px-1 py-2 sm:px-2">Name</th>
-                          <th className="hidden w-[118px] px-1 py-2 sm:table-cell sm:w-[180px] sm:px-2">Phone</th>
-                          <th className="w-[76px] px-1 py-2 sm:w-[100px] sm:px-2">Status</th>
-                          <th className="w-[78px] px-1 py-2 text-right sm:w-[100px] sm:px-2">Profile</th>
+                          <th className="w-1/4 px-1 py-2 text-center sm:w-1/5 sm:px-2">Photo</th>
+                          <th className="w-1/4 px-1 py-2 sm:w-1/5 sm:px-2">Name</th>
+                          <th className="hidden px-1 py-2 sm:table-cell sm:w-1/5 sm:px-2">Phone</th>
+                          <th className="w-1/4 px-1 py-2 text-center sm:w-1/5 sm:px-2">Status</th>
+                          <th className="w-1/4 px-1 py-2 text-center sm:w-1/5 sm:px-2">Profile</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border">
@@ -371,7 +371,7 @@ const Parents = () => {
                           >
                             <td className="px-1 py-1.5 sm:px-2">
                               <div
-                                className={`h-7 w-7 rounded-full flex items-center justify-center text-white text-xs font-bold ${getAvatarColor(
+                                className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white ${getAvatarColor(
                                   parent.first_name,
                                   parent.last_name
                                 )}`}
@@ -387,15 +387,15 @@ const Parents = () => {
                             <td className="hidden px-1 py-1.5 sm:table-cell sm:px-2">
                               <span className="block truncate text-foreground text-sm">{parent.phone || "N/A"}</span>
                             </td>
-                            <td className="px-1 py-1.5 sm:px-2">
+                            <td className="px-1 py-1.5 text-center sm:px-2">
                               <Badge variant="secondary" className="text-xs">Active</Badge>
                             </td>
-                            <td className="px-1 py-1.5 text-right sm:px-2">
-                              <div className="flex items-center justify-end">
+                            <td className="px-1 py-1.5 sm:px-2">
+                              <div className="flex flex-col items-center justify-center sm:flex-row sm:justify-end">
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="h-8 w-8"
+                                  className="h-7 w-7 sm:h-8 sm:w-8"
                                   aria-label="Message parent"
                                   title="Message parent"
                                   onClick={(e) => {
@@ -408,7 +408,7 @@ const Parents = () => {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="h-8 px-2 text-xs"
+                                  className="h-7 px-1 text-[10px] sm:h-8 sm:px-2 sm:text-xs"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     navigate(`/parents/${parent.id}`);

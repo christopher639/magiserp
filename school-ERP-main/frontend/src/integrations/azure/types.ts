@@ -1938,6 +1938,7 @@ export type Database = {
       learners: {
         Row: {
           admission_number: string
+          academic_stage: string | null
           allergies: string | null
           assessment_number: string | null
           birth_certificate_number: string | null
@@ -1977,6 +1978,7 @@ export type Database = {
         }
         Insert: {
           admission_number?: string
+          academic_stage?: string | null
           allergies?: string | null
           assessment_number?: string | null
           birth_certificate_number?: string | null
@@ -2016,6 +2018,7 @@ export type Database = {
         }
         Update: {
           admission_number?: string
+          academic_stage?: string | null
           allergies?: string | null
           assessment_number?: string | null
           birth_certificate_number?: string | null

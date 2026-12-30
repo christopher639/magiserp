@@ -1137,15 +1137,17 @@ export default function LearnerDashboard() {
       )}
 
       {tableData.length === 0 && (
-        <Card className="border-dashed lg:mx-auto lg:w-full lg:max-w-2xl">
-          <CardContent className="py-12 text-center lg:flex lg:min-h-[40vh] lg:flex-col lg:items-center lg:justify-center">
-            <BarChart3 className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
-            <p className="font-semibold">No marks found</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              No marks are available for the selected grade, term, and exam.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="col-span-full flex min-h-[50vh] items-center justify-center">
+          <Card className="w-full max-w-2xl border-dashed">
+            <CardContent className="py-12 text-center">
+              <BarChart3 className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
+              <p className="font-semibold">No marks found</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                No marks are available for the selected grade, term, and exam.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
       )}
       </div>
     </div>

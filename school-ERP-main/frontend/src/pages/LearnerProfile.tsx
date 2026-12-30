@@ -25,6 +25,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { useExamTypes } from "@/hooks/useExamTypes";
 import { useGrades } from "@/hooks/useGrades";
+import LearnerProfileHero from "@/components/LearnerProfileHero";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator,
@@ -45,7 +46,7 @@ const SectionCard = ({
 }: {
   title: string; icon?: any; action?: React.ReactNode; children: React.ReactNode; className?: string;
 }) => (
-  <Card className={`rounded-2xl border border-border/70 shadow-sm bg-card ${className}`}>
+  <Card className={`rounded-2xl border border-border/70 bg-card ${className}`}>
     <CardHeader className="pb-3 flex-row items-center justify-between space-y-0">
       <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
         {Icon && <Icon className="h-4 w-4" style={{ color: BRAND_PRIMARY }} />}
@@ -60,14 +61,14 @@ const SectionCard = ({
 const KpiTile = ({
   label, value, icon: Icon, tint,
 }: { label: string; value: React.ReactNode; icon: any; tint: string }) => (
-  <div className="rounded-xl border border-border/60 p-3 bg-card">
+  <div className="min-w-0 rounded-xl border border-border/60 p-3 bg-card">
     <div className="flex items-center gap-2 mb-1.5">
-      <div className={`h-7 w-7 rounded-lg flex items-center justify-center ${tint}`}>
+      <div className={`h-7 w-7 shrink-0 rounded-lg flex items-center justify-center ${tint}`}>
         <Icon className="h-3.5 w-3.5" />
       </div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="min-w-0 break-words text-xs font-medium text-muted-foreground">{label}</p>
     </div>
-    <p className="text-lg font-bold text-foreground leading-tight">{value}</p>
+    <p className="break-words text-lg font-bold text-foreground leading-tight">{value}</p>
   </div>
 );
 
@@ -89,7 +90,7 @@ const AttendanceDonut = ({ percent }: { percent: number }) => {
       </ResponsiveContainer>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-xl font-bold text-foreground">{percent}%</span>
-        <span className="text-xs text-muted-foreground uppercase tracking-wide">Present</span>
+        <span className="text-xs font-medium text-muted-foreground">Present</span>
       </div>
     </div>
   );
@@ -125,14 +126,6 @@ const LearnerProfile = () => {
   });
 
   const att = attendance || { present: 0, absent: 0, late: 0, total: 0, percent: 0 };
-
-  const calculateAge = (dob: string) => {
-    const b = new Date(dob); const t = new Date();
-    let a = t.getFullYear() - b.getFullYear();
-    const m = t.getMonth() - b.getMonth();
-    if (m < 0 || (m === 0 && t.getDate() < b.getDate())) a--;
-    return a;
-  };
 
   // Academic aggregates
   const academicSummary = React.useMemo(() => {
@@ -426,124 +419,9 @@ const LearnerProfile = () => {
         <nav className="flex items-center text-xs sm:text-sm text-muted-foreground gap-1.5 flex-wrap">
           <Link to="/" className="hover:text-foreground">Dashboard</Link>
           <ChevronRight className="h-3.5 w-3.5" />
-          <Link to="/learners" className="hover:text-foreground">Learners</Link>
-          <ChevronRight className="h-3.5 w-3.5" />
-          <span className="text-foreground font-medium">Learner Profile</span>
+          <Link to="/learners" className="font-medium text-foreground">Learners</Link>
         </nav>
 
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Learner Profile</h1>
-
-        {/* ============ HEADER PROFILE CARD ============ */}
-        {activeTab === "overview" && (
-        <Card className="rounded-2xl border border-border/70 shadow-sm overflow-hidden">
-          <div className="h-20 sm:h-24" style={{ background: "linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-glow)) 100%)" }} />
-          <CardContent className="p-4 sm:p-6 -mt-12 sm:-mt-14">
-            <div className="flex flex-col lg:flex-row lg:items-end gap-5 lg:gap-6">
-              {/* Left: photo + identity */}
-              <div className="flex flex-col sm:flex-row sm:items-end gap-4 flex-1 min-w-0">
-                <div className="shrink-0">
-                  {learner.photo_url ? (
-                    <img src={learner.photo_url} alt={fullName}
-                      className="h-24 w-24 sm:h-28 sm:w-28 rounded-full object-cover border-4 border-card shadow-md bg-card" />
-                  ) : (
-                    <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 border-card shadow-md bg-muted flex items-center justify-center">
-                      <span className="text-2xl font-semibold text-muted-foreground">
-                        {learner.first_name[0]}{learner.last_name[0]}
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="min-w-0 sm:pb-1">
-                  <h2 className="text-xl sm:text-2xl font-bold text-foreground truncate">{fullName}</h2>
-                  <p className="text-sm text-muted-foreground font-mono mt-0.5">
-                    Adm No: <span className="text-foreground font-semibold">{learner.admission_number}</span>
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-blue-200 rounded-md">
-                      {learner.current_grade?.name || "N/A"}
-                      {learner.current_stream?.name && ` · ${learner.current_stream.name}`}
-                    </Badge>
-                    <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-amber-200 rounded-md capitalize">
-                      {learner.boarding_status === "boarder" ? "Boarding" : "Day Scholar"}
-                    </Badge>
-                    <Badge className={`rounded-md capitalize ${
-                      learner.status === "active"
-                        ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-emerald-200"
-                        : "bg-red-100 text-red-700 hover:bg-red-100 border-red-200"
-                    }`}>
-                      {learner.status === "active" ? "Active" : "Inactive"}
-                    </Badge>
-                    <Badge
-                      className={`rounded-md ${
-                        (learner.feeInfo?.totalBalance || 0) > 0
-                          ? "bg-red-100 text-red-700 hover:bg-red-100 border-red-200"
-                          : "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-emerald-200"
-                      }`}
-                    >
-                      <CreditCard className="h-3 w-3 mr-1" />
-                      {(learner.feeInfo?.totalBalance || 0) > 0
-                        ? `Owes ${formatCurrency(learner.feeInfo?.totalBalance || 0)}`
-                        : "Fees Cleared"}
-                    </Badge>
-                  </div>
-                  {(learner as any).status_changed_at && (
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      {learner.status === "active" ? "Active since" : "Inactive since"}{" "}
-                      <span className="font-medium text-foreground">
-                        {new Date((learner as any).status_changed_at).toLocaleString("en-KE", {
-                          day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
-                        })}
-                      </span>
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Right: school logo + actions */}
-              <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-3 lg:pb-1">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  {schoolInfo?.logo_url ? (
-                    <img src={schoolInfo.logo_url} alt="School" className="h-10 w-10 rounded-md object-contain bg-card border border-border p-1" />
-                  ) : (
-                    <div className="h-10 w-10 rounded-md flex items-center justify-center" style={{ background: BRAND_PRIMARY }}>
-                      <School className="h-5 w-5 text-white" />
-                    </div>
-                  )}
-                  <div className="hidden sm:block">
-                    <p className="text-xs font-semibold text-foreground leading-tight">{schoolInfo?.school_name || "MAGIS SCHOOL"}</p>
-                    <p className="text-xs text-muted-foreground">Learner Management</p>
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <Button onClick={() => setEditDialogOpen(true)} size="sm" style={{ background: BRAND_PRIMARY }} className="text-white hover:opacity-90 gap-1.5">
-                    <Edit className="h-3.5 w-3.5" /> Edit Profile
-                  </Button>
-                  <Button onClick={() => window.print()} size="sm" variant="outline" className="gap-1.5">
-                    <Printer className="h-3.5 w-3.5" /> Print
-                  </Button>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button size="sm" variant="outline" className="px-2"><MoreHorizontal className="h-4 w-4" /></Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => setPromotionHistoryOpen(true)}>
-                        <History className="h-4 w-4 mr-2" /> Promotion History
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => { setActiveTab("security"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-                        <KeyRound className="h-4 w-4 mr-2" /> Change Password
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem asChild><Link to="/learners">Back to Learners</Link></DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        )}
-
-        {/* ============ TABS ============ */}
         <Tabs
           value={activeTab}
           onValueChange={(v) => {
@@ -552,49 +430,145 @@ const LearnerProfile = () => {
           }}
           className="w-full"
         >
-          <div className="-mx-3 sm:mx-0 overflow-x-auto scrollbar-visible">
-            <TabsList className="w-max min-w-full justify-start h-auto p-0 bg-transparent border-b border-border rounded-none gap-1 sm:gap-2 px-3 sm:px-0">
-              {[
-                { v: "overview", l: "Overview" },
-                { v: "academics", l: "Academics" },
-                { v: "attendance", l: "Attendance" },
-                { v: "fees", l: "Fees" },
-                { v: "documents", l: "Documents" },
-                { v: "timeline", l: "Timeline" },
-                { v: "security", l: "Security" },
-              ].map((t) => (
-                <TabsTrigger
-                  key={t.v}
-                  value={t.v}
-                  className="shrink-0 rounded-none border-b-2 border-transparent bg-transparent px-3 sm:px-4 pb-2.5 pt-2 text-sm font-medium text-muted-foreground data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:bg-transparent whitespace-nowrap"
-                  style={{ ["--tw-border-opacity" as any]: 1 } as any}
-                >
-                  <span className="data-[state=active]:border-b-2" style={{ borderColor: BRAND_PRIMARY }}>{t.l}</span>
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
 
+        {/* ============ HEADER PROFILE CARD ============ */}
+          <LearnerProfileHero
+            learnerDetails={learner}
+            extraBadges={
+              <Badge className="border-white/30 bg-white/20 text-white backdrop-blur-sm">
+                <CreditCard className="mr-1 h-3 w-3" />
+                {(learner.feeInfo?.totalBalance || 0) > 0
+                  ? `Owes ${formatCurrency(learner.feeInfo?.totalBalance || 0)}`
+                  : "Fees Cleared"}
+              </Badge>
+            }
+            extraDetails={
+              (learner as any).status_changed_at && (
+                <p className="mt-2 text-xs text-white/75">
+                  {learner.status === "active" ? "Active since" : "Inactive since"}{" "}
+                  <span className="font-medium text-white">
+                    {new Date((learner as any).status_changed_at).toLocaleString("en-KE", {
+                      day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+                    })}
+                  </span>
+                </p>
+              )
+            }
+            personalInfo={
+              <>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium text-white/65">Date of Birth</p>
+                  <p className="break-words text-sm font-semibold text-white">
+                    {learner.date_of_birth ? new Date(learner.date_of_birth).toLocaleDateString() : "—"}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium text-white/65">Gender</p>
+                  <p className="break-words text-sm font-semibold capitalize text-white">{learner.gender || "—"}</p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium text-white/65">Parent / Guardian</p>
+                  <p className="break-words text-sm font-semibold text-white">
+                    {[learner.parent?.first_name, learner.parent?.last_name].filter(Boolean).join(" ") || "—"}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium text-white/65">Parent Phone</p>
+                  <p className="break-all text-sm font-semibold text-white">{learner.parent?.phone || "—"}</p>
+                </div>
+              </>
+            }
+            summary={
+              <>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium uppercase tracking-wide text-white/65">Attendance</p>
+                  <p className="break-words text-sm font-semibold text-white">{att.percent}%</p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium uppercase tracking-wide text-white/65">Fee Balance</p>
+                  <p className="break-words text-sm font-semibold text-white">{formatCurrency(learner.feeInfo?.currentYearBalance || 0)}</p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium uppercase tracking-wide text-white/65">Average Score</p>
+                  <p className="break-words text-sm font-semibold text-white">{academicSummary.avg || 0}%</p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium uppercase tracking-wide text-white/65">Subjects</p>
+                  <p className="break-words text-sm font-semibold text-white">{academicSummary.subjects.length}</p>
+                </div>
+              </>
+            }
+            actions={
+              <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:items-end">
+                <div className="flex items-center gap-2 text-xs text-sidebar-foreground">
+                  {schoolInfo?.logo_url ? (
+                    <img src={schoolInfo.logo_url} alt="School" className="h-10 w-10 rounded-md border border-white/30 bg-white p-1 object-contain" />
+                  ) : (
+                    <div className="flex h-10 w-10 items-center justify-center rounded-md bg-white/15">
+                      <School className="h-5 w-5 text-white" />
+                    </div>
+                  )}
+                  <div className="hidden sm:block">
+                    <p className="text-xs font-semibold leading-tight text-white">{schoolInfo?.school_name || "MAGIS SCHOOL"}</p>
+                    <p className="text-xs text-white/70">Learner Management</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap justify-center gap-2 sm:justify-end">
+                  <Button onClick={() => setEditDialogOpen(true)} size="sm" className="gap-1.5 bg-white text-sidebar hover:bg-white/90 hover:text-sidebar">
+                    <Edit className="h-3.5 w-3.5" /> Edit Profile
+                  </Button>
+                  <Button onClick={() => window.print()} size="sm" variant="outline" className="gap-1.5 border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white">
+                    <Printer className="h-3.5 w-3.5" /> Print
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button size="sm" variant="outline" className="border-white/40 bg-white/10 px-2 text-white hover:bg-white/20 hover:text-white">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => setPromotionHistoryOpen(true)}>
+                        <History className="mr-2 h-4 w-4" /> Promotion History
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => { setActiveTab("security"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+                        <KeyRound className="mr-2 h-4 w-4" /> Change Password
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild><Link to="/learners">Back to Learners</Link></DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </div>
+            }
+            navigation={
+              <TabsList className="flex h-auto min-w-max w-full justify-start gap-1 bg-transparent p-0">
+                {[
+                  { v: "overview", l: "Overview" },
+                  { v: "academics", l: "Academics" },
+                  { v: "attendance", l: "Attendance" },
+                  { v: "fees", l: "Fees" },
+                  { v: "documents", l: "Documents" },
+                  { v: "timeline", l: "Timeline" },
+                  { v: "security", l: "Security" },
+                ].map((tab) => (
+                  <TabsTrigger
+                    key={tab.v}
+                    value={tab.v}
+                    className="shrink-0 rounded-md px-3 py-2 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white data-[state=active]:bg-white data-[state=active]:text-sidebar data-[state=active]:shadow-sm"
+                  >
+                    {tab.l}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            }
+          />
+
+        {/* ============ TABS ============ */}
           {/* ============ OVERVIEW (65 / 35 layout) ============ */}
           <TabsContent value="overview" className="mt-6">
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] gap-6">
               {/* ============ LEFT COLUMN ============ */}
               <div className="space-y-6 min-w-0">
-                {/* Personal Information */}
-                <SectionCard title="Personal Information" icon={User}>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
-                    <InfoRow label="Full Name" value={fullName} />
-                    <InfoRow label="Gender" value={<span className="capitalize">{learner.gender}</span>} />
-                    <InfoRow label="Date of Birth" value={`${new Date(learner.date_of_birth).toLocaleDateString()} (${calculateAge(learner.date_of_birth)} yrs)`} />
-                    <InfoRow label="Admission Number" value={learner.admission_number} />
-                    <InfoRow label="Nationality" value={(learner as any).nationality || "Kenyan"} />
-                    <InfoRow label="Religion" value={(learner as any).religion || "—"} />
-                    <InfoRow label="Student Email" value={(learner as any).email || "—"} />
-                    <InfoRow label="Phone Number" value={(learner as any).phone || "—"} />
-                    <InfoRow label="Address" value={(learner as any).address || "—"} />
-                  </div>
-                </SectionCard>
-
                 {/* Parent / Guardian */}
                 <SectionCard
                   title="Parent / Guardian Information"
@@ -635,21 +609,21 @@ const LearnerProfile = () => {
                   <div className="flex flex-col sm:flex-row items-center gap-6">
                     <AttendanceDonut percent={att.percent} />
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
-                      <div className="rounded-xl bg-emerald-50 p-3 text-center">
-                        <p className="text-lg font-bold text-emerald-700">{att.present}</p>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700/70">Present</p>
+                      <div className="text-center">
+                        <p className="text-lg font-bold text-foreground">{att.present}</p>
+                        <p className="text-xs font-medium text-muted-foreground">Present</p>
                       </div>
-                      <div className="rounded-xl bg-red-50 p-3 text-center">
-                        <p className="text-lg font-bold text-red-700">{att.absent}</p>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-red-700/70">Absent</p>
+                      <div className="text-center">
+                        <p className="text-lg font-bold text-foreground">{att.absent}</p>
+                        <p className="text-xs font-medium text-muted-foreground">Absent</p>
                       </div>
-                      <div className="rounded-xl bg-amber-50 p-3 text-center">
-                        <p className="text-lg font-bold text-amber-700">{att.late}</p>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-amber-700/70">Late</p>
+                      <div className="text-center">
+                        <p className="text-lg font-bold text-foreground">{att.late}</p>
+                        <p className="text-xs font-medium text-muted-foreground">Late</p>
                       </div>
-                      <div className="rounded-xl bg-muted p-3 text-center">
+                      <div className="text-center">
                         <p className="text-lg font-bold text-foreground">{att.total}</p>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Total Days</p>
+                        <p className="text-xs font-medium text-muted-foreground">Total Days</p>
                       </div>
                     </div>
                   </div>
@@ -694,33 +668,6 @@ const LearnerProfile = () => {
 
               {/* ============ RIGHT COLUMN ============ */}
               <div className="space-y-6 min-w-0">
-                {/* Learner Summary */}
-                <SectionCard title="Learner Summary" icon={GraduationCap}>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-4">
-                    <InfoRow label="Current Class" value={learner.current_grade?.name || "—"} />
-                    <InfoRow label="Stream" value={learner.current_stream?.name || "—"} />
-                    <InfoRow label="House" value={learner.house?.name || "—"} />
-                    <InfoRow label="Admission Date" value={new Date(learner.enrollment_date).toLocaleDateString()} />
-                    <InfoRow label="Student ID" value={<span className="font-mono text-sm">{learner.id.slice(0, 8).toUpperCase()}</span>} />
-                    <InfoRow label="Status" value={
-                      <Badge className={`rounded-md capitalize ${
-                        learner.status === "active"
-                          ? "bg-emerald-100 text-emerald-700 border-emerald-200"
-                          : "bg-red-100 text-red-700 border-red-200"
-                      }`}>
-                        {learner.status === "active" ? "Active" : "Inactive"}
-                      </Badge>
-                    } />
-                    <InfoRow label="Status Changed" value={
-                      (learner as any).status_changed_at
-                        ? new Date((learner as any).status_changed_at).toLocaleString("en-KE", {
-                            day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
-                          })
-                        : "—"
-                    } />
-                  </div>
-                </SectionCard>
-
                 {/* Academic Performance */}
                 <SectionCard
                   title="Academic Performance"
@@ -728,13 +675,13 @@ const LearnerProfile = () => {
                   action={<Button variant="ghost" size="sm" className="text-xs h-7" style={{ color: BRAND_PRIMARY }}>Full Report</Button>}
                 >
                   <div className="grid grid-cols-2 gap-3 mb-4">
-                    <div className="rounded-xl p-3 text-white" style={{ background: BRAND_PRIMARY }}>
-                      <p className="text-xs uppercase tracking-wide opacity-80">Average</p>
+                    <div className="text-center">
+                      <p className="text-xs uppercase tracking-wide text-muted-foreground">Average</p>
                       <p className="text-xl font-bold mt-0.5">{academicSummary.avg || 0}%</p>
                     </div>
-                    <div className="rounded-xl p-3 bg-blue-50">
-                      <p className="text-xs uppercase tracking-wide text-blue-700/70">Subjects</p>
-                      <p className="text-xl font-bold mt-0.5 text-blue-700">{academicSummary.subjects.length}</p>
+                    <div className="text-center">
+                      <p className="text-xs uppercase tracking-wide text-muted-foreground">Subjects</p>
+                      <p className="text-xl font-bold mt-0.5">{academicSummary.subjects.length}</p>
                     </div>
                   </div>
                   {academicSummary.subjects.length === 0 ? (
@@ -778,11 +725,11 @@ const LearnerProfile = () => {
 
                 {/* Quick Statistics */}
                 <SectionCard title="Quick Statistics" icon={TrendingUp}>
-                  <div className="grid grid-cols-2 gap-3">
-                    <KpiTile label="Attendance" value={`${att.percent}%`} icon={Calendar} tint="bg-emerald-100 text-emerald-700" />
-                    <KpiTile label="Fee Balance" value={formatCurrency(learner.feeInfo?.currentYearBalance || 0)} icon={CreditCard} tint="bg-red-100 text-red-700" />
-                    <KpiTile label="Avg Score" value={`${academicSummary.avg || 0}%`} icon={Award} tint="bg-blue-100 text-blue-700" />
-                    <KpiTile label="Discipline" value="0" icon={ShieldCheck} tint="bg-amber-100 text-amber-700" />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <KpiTile label="Attendance" value={`${att.percent}%`} icon={Calendar} tint="bg-muted text-muted-foreground" />
+                    <KpiTile label="Fee Balance" value={formatCurrency(learner.feeInfo?.currentYearBalance || 0)} icon={CreditCard} tint="bg-muted text-muted-foreground" />
+                    <KpiTile label="Avg Score" value={`${academicSummary.avg || 0}%`} icon={Award} tint="bg-muted text-muted-foreground" />
+                    <KpiTile label="Discipline" value="0" icon={ShieldCheck} tint="bg-muted text-muted-foreground" />
                   </div>
                 </SectionCard>
               </div>
@@ -984,31 +931,25 @@ const LearnerProfile = () => {
 
           {/* ============ ATTENDANCE ============ */}
           <TabsContent value="attendance" className="mt-6 space-y-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <KpiTile label="Attendance %" value={`${att.percent}%`} icon={Calendar} tint="bg-emerald-100 text-emerald-700" />
-              <KpiTile label="Present" value={att.present} icon={Calendar} tint="bg-emerald-100 text-emerald-700" />
-              <KpiTile label="Absent" value={att.absent} icon={AlertCircle} tint="bg-red-100 text-red-700" />
-              <KpiTile label="Late" value={att.late} icon={Calendar} tint="bg-amber-100 text-amber-700" />
-            </div>
             <SectionCard title="Attendance Overview" icon={Calendar}>
               <div className="flex flex-col md:flex-row items-center gap-8 py-4">
                 <AttendanceDonut percent={att.percent} />
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1 w-full">
-                  <div className="rounded-xl bg-emerald-50 p-4 text-center">
-                    <p className="text-2xl font-bold text-emerald-700">{att.present}</p>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700/70 mt-1">Present</p>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-foreground">{att.present}</p>
+                    <p className="text-xs font-medium text-muted-foreground mt-1">Present</p>
                   </div>
-                  <div className="rounded-xl bg-red-50 p-4 text-center">
-                    <p className="text-2xl font-bold text-red-700">{att.absent}</p>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-red-700/70 mt-1">Absent</p>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-foreground">{att.absent}</p>
+                    <p className="text-xs font-medium text-muted-foreground mt-1">Absent</p>
                   </div>
-                  <div className="rounded-xl bg-amber-50 p-4 text-center">
-                    <p className="text-2xl font-bold text-amber-700">{att.late}</p>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-amber-700/70 mt-1">Late</p>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-foreground">{att.late}</p>
+                    <p className="text-xs font-medium text-muted-foreground mt-1">Late</p>
                   </div>
-                  <div className="rounded-xl bg-muted p-4 text-center">
+                  <div className="text-center">
                     <p className="text-2xl font-bold text-foreground">{att.total}</p>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mt-1">Total Days</p>
+                    <p className="text-xs font-medium text-muted-foreground mt-1">Total Days</p>
                   </div>
                 </div>
               </div>
