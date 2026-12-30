@@ -354,11 +354,11 @@ export default function LearnerPortalLayout() {
                   <Menu className="!h-7 !w-7" />
                 </SidebarTrigger>
 
-                <div className="h-12 w-12 lg:h-16 lg:w-16 overflow-hidden flex-shrink-0 bg-background/20">
+                <div className="h-12 w-12 lg:h-16 lg:w-16 overflow-hidden rounded-t-none rounded-b-[2rem] flex-shrink-0 bg-background/20">
                   <img
                     src={schoolLogo}
                     alt="School Logo"
-                    className="h-full w-full object-contain p-1"
+                    className="h-full w-full object-contain p-0"
                   />
                 </div>
 

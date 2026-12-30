@@ -486,11 +486,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           
           {/* School Logo and Name */}
           <div className="flex items-center gap-2 min-w-0 sm:justify-center md:justify-start">
-            <div className="h-10 w-10 md:h-12 md:w-12 lg:h-16 lg:w-16 overflow-hidden flex-shrink-0">
+            <div className="h-10 w-10 md:h-12 md:w-12 lg:h-16 lg:w-16 overflow-hidden rounded-t-none rounded-b-[2rem] flex-shrink-0">
               <img
                 src={schoolLogo}
                 alt="School Logo"
-                className="h-full w-full object-contain p-1"
+                className="h-full w-full object-contain p-0"
               />
             </div>
             <span className="font-semibold text-sm md:text-base truncate min-w-0 max-w-[160px] sm:max-w-none leading-tight text-center sm:text-center md:text-left">

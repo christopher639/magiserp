@@ -403,19 +403,28 @@ export default function Auth() {
           >
             <div className="w-full max-w-md mx-auto pt-0 sm:pt-0">
             {/* Mobile Header */}
-            <div className="flex items-center justify-center gap-4 mb-6 lg:hidden">
+            <div className="mb-5 flex flex-col items-center justify-center gap-2 text-center lg:hidden">
               <div className="flex shrink-0">
-                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md bg-primary/5">
+                <div className="h-20 w-20 shrink-0 overflow-hidden rounded-t-none rounded-b-[2rem] bg-primary/5 sm:h-24 sm:w-24">
                   <img
                     src={schoolLogo}
                     alt="School Logo"
-                    className="h-full w-full object-contain p-1"
+                    className="h-full w-full object-contain p-0"
                   />
                 </div>
               </div>
-              <div className="min-w-0 text-center">
-                <p className="text-xl font-bold text-foreground mb-1 truncate">
-                  {SCHOOL_NAME}
+              <div className="min-w-0 space-y-0.5">
+                <p className="break-words text-sm font-bold leading-tight text-foreground sm:text-base">
+                  Modern Arab Generation
+                </p>
+                <p className="break-words text-xs font-semibold tracking-wide text-foreground sm:text-sm">
+                  INTERNATIONAL SCHOOL
+                </p>
+                <p className="break-words text-sm leading-tight text-foreground" dir="rtl" lang="ar">
+                  مدارس الجيل العربي الحديث
+                </p>
+                <p className="pt-1 text-xs text-muted-foreground">
+                  Official School Portal
                 </p>
               </div>
             </div>
