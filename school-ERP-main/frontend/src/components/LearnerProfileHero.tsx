@@ -19,6 +19,7 @@ function getStatusColor(status?: string) {
 
 interface LearnerProfileHeroProps {
   learnerDetails: any;
+  portalStyle?: boolean;
   portalLogo?: string;
   extraBadges?: ReactNode;
   extraDetails?: ReactNode;
@@ -30,6 +31,7 @@ interface LearnerProfileHeroProps {
 
 export default function LearnerProfileHero({
   learnerDetails,
+  portalStyle = false,
   portalLogo,
   extraBadges,
   extraDetails,
@@ -51,38 +53,33 @@ export default function LearnerProfileHero({
 
       <div className="relative flex min-w-0 flex-col gap-5">
         {portalLogo && (
-          <div dir="ltr" className="flex items-center">
+          <div dir="ltr" className="text-center">
             <p className="whitespace-nowrap text-[10px] font-bold tracking-wide text-white sm:text-xs md:text-sm">
               MAGIS SCHOOL STUDENT PORTAL
             </p>
           </div>
         )}
         <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center">
-          <div className="flex min-w-0 items-start gap-3 sm:gap-4 lg:flex-1 lg:items-center">
+          <div
+            className={portalLogo
+              ? "grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 lg:flex-1"
+              : "flex min-w-0 items-start gap-3 sm:gap-4 lg:flex-1 lg:items-center"}
+          >
             <div className="flex shrink-0 flex-col items-center gap-2">
-              <div className="flex items-center gap-2">
-                <Avatar className="h-16 w-16 ring-4 ring-white/30 shadow-xl sm:h-20 sm:w-20 md:h-24 md:w-24">
-                  {learnerDetails?.photo_url ? (
-                    <AvatarImage src={learnerDetails.photo_url} alt={fullName} className="object-cover" />
-                  ) : (
-                    <AvatarFallback className="text-2xl md:text-4xl bg-white/20 text-white font-bold backdrop-blur-sm">
-                      {fullName
-                        .split(" ")
-                        .map((part) => part?.[0])
-                        .filter(Boolean)
-                        .slice(0, 2)
-                        .join("")}
-                    </AvatarFallback>
-                  )}
-                </Avatar>
-                {portalLogo && (
-                  <img
-                    src={portalLogo}
-                    alt="MAGIS SCHOOL"
-                    className="h-9 w-9 object-contain sm:h-11 sm:w-11"
-                  />
+              <Avatar className="h-16 w-16 ring-4 ring-white/30 shadow-xl sm:h-20 sm:w-20 md:h-24 md:w-24">
+                {learnerDetails?.photo_url ? (
+                  <AvatarImage src={learnerDetails.photo_url} alt={fullName} className="object-cover" />
+                ) : (
+                  <AvatarFallback className="text-2xl md:text-4xl bg-white/20 text-white font-bold backdrop-blur-sm">
+                    {fullName
+                      .split(" ")
+                      .map((part) => part?.[0])
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .join("")}
+                  </AvatarFallback>
                 )}
-              </div>
+              </Avatar>
               {learnerDetails?.status && (
                 <Badge className={`${getStatusColor(learnerDetails.status)} shadow-lg text-xs px-3`}>
                   {learnerDetails.status}
@@ -90,13 +87,13 @@ export default function LearnerProfileHero({
               )}
             </div>
 
-            <div className="min-w-0 flex-1 text-start text-white">
+            <div className={`min-w-0 text-white ${portalLogo ? "text-center" : "flex-1 text-start"}`}>
               <h1 className="mb-1 break-words text-base font-bold leading-tight sm:text-lg md:text-2xl">{fullName}</h1>
               {learnerDetails?.admission_number && (
                 <p className="mb-2 break-all font-mono text-xs text-white/80 sm:mb-3 sm:text-sm">#{learnerDetails.admission_number}</p>
               )}
 
-              <div className="flex flex-wrap justify-start gap-1.5 sm:gap-2">
+              <div className={`flex flex-wrap gap-1.5 sm:gap-2 ${portalLogo ? "justify-center" : "justify-start"}`}>
                 {learnerDetails?.academic_stage && (
                   <Badge className="border-white/30 bg-white/20 text-white backdrop-blur-sm">
 
@@ -104,7 +101,7 @@ export default function LearnerProfileHero({
                   </Badge>
                 )}
                 <Badge
-                  className={portalLogo
+                  className={portalStyle
                     ? "border-transparent bg-transparent text-white shadow-none"
                     : "bg-white/20 text-white border-white/30 backdrop-blur-sm"}
                 >
@@ -120,7 +117,7 @@ export default function LearnerProfileHero({
                 )}
                 {learnerDetails?.boarding_status && (
                   <Badge
-                    className={portalLogo
+                    className={portalStyle
                       ? "border-transparent bg-transparent text-white shadow-none"
                       : "bg-white/20 text-white border-white/30 backdrop-blur-sm"}
                   >
@@ -132,6 +129,13 @@ export default function LearnerProfileHero({
               </div>
               {extraDetails}
             </div>
+            {portalLogo && (
+              <img
+                src={portalLogo}
+                alt="MAGIS SCHOOL"
+                className="h-16 w-16 justify-self-end rounded-b-2xl object-contain sm:h-20 sm:w-20 md:h-24 md:w-24"
+              />
+            )}
           </div>
           {actions && (
             <div className="flex w-full shrink-0 flex-wrap items-center justify-start gap-2 lg:w-auto lg:justify-end">

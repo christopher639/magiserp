@@ -21,7 +21,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 export default function LearnerDashboard() {
   const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
-  const { learnerDetails } = useOutletContext<any>();
+  const { learnerDetails, schoolLogo } = useOutletContext<any>();
   const { user } = useAuth();
   const learner = user?.data;
   
@@ -654,7 +654,11 @@ export default function LearnerDashboard() {
   return (
     <div className="w-full max-w-full min-w-0 overflow-x-hidden min-h-screen px-2 sm:px-3 md:px-6 pt-2 pb-4 md:pb-6 space-y-4 sm:space-y-6">
 
-      <LearnerProfileHero learnerDetails={learnerDetails || user?.data} />
+      <LearnerProfileHero
+        learnerDetails={learnerDetails || user?.data}
+        portalLogo={schoolLogo}
+        portalStyle
+      />
 
       <div className="lg:grid lg:grid-cols-12 lg:gap-4 xl:gap-6">
         {/* Left Sidebar */}
