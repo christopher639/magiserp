@@ -1,7 +1,9 @@
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function usePromoteLearners() {
+  const { t } = useLanguage();
   const { toast } = useToast();
 
   const promoteLearners = async (
@@ -43,15 +45,15 @@ export function usePromoteLearners() {
 
         if (blocked.length > 0) {
           toast({
-            title: "Some learners blocked",
-            description: `${blocked.length} learner(s) skipped due to outstanding fee balances`,
+            title: t("Some learners blocked"),
+            description: `${blocked.length} ${t("learner(s) skipped due to outstanding fee balances")}`,
           });
         }
 
         if (eligibleIds.length === 0) {
           toast({
-            title: "No learners promoted",
-            description: "All selected learners have outstanding fee balances",
+            title: t("No learners promoted"),
+            description: t("All selected learners have outstanding fee balances"),
             variant: "destructive",
           });
           return { success: false };
@@ -74,15 +76,15 @@ export function usePromoteLearners() {
 
       if (inactiveIds.length > 0) {
         toast({
-          title: "Some learners skipped",
-          description: `${inactiveIds.length} learner(s) are inactive and cannot be promoted`,
+          title: t("Some learners skipped"),
+          description: `${inactiveIds.length} ${t("learner(s) are inactive and cannot be promoted")}`,
         });
       }
 
       if (activeLearners.length === 0) {
         toast({
-          title: "No learners promoted",
-          description: "All selected learners are inactive and cannot be promoted",
+          title: t("No learners promoted"),
+          description: t("All selected learners are inactive and cannot be promoted"),
           variant: "destructive",
         });
         return { success: false };
@@ -134,8 +136,8 @@ export function usePromoteLearners() {
         if (updateError) throw updateError;
 
         toast({
-          title: "Success",
-          description: `${activeLearners.length} learner(s) graduated to alumni successfully`,
+          title: t("Success"),
+          description: `${activeLearners.length} ${t("learner(s) graduated to alumni successfully")}`,
         });
       } else {
         // Normal promotion - update learners with new grade and stream
@@ -150,15 +152,15 @@ export function usePromoteLearners() {
         if (updateError) throw updateError;
 
         toast({
-          title: "Success",
-          description: `${activeLearners.length} learner(s) promoted successfully`,
+          title: t("Success"),
+          description: `${activeLearners.length} ${t("learner(s) promoted successfully")}`,
         });
       }
 
       return { success: true };
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

@@ -38,6 +38,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { LearnerQuickViewDialog } from "@/components/LearnerQuickViewDialog";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // Avatar color utilities for learners
 const avatarColors = [
@@ -57,6 +58,7 @@ const getInitials = (firstName: string, lastName: string) => {
 };
 
 const Learners = () => {
+  const { t: translatePage } = useLanguage();
   const isMobile = useIsMobile();
   const { schoolInfo } = useSchoolInfo();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -180,7 +182,7 @@ const Learners = () => {
     <Card className="flex-1 flex flex-col min-h-0 overflow-hidden">
       <CardHeader className="shrink-0 py-3 px-4">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base font-semibold sm:text-lg">All Learners ({filteredLearners.length})</CardTitle>
+          <CardTitle className="text-base font-semibold sm:text-lg">{translatePage("All Learners (")}{filteredLearners.length})</CardTitle>
           <div className="flex items-center gap-2">
             {selectedLearnerIds.length > 0 && (
               <Button
@@ -189,10 +191,11 @@ const Learners = () => {
                 onClick={() => setPromoteDialogOpen(true)}
               >
                 <ArrowUp className="h-3.5 w-3.5" />
-                Promote Selected ({selectedLearnerIds.length})
+
+                {translatePage("Promote Selected (")}{selectedLearnerIds.length})
               </Button>
             )}
-            <span className="text-xs text-muted-foreground">Show:</span>
+            <span className="text-xs text-muted-foreground">{translatePage("Show:")}</span>
             <Select value={String(pageSize)} onValueChange={(v) => setPageSize(Number(v))}>
               <SelectTrigger className="h-7 w-[80px] text-xs">
                 <SelectValue />
@@ -201,7 +204,7 @@ const Learners = () => {
                 <SelectItem value="25">25</SelectItem>
                 <SelectItem value="50">50</SelectItem>
                 <SelectItem value="100">100</SelectItem>
-                <SelectItem value="-1">All</SelectItem>
+                <SelectItem value="-1">{translatePage("All")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -216,10 +219,11 @@ const Learners = () => {
           </div>
         ) : filteredLearners.length === 0 ? (
           <div className="text-center py-8">
-            <p className="text-muted-foreground mb-4">No learners found</p>
+            <p className="text-muted-foreground mb-4">{translatePage("No learners found")}</p>
             <Button onClick={() => navigate("/learners/add")}>
               <Plus className="h-4 w-4 mr-2" />
-              Add First Learner
+
+              {translatePage("Add First Learner")}
             </Button>
           </div>
         ) : (
@@ -247,18 +251,18 @@ const Learners = () => {
                     <Checkbox
                       checked={allFilteredSelected}
                       onCheckedChange={(checked) => handleSelectAllFiltered(checked as boolean)}
-                      aria-label="Select all learners"
+                      aria-label={translatePage("Select all learners")}
                     />
                   </th>
-                  <th className="w-[68px] px-1 py-2 text-xs sm:w-[110px] sm:px-2.5 sm:text-sm">Adm No.</th>
-                  <th className="w-9 px-1 py-2 text-xs sm:w-10 sm:px-2.5 sm:text-sm">Photo</th>
-                  <th className="px-1 py-2 sm:px-2.5">Name</th>
-                  <th className="px-3 py-2 hidden lg:table-cell">Gender</th>
-                  <th className="px-3 py-2 hidden md:table-cell">Grade</th>
-                  <th className="px-3 py-2 hidden md:table-cell">Stream</th>
-                  <th className="w-[62px] px-1 py-2 text-xs sm:w-[110px] sm:px-2.5 sm:text-sm">Status</th>
-                  <th className="px-3 py-2 hidden xl:table-cell">Boarding</th>
-                  <th className="w-[62px] px-1 py-2 text-right text-xs sm:w-20 sm:px-2.5 sm:text-sm">Profile</th>
+                  <th className="w-[68px] px-1 py-2 text-xs sm:w-[110px] sm:px-2.5 sm:text-sm">{translatePage("Adm No.")}</th>
+                  <th className="w-9 px-1 py-2 text-xs sm:w-10 sm:px-2.5 sm:text-sm">{translatePage("Photo")}</th>
+                  <th className="px-1 py-2 sm:px-2.5">{translatePage("Name")}</th>
+                  <th className="px-3 py-2 hidden lg:table-cell">{translatePage("Gender")}</th>
+                  <th className="px-3 py-2 hidden md:table-cell">{translatePage("Grade")}</th>
+                  <th className="px-3 py-2 hidden md:table-cell">{translatePage("Stream")}</th>
+                  <th className="w-[62px] px-1 py-2 text-xs sm:w-[110px] sm:px-2.5 sm:text-sm">{translatePage("Status")}</th>
+                  <th className="px-3 py-2 hidden xl:table-cell">{translatePage("Boarding")}</th>
+                  <th className="w-[62px] px-1 py-2 text-right text-xs sm:w-20 sm:px-2.5 sm:text-sm">{translatePage("Profile")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -335,7 +339,8 @@ const Learners = () => {
                             handleLearnerClick(learner.id);
                           }}
                         >
-                          Profile
+
+                          {translatePage("Profile")}
                         </Button>
                         <Button
                           variant="outline"
@@ -348,7 +353,8 @@ const Learners = () => {
                           }}
                         >
                           <Edit className="mr-1 h-3.5 w-3.5" />
-                          Edit
+
+                          {translatePage("Edit")}
                         </Button>
                       </div>
                       <div className="sm:hidden">
@@ -361,7 +367,8 @@ const Learners = () => {
                             handleLearnerClick(learner.id);
                           }}
                         >
-                          Profile
+
+                          {translatePage("Profile")}
                         </Button>
                       </div>
                       <div className="hidden sm:block lg:hidden">
@@ -377,7 +384,8 @@ const Learners = () => {
                                 handleLearnerClick(learner.id);
                               }}>
                                 <Eye className="mr-2 h-4 w-4" />
-                                View Details
+
+                                {translatePage("View Details")}
                               </DropdownMenuItem>
                             <DropdownMenuItem onClick={(e) => {
                               e.stopPropagation();
@@ -385,7 +393,8 @@ const Learners = () => {
                               setIsEditDialogOpen(true);
                             }}>
                               <Edit className="mr-2 h-4 w-4" />
-                              Edit Learner
+
+                              {translatePage("Edit Learner")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -400,7 +409,8 @@ const Learners = () => {
             {pageSize !== -1 && totalPages > 1 && (
               <div className="flex items-center justify-between px-4 py-2 border-t border-border bg-muted/30 shrink-0">
                 <span className="text-xs text-muted-foreground">
-                  Showing {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, totalLearners)} of {totalLearners}
+
+                  {translatePage("Showing")} {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, totalLearners)}  {translatePage("of")} {totalLearners}
                 </span>
                 <div className="flex items-center gap-1">
                   <Button
@@ -410,7 +420,8 @@ const Learners = () => {
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage((p) => p - 1)}
                   >
-                    Previous
+
+                    {translatePage("Previous")}
                   </Button>
                   {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                     let page: number;
@@ -442,7 +453,8 @@ const Learners = () => {
                     disabled={currentPage === totalPages}
                     onClick={() => setCurrentPage((p) => p + 1)}
                   >
-                    Next
+
+                    {translatePage("Next")}
                   </Button>
                 </div>
               </div>
@@ -492,7 +504,7 @@ const Learners = () => {
     <Card className="h-full flex flex-col min-h-0">
       <CardHeader className="py-3 px-4">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle className="text-sm">Learner Preview</CardTitle>
+          <CardTitle className="text-sm">{translatePage("Learner Preview")}</CardTitle>
           {previewLearner && (
             <Button
               variant="ghost"
@@ -529,15 +541,15 @@ const Learners = () => {
                 </div>
                 <div className="grid gap-2 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Grade</span>
+                    <span className="text-muted-foreground">{translatePage("Grade")}</span>
                     <Badge variant="outline">{previewLearner.grades?.name || "N/A"}</Badge>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Stream</span>
+                    <span className="text-muted-foreground">{translatePage("Stream")}</span>
                     <Badge variant="secondary">{previewLearner.streams?.name || "N/A"}</Badge>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Status</span>
+                    <span className="text-muted-foreground">{translatePage("Status")}</span>
                     <Badge
                       variant={previewLearner.status === "active" ? "secondary" : "outline"}
                       className={cn(
@@ -551,35 +563,35 @@ const Learners = () => {
                     </Badge>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Boarding</span>
+                    <span className="text-muted-foreground">{translatePage("Boarding")}</span>
                     <span className="text-sm capitalize">{previewLearner.boarding_status || "day"}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Gender</span>
+                    <span className="text-muted-foreground">{translatePage("Gender")}</span>
                     <span className="text-sm capitalize">{previewLearner.gender || "N/A"}</span>
                   </div>
                 </div>
 
                 <div className="border-t pt-3 space-y-2 text-sm">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Identifiers</p>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{translatePage("Identifiers")}</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Admission No.</span>
+                    <span className="text-muted-foreground">{translatePage("Admission No.")}</span>
                     <span className="text-sm font-mono">{previewLearner.admission_number || "N/A"}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Assessment No.</span>
+                    <span className="text-muted-foreground">{translatePage("Assessment No.")}</span>
                     <span className="text-sm font-mono">{previewLearner.assessment_number || "N/A"}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Birth Cert No.</span>
+                    <span className="text-muted-foreground">{translatePage("Birth Cert No.")}</span>
                     <span className="text-sm font-mono">{previewLearner.birth_certificate_number || "N/A"}</span>
                   </div>
                 </div>
 
                 <div className="border-t pt-3 space-y-2 text-sm">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Parent / Guardian</p>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{translatePage("Parent / Guardian")}</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Name</span>
+                    <span className="text-muted-foreground">{translatePage("Name")}</span>
                     <span className="text-sm">
                       {previewLearner.parent?.first_name
                         ? `${previewLearner.parent.first_name} ${previewLearner.parent.last_name || ""}`.trim()
@@ -587,35 +599,35 @@ const Learners = () => {
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Phone</span>
+                    <span className="text-muted-foreground">{translatePage("Phone")}</span>
                     <span className="text-sm">{previewLearner.parent?.phone || "N/A"}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Email</span>
+                    <span className="text-muted-foreground">{translatePage("Email")}</span>
                     <span className="text-sm">{previewLearner.parent?.email || "N/A"}</span>
                   </div>
                 </div>
 
                 <div className="border-t pt-3 space-y-2 text-sm">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">School Info</p>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{translatePage("School Info")}</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">House</span>
+                    <span className="text-muted-foreground">{translatePage("House")}</span>
                     <span className="text-sm">{previewLearner.house?.name || "N/A"}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Transport</span>
+                    <span className="text-muted-foreground">{translatePage("Transport")}</span>
                     <span className="text-sm">{previewLearner.transport_route?.name || "N/A"}</span>
                   </div>
                   {previewLearner.transport_route?.fee_amount !== undefined && previewLearner.transport_route?.fee_amount !== null && (
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Transport Fee</span>
+                      <span className="text-muted-foreground">{translatePage("Transport Fee")}</span>
                       <span className="text-sm">{formatCurrencyCompact(Number(previewLearner.transport_route.fee_amount))}</span>
                     </div>
                   )}
                 </div>
 
                 <div className="border-t pt-3 space-y-2 text-sm">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">More Details</p>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{translatePage("More Details")}</p>
                   <div className="grid gap-2">
                     {extraDetails.map((detail) => (
                       <div key={detail.key} className="flex items-center justify-between gap-3">
@@ -631,13 +643,15 @@ const Learners = () => {
                       size="sm"
                       onClick={() => handleLearnerClick(previewLearner.id)}
                     >
-                      Open Profile
+
+                      {translatePage("Open Profile")}
                     </Button>
                   </div>
               </>
             ) : (
               <div className="text-sm text-muted-foreground">
-                Select a learner to preview details.
+
+                {translatePage("Select a learner to preview details.")}
               </div>
             )}
           </div>
@@ -711,8 +725,8 @@ const Learners = () => {
     const applicationNo = importApplicationNumber.trim();
     if (!applicationNo) {
       toast({
-        title: "Application number required",
-        description: "Enter an application number to import learner details.",
+        title: translatePage("Application number required"),
+        description: translatePage("Enter an application number to import learner details."),
         variant: "destructive",
       });
       return;
@@ -729,7 +743,8 @@ const Learners = () => {
             <div>
               {selectedGrade && (
                 <p className="text-base text-muted-foreground">
-                  Showing learners for {currentGradeName || selectedGrade}
+
+                  {translatePage("Showing learners for")} {currentGradeName || selectedGrade}
                 </p>
               )}
             </div>
@@ -740,7 +755,7 @@ const Learners = () => {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input 
-                placeholder="Search learners..."
+                placeholder={translatePage("Search learners...")}
                 className="pl-9"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -753,7 +768,7 @@ const Learners = () => {
               onClick={() => setShowFilters(!showFilters)}
             >
               <Filter className="h-4 w-4" />
-              <span className="hidden sm:inline">Filters</span>
+              <span className="hidden sm:inline">{translatePage("Filters")}</span>
               {hasActiveFilters && (
                 <Badge variant="secondary" className="ml-1 h-5 w-5 p-0 text-xs flex items-center justify-center rounded-full">
                   {(selectedGrade ? 1 : 0) + (selectedStream ? 1 : 0) + (selectedStatus !== "all" ? 1 : 0)}
@@ -763,7 +778,7 @@ const Learners = () => {
             </Button>
             <Button className="gap-1 shrink-0" size="sm" onClick={() => navigate("/learners/add")}>
               <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Add Learner</span>
+              <span className="hidden sm:inline">{translatePage("Add Learner")}</span>
             </Button>
             <Button
               variant={showImportInput ? "default" : "outline"}
@@ -772,7 +787,7 @@ const Learners = () => {
               onClick={() => setShowImportInput((prev) => !prev)}
             >
               <Download className="h-4 w-4" />
-              <span className="hidden sm:inline">Import Learner</span>
+              <span className="hidden sm:inline">{translatePage("Import Learner")}</span>
             </Button>
             {showImportInput && (
               <div className="flex items-center gap-2 grow sm:grow-0">
@@ -785,11 +800,12 @@ const Learners = () => {
                       handleImportLearner();
                     }
                   }}
-                  placeholder="Application no."
+                  placeholder={translatePage("Application no.")}
                   className="h-9 w-full sm:w-[200px]"
                 />
                 <Button size="sm" onClick={handleImportLearner} className="shrink-0">
-                  Open
+
+                  {translatePage("Open")}
                 </Button>
               </div>
             )}
@@ -804,12 +820,13 @@ const Learners = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   <Select value={selectedSavedView || undefined} onValueChange={(value) => applySavedView(value)}>
                     <SelectTrigger className="w-[180px]">
-                      <SelectValue placeholder="Saved views" />
+                      <SelectValue placeholder={translatePage("Saved views")} />
                     </SelectTrigger>
                     <SelectContent>
                       {savedViews.length === 0 ? (
                         <SelectItem value="none" disabled>
-                          No saved views
+
+                          {translatePage("No saved views")}
                         </SelectItem>
                       ) : (
                         savedViews.map((view) => (
@@ -822,7 +839,7 @@ const Learners = () => {
                   </Select>
                   <Select value={selectedGrade || undefined} onValueChange={(value) => setSelectedGrade(value || "")}>
                     <SelectTrigger className="w-[160px]">
-                      <SelectValue placeholder="All Grades" />
+                      <SelectValue placeholder={translatePage("All Grades")} />
                     </SelectTrigger>
                     <SelectContent>
                       {grades.map((grade) => (
@@ -834,7 +851,7 @@ const Learners = () => {
                   </Select>
                   <Select value={selectedStream || undefined} onValueChange={(value) => setSelectedStream(value || "")}>
                     <SelectTrigger className="w-[160px]">
-                      <SelectValue placeholder="All Streams" />
+                      <SelectValue placeholder={translatePage("All Streams")} />
                     </SelectTrigger>
                     <SelectContent>
                       {filteredStreams.map((stream) => (
@@ -846,31 +863,35 @@ const Learners = () => {
                   </Select>
                   <Select value={selectedStatus} onValueChange={(value) => setSelectedStatus(value)}>
                     <SelectTrigger className="w-[160px]">
-                      <SelectValue placeholder="Status" />
+                      <SelectValue placeholder={translatePage("Status")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="inactive">Inactive</SelectItem>
-                      <SelectItem value="all">All Statuses</SelectItem>
+                      <SelectItem value="active">{translatePage("Active")}</SelectItem>
+                      <SelectItem value="inactive">{translatePage("Inactive")}</SelectItem>
+                      <SelectItem value="all">{translatePage("All Statuses")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <Button variant="outline" size="sm" className="gap-1" onClick={() => setIsExportDialogOpen(true)}>
                     <Download className="h-4 w-4" />
-                    Export
+
+                    {translatePage("Export")}
                   </Button>
                   <Button variant="outline" size="sm" className="gap-1" onClick={saveCurrentView}>
-                    Save View
+
+                    {translatePage("Save View")}
                   </Button>
                   {selectedSavedView && (
                     <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground" onClick={deleteSavedView}>
                       <X className="h-4 w-4" />
-                      Delete View
+
+                      {translatePage("Delete View")}
                     </Button>
                   )}
                   {hasActiveFilters && (
                     <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground" onClick={clearFilters}>
                       <X className="h-4 w-4" />
-                      Clear
+
+                      {translatePage("Clear")}
                     </Button>
                   )}
                 </div>

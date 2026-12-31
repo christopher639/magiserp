@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface SearchResult {
   id: string;
@@ -12,26 +13,27 @@ export interface SearchResult {
 }
 
 export function useAdminSearch() {
+  const { t } = useLanguage();
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
   // Define available routes
   const routes: SearchResult[] = [
-    { id: "dashboard", type: "route", title: "Dashboard", route: "/" },
-    { id: "learners", type: "route", title: "Learners", subtitle: "Manage students", route: "/learners" },
-    { id: "admissions", type: "route", title: "Admissions", subtitle: "New enrollments", route: "/admissions" },
-    { id: "teachers", type: "route", title: "Teachers", subtitle: "Staff management", route: "/teachers" },
-    { id: "staff", type: "route", title: "Non-Teaching Staff", subtitle: "Support staff", route: "/non-teaching-staff" },
-    { id: "grades", type: "route", title: "Grades & Streams", subtitle: "Class management", route: "/grades" },
-    { id: "performance", type: "route", title: "Performance", subtitle: "Academic records", route: "/performance" },
-    { id: "fees", type: "route", title: "Fee Management", subtitle: "Payments & balances", route: "/fees" },
-    { id: "invoices", type: "route", title: "Invoices", subtitle: "Fee invoices", route: "/invoices" },
-    { id: "communication", type: "route", title: "Communication", subtitle: "Messages & notifications", route: "/communication" },
-    { id: "alumni", type: "route", title: "Alumni", subtitle: "Graduated students", route: "/alumni" },
-    { id: "settings", type: "route", title: "Settings", subtitle: "System configuration", route: "/settings" },
-    { id: "school-info", type: "route", title: "School Information", subtitle: "School details", route: "/school-info" },
-    { id: "users", type: "route", title: "Users", subtitle: "User management", route: "/users" },
+    { id: "dashboard", type: "route", title: t("Dashboard"), route: "/" },
+    { id: "learners", type: "route", title: t("Learners"), subtitle: t("Manage students"), route: "/learners" },
+    { id: "admissions", type: "route", title: t("Admissions"), subtitle: t("New enrollments"), route: "/admissions" },
+    { id: "teachers", type: "route", title: t("Teachers"), subtitle: t("Staff management"), route: "/teachers" },
+    { id: "staff", type: "route", title: t("Non-Teaching Staff"), subtitle: t("Support staff"), route: "/non-teaching-staff" },
+    { id: "grades", type: "route", title: t("Grades & Streams"), subtitle: t("Class management"), route: "/grades" },
+    { id: "performance", type: "route", title: t("Performance"), subtitle: t("Academic records"), route: "/performance" },
+    { id: "fees", type: "route", title: t("Fee Management"), subtitle: t("Payments & balances"), route: "/fees" },
+    { id: "invoices", type: "route", title: t("Invoices"), subtitle: t("Fee invoices"), route: "/invoices" },
+    { id: "communication", type: "route", title: t("Communication"), subtitle: t("Messages & notifications"), route: "/communication" },
+    { id: "alumni", type: "route", title: t("Alumni"), subtitle: t("Graduated students"), route: "/alumni" },
+    { id: "settings", type: "route", title: t("Settings"), subtitle: t("System configuration"), route: "/settings" },
+    { id: "school-info", type: "route", title: t("School Information"), subtitle: t("School details"), route: "/school-info" },
+    { id: "users", type: "route", title: t("Users"), subtitle: t("User management"), route: "/users" },
   ];
 
   const search = async (query: string) => {
@@ -96,7 +98,7 @@ export function useAdminSearch() {
             id: teacher.id,
             type: "teacher",
             title: `${teacher.first_name} ${teacher.last_name}`,
-            subtitle: `${teacher.employee_number || 'No Emp#'} • ${teacher.email}`,
+            subtitle: `${teacher.employee_number || t("No Emp#")} • ${teacher.email}`,
             route: `/teachers`,
             data: teacher,
           });
@@ -154,7 +156,7 @@ export function useAdminSearch() {
       setResults(searchResults);
     } catch (error: any) {
       toast({
-        title: "Search Error",
+        title: t("Search Error"),
         description: error.message,
         variant: "destructive",
       });

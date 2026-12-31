@@ -20,6 +20,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { formatCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface LearnerQuickViewDialogProps {
   open: boolean;
@@ -40,6 +41,7 @@ const TERM_LABELS: Record<string, string> = { term_1: "Term 1", term_2: "Term 2"
 
 /* ── Academic Performance Panel ── */
 function AcademicPerformancePanel({ learnerId }: { learnerId: string }) {
+  const { t } = useLanguage();
   const { examTypes } = useExamTypes();
   const { getGrade } = useGradingScales();
   const { calculateWeightedAverage } = usePerformanceFormulas();
@@ -115,7 +117,7 @@ function AcademicPerformancePanel({ learnerId }: { learnerId: string }) {
         <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
         <Select value={selectedYear} onValueChange={setSelectedYear}>
           <SelectTrigger className="w-32 h-8 text-xs">
-            <SelectValue placeholder="Year" />
+            <SelectValue placeholder={t("Year")} />
           </SelectTrigger>
           <SelectContent>
             {uniqueYears.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}
@@ -123,15 +125,15 @@ function AcademicPerformancePanel({ learnerId }: { learnerId: string }) {
         </Select>
         <Select value={selectedTerm} onValueChange={setSelectedTerm}>
           <SelectTrigger className="w-28 h-8 text-xs">
-            <SelectValue placeholder="Term" />
+            <SelectValue placeholder={t("Term")} />
           </SelectTrigger>
           <SelectContent>
-            {TERMS.map(t => <SelectItem key={t} value={t}>{TERM_LABELS[t]}</SelectItem>)}
+            {TERMS.map(term => <SelectItem key={term} value={term}>{t(TERM_LABELS[term])}</SelectItem>)}
           </SelectContent>
         </Select>
         {(selectedYear || selectedTerm) && (
           <span className="text-xs text-muted-foreground font-medium">
-            {selectedYear} {selectedTerm ? `· ${TERM_LABELS[selectedTerm]}` : ""}
+            {selectedYear} {selectedTerm ? `· ${t(TERM_LABELS[selectedTerm])}` : ""}
           </span>
         )}
       </div>
@@ -139,7 +141,7 @@ function AcademicPerformancePanel({ learnerId }: { learnerId: string }) {
       {tableData.length === 0 ? (
         <div className="text-center py-12">
           <BarChart2 className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-          <p className="text-muted-foreground text-sm">No performance records for this period</p>
+          <p className="text-muted-foreground text-sm">{t("No performance records for this period")}</p>
         </div>
       ) : (
         <>
@@ -147,7 +149,7 @@ function AcademicPerformancePanel({ learnerId }: { learnerId: string }) {
           {chartData.length > 0 && (
             <Card className="border bg-card/50">
               <CardHeader className="p-3 pb-1">
-                <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Performance Overview</CardTitle>
+                <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("Performance Overview")}</CardTitle>
               </CardHeader>
               <CardContent className="p-2 pt-0">
                 <ResponsiveContainer width="100%" height={140}>
@@ -160,7 +162,7 @@ function AcademicPerformancePanel({ learnerId }: { learnerId: string }) {
                         active && payload?.length ? (
                           <div className="bg-popover border border-border rounded-lg p-2 shadow-lg text-xs">
                             <p className="font-semibold">{payload[0].payload.area}</p>
-                            <p className="text-muted-foreground">Avg: {payload[0].value}%</p>
+                            <p className="text-muted-foreground">{t("Avg:")} {payload[0].value}%</p>
                           </div>
                         ) : null
                       }
@@ -180,7 +182,8 @@ function AcademicPerformancePanel({ learnerId }: { learnerId: string }) {
                   <TableHeader>
                     <TableRow className="bg-muted/40 hover:bg-muted/40">
                       <TableHead className="text-xs font-semibold sticky left-0 bg-muted/40 z-10 min-w-[120px] py-2.5 px-3">
-                        Subject
+
+                        {t("Subject")}
                       </TableHead>
                       {activeExamTypes.map(et => (
                         <TableHead key={et.id} className="text-center text-xs font-semibold px-2 min-w-[70px] py-2.5">
@@ -188,8 +191,8 @@ function AcademicPerformancePanel({ learnerId }: { learnerId: string }) {
                           <div className="text-[10px] font-normal text-muted-foreground">/{et.max_marks}</div>
                         </TableHead>
                       ))}
-                      <TableHead className="text-center text-xs font-semibold min-w-[50px] py-2.5 px-2">Avg %</TableHead>
-                      <TableHead className="text-center text-xs font-semibold min-w-[50px] py-2.5 px-2">Grade</TableHead>
+                      <TableHead className="text-center text-xs font-semibold min-w-[50px] py-2.5 px-2">{t("Avg %")}</TableHead>
+                      <TableHead className="text-center text-xs font-semibold min-w-[50px] py-2.5 px-2">{t("Grade")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -235,7 +238,7 @@ function AcademicPerformancePanel({ learnerId }: { learnerId: string }) {
                       const gradeInfo = overall ? getGrade(overall) : null;
                       return (
                          <TableRow className="bg-muted/20 border-t-2 border-border font-semibold hover:bg-muted/30">
-                           <TableCell className="text-xs sticky left-0 z-10 py-2.5 px-3 bg-muted/20">Overall</TableCell>
+                           <TableCell className="text-xs sticky left-0 z-10 py-2.5 px-3 bg-muted/20">{t("Overall")}</TableCell>
                           {activeExamTypes.map(et => {
                             const scores = tableData.map((a: any) => a.examScores[et.name]).filter((s: any) => s !== null) as number[];
                             const avg = scores.length > 0 ? Math.round((scores.reduce((a: number, b: number) => a + b, 0) / scores.length) * 10) / 10 : null;
@@ -273,6 +276,7 @@ function AcademicPerformancePanel({ learnerId }: { learnerId: string }) {
 
 /* ── Main Dialog ── */
 export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: LearnerQuickViewDialogProps) => {
+  const { t } = useLanguage();
   const { learner, loading } = useLearnerDetail(learnerId || "");
   const { getHeroGradientClass } = useUIStyles();
   const [activeTab, setActiveTab] = useState("overview");
@@ -308,8 +312,8 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
         ) : !learner ? (
           <div className="p-8 text-center">
             <AlertCircle className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-2">Learner Not Found</h3>
-            <p className="text-muted-foreground text-sm">The learner you're looking for doesn't exist or has been removed.</p>
+            <h3 className="text-lg font-semibold mb-2">{t("Learner Not Found")}</h3>
+            <p className="text-muted-foreground text-sm">{t("The learner you're looking for doesn't exist or has been removed.")}</p>
           </div>
         ) : (
           <div className="flex h-full w-full overflow-hidden">
@@ -360,7 +364,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                       )}
                     >
                       <Icon className="h-4 w-4 shrink-0" />
-                      {item.label}
+                      {t(item.label)}
                     </button>
                   );
                 })}
@@ -387,7 +391,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                 </div>
 
                 <div className="hidden sm:flex items-center gap-2">
-                  {(() => { const nav = NAV_ITEMS.find(n => n.id === activeTab); const Icon = nav?.icon || User; return <><Icon className="h-4 w-4 text-muted-foreground" /><span className="text-sm font-semibold">{nav?.label}</span></>; })()}
+                  {(() => { const nav = NAV_ITEMS.find(n => n.id === activeTab); const Icon = nav?.icon || User; return <><Icon className="h-4 w-4 text-muted-foreground" /><span className="text-sm font-semibold">{nav?.label ? t(nav.label) : undefined}</span></>; })()}
                 </div>
 
                 <button onClick={() => onOpenChange(false)} className="p-2 rounded-full hover:bg-muted transition-colors text-muted-foreground ml-auto sm:ml-0">
@@ -409,7 +413,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                       )}
                     >
                       <Icon className="h-3.5 w-3.5" />
-                      {item.label}
+                      {t(item.label)}
                     </button>
                   );
                 })}
@@ -425,7 +429,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                       {/* Personal */}
                       <div className="space-y-3">
                         <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                          <FileText className="h-3.5 w-3.5" /> Personal Details
+                          <FileText className="h-3.5 w-3.5" />  {t("Personal Details")}
                         </h4>
                         <Card className="border-0 shadow-sm">
                           <CardContent className="p-4 space-y-3">
@@ -450,7 +454,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                       {/* Enrollment */}
                       <div className="space-y-3">
                         <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5" /> Enrollment Info
+                          <Clock className="h-3.5 w-3.5" />  {t("Enrollment Info")}
                         </h4>
                         <Card className="border-0 shadow-sm">
                           <CardContent className="p-4 space-y-3">
@@ -461,7 +465,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                               ["Grade", learner.current_grade?.name || "N/A"],
                               ...(learner.current_stream?.name ? [["Stream", learner.current_stream.name]] : []),
                               ...(learner.house ? [["House", learner.house.name]] : []),
-                              ...(learner.is_staff_child ? [["Staff Child", <Badge variant="secondary" className="text-xs">Yes</Badge>]] : []),
+                              ...(learner.is_staff_child ? [["Staff Child", <Badge variant="secondary" className="text-xs">{t("Yes")}</Badge>]] : []),
                             ].map(([label, val], i) => (
                               <div key={i} className="flex items-center justify-between gap-2">
                                 <span className="text-sm text-muted-foreground shrink-0">{label}</span>
@@ -493,9 +497,9 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                         </Card>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           {[
-                            { icon: Phone, label: "Phone", val: learner.parent.phone },
-                            { icon: Mail, label: "Email", val: learner.parent.email, truncate: true },
-                            ...(learner.parent.address ? [{ icon: MapPin, label: "Address", val: learner.parent.address, truncate: true }] : []),
+                            { icon: Phone, label: t("Phone"), val: learner.parent.phone },
+                            { icon: Mail, label: t("Email"), val: learner.parent.email, truncate: true },
+                            ...(learner.parent.address ? [{ icon: MapPin, label: t("Address"), val: learner.parent.address, truncate: true }] : []),
                           ].map(({ icon: Icon, label, val, truncate }, i) => (
                             <Card key={i} className="border-0 shadow-sm">
                               <CardContent className="p-3 flex items-center gap-3">
@@ -517,7 +521,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                                 <AlertCircle className="h-4 w-4" />
                               </div>
                               <div>
-                                <p className="text-xs text-muted-foreground">Emergency Contact</p>
+                                <p className="text-xs text-muted-foreground">{t("Emergency Contact")}</p>
                                 <p className="text-sm font-medium">{learner.emergency_contact || "Not specified"}</p>
                                 <p className="text-xs text-muted-foreground">{learner.emergency_phone || "No phone"}</p>
                               </div>
@@ -528,7 +532,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                     ) : (
                       <div className="text-center py-12">
                         <Users className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-                        <p className="text-muted-foreground">No parent information available</p>
+                        <p className="text-muted-foreground">{t("No parent information available")}</p>
                       </div>
                     )
                   )}
@@ -541,21 +545,21 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                         <Card className="border-0 shadow-sm text-center">
                           <CardContent className="p-3">
                             <GraduationCap className="h-6 w-6 mx-auto text-muted-foreground mb-1" />
-                            <p className="text-[10px] text-muted-foreground">Grade</p>
+                            <p className="text-[10px] text-muted-foreground">{t("Grade")}</p>
                             <p className="text-sm font-bold">{learner.current_grade?.name || "N/A"}</p>
                           </CardContent>
                         </Card>
                         <Card className="border-0 shadow-sm text-center">
                           <CardContent className="p-3">
                             <BookOpen className="h-6 w-6 mx-auto text-muted-foreground mb-1" />
-                            <p className="text-[10px] text-muted-foreground">Stream</p>
+                            <p className="text-[10px] text-muted-foreground">{t("Stream")}</p>
                             <p className="text-sm font-bold">{learner.current_stream?.name || "N/A"}</p>
                           </CardContent>
                         </Card>
                         <Card className="border-0 shadow-sm text-center">
                           <CardContent className="p-3">
                             <TrendingUp className="h-6 w-6 mx-auto text-muted-foreground mb-1" />
-                            <p className="text-[10px] text-muted-foreground">Year</p>
+                            <p className="text-[10px] text-muted-foreground">{t("Year")}</p>
                             <p className="text-sm font-bold">{learner.currentAcademicYear || "N/A"}</p>
                           </CardContent>
                         </Card>
@@ -567,7 +571,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                       {/* Promotion History */}
                       {learner.promotionHistory && learner.promotionHistory.length > 0 && (
                         <div className="space-y-2">
-                          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Promotion History</h4>
+                          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">{t("Promotion History")}</h4>
                           <div className="space-y-2">
                             {learner.promotionHistory.map((promo: any) => (
                               <Card key={promo.id} className="border-0 shadow-sm">
@@ -593,9 +597,9 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                         {/* Top 3 summary cards */}
                         <div className="grid grid-cols-3 gap-3">
                           {[
-                            { label: "Total Fees", val: formatCurrency(learner.feeInfo.totalAccumulatedFees || 0), accent: false },
-                            { label: "Total Paid", val: formatCurrency(learner.feeInfo.totalPaid || 0), accent: false },
-                            { label: "Overall Balance", val: formatCurrency(learner.feeInfo.totalBalance || 0), accent: (learner.feeInfo.totalBalance || 0) > 0 },
+                            { label: t("Total Fees"), val: formatCurrency(learner.feeInfo.totalAccumulatedFees || 0), accent: false },
+                            { label: t("Total Paid"), val: formatCurrency(learner.feeInfo.totalPaid || 0), accent: false },
+                            { label: t("Overall Balance"), val: formatCurrency(learner.feeInfo.totalBalance || 0), accent: (learner.feeInfo.totalBalance || 0) > 0 },
                           ].map(({ label, val, accent }) => (
                             <Card key={label} className={`border-0 shadow-sm text-center ${accent ? "bg-destructive/5" : "bg-muted/30"}`}>
                               <CardContent className="p-3 sm:p-4">
@@ -610,25 +614,26 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                          <div className="grid grid-cols-2 gap-3">
                            <Card className="border-0 shadow-sm">
                              <CardContent className="p-4 space-y-2">
-                               <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Current Term</h4>
+                               <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">{t("Current Term")}</h4>
                                <div className="flex items-center justify-between">
-                                 <span className="text-xs text-muted-foreground">Fees</span>
+                                 <span className="text-xs text-muted-foreground">{t("Fees")}</span>
                                  <span className="text-xs font-medium">{formatCurrency(learner.feeInfo.currentTermFees || 0)}</span>
                                </div>
                                {(learner.feeInfo.currentTermDiscount || 0) > 0 && (
                                  <div className="flex items-center justify-between">
                                    <span className="text-xs text-muted-foreground">
-                                     Discount{learner.feeInfo.activeDiscount?.isYearWide ? " (year)" : ""}
+
+                                     {t("Discount")}{learner.feeInfo.activeDiscount?.isYearWide ? " (year)" : ""}
                                    </span>
                                    <span className="text-xs font-medium text-success">-{formatCurrency(learner.feeInfo.currentTermDiscount || 0)}</span>
                                  </div>
                                )}
                                <div className="flex items-center justify-between">
-                                 <span className="text-xs text-muted-foreground">Paid</span>
+                                 <span className="text-xs text-muted-foreground">{t("Paid")}</span>
                                  <span className="text-xs font-medium">{formatCurrency(learner.feeInfo.currentTermPaid || 0)}</span>
                                </div>
                                <div className="flex items-center justify-between border-t pt-2">
-                                 <span className="text-xs font-semibold">Balance</span>
+                                 <span className="text-xs font-semibold">{t("Balance")}</span>
                                  <span className={`text-xs font-bold ${(learner.feeInfo.currentTermBalance || 0) > 0 ? "text-destructive" : "text-primary"}`}>
                                    {formatCurrency(Math.max(0, learner.feeInfo.currentTermBalance || 0))}
                                  </span>
@@ -638,25 +643,26 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
 
                            <Card className="border-0 shadow-sm">
                              <CardContent className="p-4 space-y-2">
-                               <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Current Year</h4>
+                               <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">{t("Current Year")}</h4>
                                <div className="flex items-center justify-between">
-                                 <span className="text-xs text-muted-foreground">Fees</span>
+                                 <span className="text-xs text-muted-foreground">{t("Fees")}</span>
                                  <span className="text-xs font-medium">{formatCurrency((learner.feeInfo.currentYearFees || 0) + (learner.feeInfo.currentYearDiscounts || 0))}</span>
                                </div>
                                {(learner.feeInfo.currentYearDiscounts || 0) > 0 && (
                                  <div className="flex items-center justify-between">
                                    <span className="text-xs text-muted-foreground">
-                                     Discount{learner.feeInfo.activeDiscount?.isYearWide ? " (all terms)" : ""}
+
+                                     {t("Discount")}{learner.feeInfo.activeDiscount?.isYearWide ? " (all terms)" : ""}
                                    </span>
                                    <span className="text-xs font-medium text-success">-{formatCurrency(learner.feeInfo.currentYearDiscounts || 0)}</span>
                                  </div>
                                )}
                                <div className="flex items-center justify-between">
-                                 <span className="text-xs text-muted-foreground">Paid</span>
+                                 <span className="text-xs text-muted-foreground">{t("Paid")}</span>
                                  <span className="text-xs font-medium">{formatCurrency(learner.feeInfo.currentYearPaid || 0)}</span>
                                </div>
                                <div className="flex items-center justify-between border-t pt-2">
-                                 <span className="text-xs font-semibold">Balance</span>
+                                 <span className="text-xs font-semibold">{t("Balance")}</span>
                                  <span className={`text-xs font-bold ${(learner.feeInfo.currentYearBalance || 0) > 0 ? "text-destructive" : "text-primary"}`}>
                                    {formatCurrency(Math.max(0, learner.feeInfo.currentYearBalance || 0))}
                                  </span>
@@ -667,7 +673,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
 
                         {learner.feeInfo.transactions && learner.feeInfo.transactions.length > 0 && (
                           <div className="space-y-2">
-                            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Recent Payments</h4>
+                            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">{t("Recent Payments")}</h4>
                             <div className="space-y-2">
                               {learner.feeInfo.transactions.slice(0, 5).map((t: any) => (
                                 <Card key={t.id} className="border-0 shadow-sm">
@@ -687,7 +693,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                     ) : (
                       <div className="text-center py-12">
                         <Wallet className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-                        <p className="text-muted-foreground">No fee information available</p>
+                        <p className="text-muted-foreground">{t("No fee information available")}</p>
                       </div>
                     )
                   )}
@@ -697,7 +703,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                     <div className="space-y-4">
                       {learner.allergies && (
                         <div className="space-y-2">
-                          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Allergies</h4>
+                          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">{t("Allergies")}</h4>
                           <Card className="border border-amber-500/20 bg-amber-500/5 shadow-sm">
                             <CardContent className="p-4"><p className="text-sm">{learner.allergies}</p></CardContent>
                           </Card>
@@ -705,7 +711,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                       )}
                       {learner.medical_info && (
                         <div className="space-y-2">
-                          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Medical Information</h4>
+                          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">{t("Medical Information")}</h4>
                           <Card className="border-0 shadow-sm">
                             <CardContent className="p-4"><p className="text-sm">{learner.medical_info}</p></CardContent>
                           </Card>
@@ -714,7 +720,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                       {!learner.allergies && !learner.medical_info && (
                         <div className="text-center py-12">
                           <Heart className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-                          <p className="text-muted-foreground">No health information available</p>
+                          <p className="text-muted-foreground">{t("No health information available")}</p>
                         </div>
                       )}
                     </div>

@@ -7,6 +7,7 @@ import { Loader2, Check, Layout, Layers, Sparkles, Monitor, Palette } from "luci
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface UIStyleSettings {
   sidebar_style: string;
@@ -38,6 +39,7 @@ const isValidHexColor = (color: string): boolean => {
 };
 
 export function UIStyleSettingsCard() {
+  const { t } = useLanguage();
   const [settings, setSettings] = useState<UIStyleSettings>({
     sidebar_style: "#1e3a5f",
     card_style: "default",
@@ -83,8 +85,8 @@ export function UIStyleSettingsCard() {
     // Validate color codes
     if (!isValidHexColor(settings.sidebar_style)) {
       toast({
-        title: "Invalid Sidebar Color",
-        description: "Please enter a valid hex color code (e.g., #1e3a5f)",
+        title: t("Invalid Sidebar Color"),
+        description: t("Please enter a valid hex color code (e.g., #1e3a5f)"),
         variant: "destructive",
       });
       return;
@@ -92,8 +94,8 @@ export function UIStyleSettingsCard() {
     
     if (!isValidHexColor(settings.page_background)) {
       toast({
-        title: "Invalid Page Background Color",
-        description: "Please enter a valid hex color code (e.g., #f8fafc)",
+        title: t("Invalid Page Background Color"),
+        description: t("Please enter a valid hex color code (e.g., #f8fafc)"),
         variant: "destructive",
       });
       return;
@@ -119,12 +121,12 @@ export function UIStyleSettingsCard() {
       window.location.reload();
       
       toast({
-        title: "Success",
-        description: "UI style settings saved. Reloading to apply changes...",
+        title: t("Success"),
+        description: t("UI style settings saved. Reloading to apply changes..."),
       });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -154,10 +156,12 @@ export function UIStyleSettingsCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Sparkles className="h-5 w-5" />
-          UI Style Settings
+
+          {t("UI Style Settings")}
         </CardTitle>
         <CardDescription>
-          Customize sidebars, cards, hero sections, and page backgrounds
+
+          {t("Customize sidebars, cards, hero sections, and page backgrounds")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-8">
@@ -165,7 +169,7 @@ export function UIStyleSettingsCard() {
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Layout className="h-4 w-4 text-muted-foreground" />
-            <Label className="text-base font-medium">Sidebar Color</Label>
+            <Label className="text-base font-medium">{t("Sidebar Color")}</Label>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3">
@@ -185,13 +189,13 @@ export function UIStyleSettingsCard() {
                   type="text"
                   value={settings.sidebar_style}
                   onChange={(e) => setSettings({ ...settings, sidebar_style: e.target.value })}
-                  placeholder="#1e3a5f"
+                  placeholder={t("#1e3a5f")}
                   className={cn(
                     "w-32 font-mono text-sm",
                     !isValidHexColor(settings.sidebar_style) && settings.sidebar_style !== "" && "border-destructive"
                   )}
                 />
-                <span className="text-xs text-muted-foreground">Hex color code</span>
+                <span className="text-xs text-muted-foreground">{t("Hex color code")}</span>
               </div>
             </div>
             <div 
@@ -202,7 +206,7 @@ export function UIStyleSettingsCard() {
                 <div className="absolute top-0 left-0 w-6 h-6 bg-white rounded-full -translate-x-1/2 -translate-y-1/2" />
                 <div className="absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full translate-x-1/3 translate-y-1/3" />
               </div>
-              <span className="absolute inset-0 flex items-center justify-center text-white text-xs font-medium">Preview</span>
+              <span className="absolute inset-0 flex items-center justify-center text-white text-xs font-medium">{t("Preview")}</span>
             </div>
           </div>
         </div>
@@ -211,7 +215,7 @@ export function UIStyleSettingsCard() {
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Monitor className="h-4 w-4 text-muted-foreground" />
-            <Label className="text-base font-medium">Page Background Color</Label>
+            <Label className="text-base font-medium">{t("Page Background Color")}</Label>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3">
@@ -231,20 +235,20 @@ export function UIStyleSettingsCard() {
                   type="text"
                   value={settings.page_background}
                   onChange={(e) => setSettings({ ...settings, page_background: e.target.value })}
-                  placeholder="#f8fafc"
+                  placeholder={t("#f8fafc")}
                   className={cn(
                     "w-32 font-mono text-sm",
                     !isValidHexColor(settings.page_background) && settings.page_background !== "" && "border-destructive"
                   )}
                 />
-                <span className="text-xs text-muted-foreground">Hex color code</span>
+                <span className="text-xs text-muted-foreground">{t("Hex color code")}</span>
               </div>
             </div>
             <div 
               className="flex-1 h-12 rounded-lg border border-border/50"
               style={{ backgroundColor: isValidHexColor(settings.page_background) ? settings.page_background : '#f8fafc' }}
             >
-              <span className="h-full flex items-center justify-center text-muted-foreground text-xs font-medium">Preview</span>
+              <span className="h-full flex items-center justify-center text-muted-foreground text-xs font-medium">{t("Preview")}</span>
             </div>
           </div>
         </div>
@@ -253,7 +257,7 @@ export function UIStyleSettingsCard() {
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-muted-foreground" />
-            <Label className="text-base font-medium">Hero & Profile Gradient</Label>
+            <Label className="text-base font-medium">{t("Hero & Profile Gradient")}</Label>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {HERO_GRADIENTS.map((gradient) => (
@@ -288,7 +292,7 @@ export function UIStyleSettingsCard() {
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-muted-foreground" />
-            <Label className="text-base font-medium">Card Style</Label>
+            <Label className="text-base font-medium">{t("Card Style")}</Label>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {CARD_STYLES.map((style) => (
@@ -328,7 +332,8 @@ export function UIStyleSettingsCard() {
               {saving ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+
+                  {t("Saving...")}
                 </>
               ) : (
                 "Save Changes"

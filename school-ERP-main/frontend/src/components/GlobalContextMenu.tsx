@@ -32,12 +32,14 @@ import {
   Monitor,
   Plus,
 } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type GlobalContextMenuProps = {
   children: ReactNode;
 };
 
 export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
@@ -92,70 +94,82 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
         <div className="contents">{children}</div>
       </ContextMenuTrigger>
       <ContextMenuContent className="w-64">
-        <ContextMenuLabel>Quick Actions</ContextMenuLabel>
+        <ContextMenuLabel>{t("Quick Actions")}</ContextMenuLabel>
         <ContextMenuItem onClick={() => window.location.reload()}>
           <RotateCw className="mr-2 h-4 w-4" />
-          Reload
-          <ContextMenuShortcut>Ctrl+R</ContextMenuShortcut>
+
+          {t("Reload")}
+          <ContextMenuShortcut>{t("Ctrl+R")}</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuItem onClick={handleCopyLink}>
           <Link2 className="mr-2 h-4 w-4" />
-          Copy Page Link
+
+          {t("Copy Page Link")}
         </ContextMenuItem>
         <ContextMenuSeparator />
 
-        <ContextMenuLabel>Navigation</ContextMenuLabel>
+        <ContextMenuLabel>{t("Navigation")}</ContextMenuLabel>
         <ContextMenuItem onClick={() => navigate(homePath)}>
           <LayoutDashboard className="mr-2 h-4 w-4" />
-          Home
+
+          {t("Home")}
         </ContextMenuItem>
         {(isAdmin || isFinance || isVisitor) && (
           <>
             <ContextMenuItem onClick={() => navigate("/learners")}>
               <Users className="mr-2 h-4 w-4" />
-              Learners
+
+              {t("Learners")}
             </ContextMenuItem>
             <ContextMenuItem onClick={() => navigate("/teachers")}>
               <UserCog className="mr-2 h-4 w-4" />
-              Teachers
+
+              {t("Teachers")}
             </ContextMenuItem>
             <ContextMenuItem onClick={() => navigate("/fees")}>
               <DollarSign className="mr-2 h-4 w-4" />
-              Finance
+
+              {t("Finance")}
             </ContextMenuItem>
             <ContextMenuItem onClick={() => navigate("/bulk-learner-reports")}>
               <FileText className="mr-2 h-4 w-4" />
-              Learner Reports
+
+              {t("Learner Reports")}
             </ContextMenuItem>
             <ContextMenuItem onClick={() => navigate("/settings")}>
               <Settings className="mr-2 h-4 w-4" />
-              Settings
+
+              {t("Settings")}
             </ContextMenuItem>
           </>
         )}
         <ContextMenuItem onClick={() => navigate(profilePath)}>
           <User className="mr-2 h-4 w-4" />
-          Profile
+
+          {t("Profile")}
         </ContextMenuItem>
         <ContextMenuSeparator />
 
-        <ContextMenuLabel>Actions</ContextMenuLabel>
+        <ContextMenuLabel>{t("Actions")}</ContextMenuLabel>
         {(isAdmin || isFinance) && (
           <>
             <ContextMenuItem onClick={addLearner}>
               <Plus className="mr-2 h-4 w-4" />
-              Add Learner
+
+              {t("Add Learner")}
             </ContextMenuItem>
           </>
         )}
         <ContextMenuItem onClick={openCommandPalette}>
           <Sparkles className="mr-2 h-4 w-4" />
-          Command Palette
-          <ContextMenuShortcut>Ctrl+K</ContextMenuShortcut>
+
+          {t("Command Palette")}
+          <ContextMenuShortcut>{t("Ctrl+K")}</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuItem onClick={openShortcuts}>
           <Keyboard className="mr-2 h-4 w-4" />
-          Shortcut Help
+
+          {t("Shortcut Help")}
           <ContextMenuShortcut>?</ContextMenuShortcut>
         </ContextMenuItem>
 
@@ -169,20 +183,24 @@ export function GlobalContextMenu({ children }: GlobalContextMenuProps) {
             ) : (
               <Monitor className="mr-2 h-4 w-4" />
             )}
-            Theme
+
+            {t("Theme")}
           </ContextMenuSubTrigger>
           <ContextMenuSubContent>
             <ContextMenuItem onClick={() => setTheme("light")}>
               <Sun className="mr-2 h-4 w-4" />
-              Light
+
+              {t("Light")}
             </ContextMenuItem>
             <ContextMenuItem onClick={() => setTheme("dark")}>
               <Moon className="mr-2 h-4 w-4" />
-              Dark
+
+              {t("Dark")}
             </ContextMenuItem>
             <ContextMenuItem onClick={() => setTheme("system")}>
               <Monitor className="mr-2 h-4 w-4" />
-              System
+
+              {t("System")}
             </ContextMenuItem>
           </ContextMenuSubContent>
         </ContextMenuSub>

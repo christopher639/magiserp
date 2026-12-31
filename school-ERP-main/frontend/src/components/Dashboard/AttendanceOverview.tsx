@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { azureApi } from "@/integrations/azure/client";
 import { ClipboardCheck } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface StreamAttendance {
   stream_id: string;
@@ -29,6 +30,7 @@ interface AggregatedStream {
 }
 
 export function AttendanceOverview() {
+  const { t } = useLanguage();
   const [data, setData] = useState<AggregatedStream[]>([]);
   const [loading, setLoading] = useState(true);
   const [todayTotal, setTodayTotal] = useState({ present: 0, absent: 0, late: 0, total: 0 });
@@ -115,10 +117,12 @@ export function AttendanceOverview() {
           <div>
             <CardTitle className="text-sm sm:text-base flex items-center gap-2">
               <ClipboardCheck className="h-4 w-4" />
-              School Attendance
+
+              {t("School Attendance")}
             </CardTitle>
             <CardDescription className="text-xs">
-              Last 7 days attendance across all streams
+
+              {t("Last 7 days attendance across all streams")}
             </CardDescription>
           </div>
           {overallRate !== null && (
@@ -132,7 +136,8 @@ export function AttendanceOverview() {
                     : "border-red-500 text-red-600"
               }
             >
-              Today: {overallRate}%
+
+              {t("Today:")} {overallRate}%
             </Badge>
           )}
         </div>
@@ -146,17 +151,18 @@ export function AttendanceOverview() {
           </div>
         ) : data.length === 0 ? (
           <p className="text-center text-muted-foreground py-6 text-sm">
-            No attendance data recorded in the last 7 days
+
+            {t("No attendance data recorded in the last 7 days")}
           </p>
         ) : (
           <div className="space-y-2">
             {/* Header */}
             <div className="grid grid-cols-[1fr_60px_60px_60px_60px] gap-1 text-[10px] uppercase tracking-wide text-muted-foreground/70 font-semibold px-2">
-              <span>Stream</span>
-              <span className="text-center">Present</span>
-              <span className="text-center">Late</span>
-              <span className="text-center">Absent</span>
-              <span className="text-center">Rate</span>
+              <span>{t("Stream")}</span>
+              <span className="text-center">{t("Present")}</span>
+              <span className="text-center">{t("Late")}</span>
+              <span className="text-center">{t("Absent")}</span>
+              <span className="text-center">{t("Rate")}</span>
             </div>
             {data.map((s) => (
               <div
@@ -167,7 +173,7 @@ export function AttendanceOverview() {
                   <span className="font-medium text-foreground text-xs truncate block">
                     {s.grade_name} - {s.stream_name}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">{s.days} day{s.days !== 1 ? "s" : ""}</span>
+                  <span className="text-[10px] text-muted-foreground">{s.days}  {t("day")}{s.days !== 1 ? "s" : ""}</span>
                 </div>
                 <span className="text-center text-xs font-semibold text-green-600">{s.present}</span>
                 <span className="text-center text-xs font-semibold text-yellow-600">{s.late}</span>

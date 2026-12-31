@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Download } from "lucide-react";
 import { formatCurrency } from "@/lib/currency";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface FeeStructureItem {
   id: string;
@@ -41,6 +42,7 @@ export function FeeStructureDocumentPreview({
   loading,
   onDownload,
 }: FeeStructureDocumentPreviewProps) {
+  const { t } = useLanguage();
   const { schoolInfo } = useSchoolInfo();
 
   const getBoardingLabel = () => {
@@ -109,7 +111,8 @@ export function FeeStructureDocumentPreview({
         <CardContent className="py-12">
           <div className="text-center">
             <p className="text-muted-foreground text-sm">
-              No fee structure found for {gradeName} in {academicYear}
+
+              {t("No fee structure found for")} {gradeName}  {t("in")} {academicYear}
             </p>
           </div>
         </CardContent>
@@ -127,7 +130,7 @@ export function FeeStructureDocumentPreview({
             {schoolInfo?.logo_url && (
               <img 
                 src={schoolInfo.logo_url} 
-                alt="School Logo" 
+                alt={t("School Logo")}
                 className="w-16 h-16 object-contain mx-auto mb-2"
               />
             )}
@@ -144,7 +147,7 @@ export function FeeStructureDocumentPreview({
 
           {/* Title */}
           <div className="text-center mb-6">
-            <h2 className="text-lg font-bold uppercase tracking-wide">Fee Structure</h2>
+            <h2 className="text-lg font-bold uppercase tracking-wide">{t("Fee Structure")}</h2>
             <p className="text-sm text-muted-foreground mt-1">
               {academicYear !== "All Years" && `Academic Year: ${academicYear}`}
               {academicYear !== "All Years" && gradeName && " | "}
@@ -158,7 +161,7 @@ export function FeeStructureDocumentPreview({
             {/* Term 1 */}
             <div className="border border-border rounded-lg overflow-hidden">
               <div className="bg-primary text-primary-foreground px-3 py-2 text-center">
-                <span className="font-semibold text-sm">TERM 1</span>
+                <span className="font-semibold text-sm">{t("TERM 1")}</span>
               </div>
               <div className="divide-y divide-border">
                 {term1Items.length > 0 ? (
@@ -173,11 +176,11 @@ export function FeeStructureDocumentPreview({
                 )}
                 {/* Padding rows */}
                 {Array.from({ length: maxRows - term1Items.length }).map((_, idx) => (
-                  <div key={`pad-${idx}`} className="px-3 py-2 text-sm">&nbsp;</div>
+                  <div key={`pad-${idx}`} className="px-3 py-2 text-sm">{t("&nbsp;")}</div>
                 ))}
               </div>
               <div className="bg-muted/50 flex justify-between px-3 py-2 border-t border-border">
-                <span className="font-semibold text-sm">Total</span>
+                <span className="font-semibold text-sm">{t("Total")}</span>
                 <span className="font-bold text-sm">{formatCurrency(term1Total)}</span>
               </div>
             </div>
@@ -185,7 +188,7 @@ export function FeeStructureDocumentPreview({
             {/* Term 2 */}
             <div className="border border-border rounded-lg overflow-hidden">
               <div className="bg-primary text-primary-foreground px-3 py-2 text-center">
-                <span className="font-semibold text-sm">TERM 2</span>
+                <span className="font-semibold text-sm">{t("TERM 2")}</span>
               </div>
               <div className="divide-y divide-border">
                 {term2Items.length > 0 ? (
@@ -200,11 +203,11 @@ export function FeeStructureDocumentPreview({
                 )}
                 {/* Padding rows */}
                 {Array.from({ length: maxRows - term2Items.length }).map((_, idx) => (
-                  <div key={`pad-${idx}`} className="px-3 py-2 text-sm">&nbsp;</div>
+                  <div key={`pad-${idx}`} className="px-3 py-2 text-sm">{t("&nbsp;")}</div>
                 ))}
               </div>
               <div className="bg-muted/50 flex justify-between px-3 py-2 border-t border-border">
-                <span className="font-semibold text-sm">Total</span>
+                <span className="font-semibold text-sm">{t("Total")}</span>
                 <span className="font-bold text-sm">{formatCurrency(term2Total)}</span>
               </div>
             </div>
@@ -212,7 +215,7 @@ export function FeeStructureDocumentPreview({
             {/* Term 3 */}
             <div className="border border-border rounded-lg overflow-hidden">
               <div className="bg-primary text-primary-foreground px-3 py-2 text-center">
-                <span className="font-semibold text-sm">TERM 3</span>
+                <span className="font-semibold text-sm">{t("TERM 3")}</span>
               </div>
               <div className="divide-y divide-border">
                 {term3Items.length > 0 ? (
@@ -227,11 +230,11 @@ export function FeeStructureDocumentPreview({
                 )}
                 {/* Padding rows */}
                 {Array.from({ length: maxRows - term3Items.length }).map((_, idx) => (
-                  <div key={`pad-${idx}`} className="px-3 py-2 text-sm">&nbsp;</div>
+                  <div key={`pad-${idx}`} className="px-3 py-2 text-sm">{t("&nbsp;")}</div>
                 ))}
               </div>
               <div className="bg-muted/50 flex justify-between px-3 py-2 border-t border-border">
-                <span className="font-semibold text-sm">Total</span>
+                <span className="font-semibold text-sm">{t("Total")}</span>
                 <span className="font-bold text-sm">{formatCurrency(term3Total)}</span>
               </div>
             </div>
@@ -239,7 +242,7 @@ export function FeeStructureDocumentPreview({
 
           {/* Grand Total */}
           <div className="bg-primary text-primary-foreground rounded-lg px-4 py-3 flex justify-between items-center">
-            <span className="font-bold">TOTAL ANNUAL FEES</span>
+            <span className="font-bold">{t("TOTAL ANNUAL FEES")}</span>
             <span className="font-bold text-lg">{formatCurrency(grandTotal)}</span>
           </div>
         </div>
@@ -248,7 +251,8 @@ export function FeeStructureDocumentPreview({
         <div className="border-t border-border bg-muted/30 px-6 py-4 flex justify-end">
           <Button onClick={onDownload} className="gap-2">
             <Download className="h-4 w-4" />
-            Download PDF
+
+            {t("Download PDF")}
           </Button>
         </div>
       </CardContent>

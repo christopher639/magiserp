@@ -14,6 +14,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Props {
   learnerId: string;
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export function AdminChangeLearnerPasswordForm({ learnerId, learnerName, admissionNumber }: Props) {
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
@@ -37,7 +39,7 @@ export function AdminChangeLearnerPasswordForm({ learnerId, learnerName, admissi
 
       const channels = [data.smsSent && "SMS", data.emailSent && "email"].filter(Boolean).join(" and ");
       toast({
-        title: "Password reset",
+        title: t("Password reset"),
         description: data.hasParentContact
           ? channels
             ? `${learnerName}'s password is now their admission number (${data.admissionNumber}). Parent notified by ${channels}.`
@@ -45,7 +47,7 @@ export function AdminChangeLearnerPasswordForm({ learnerId, learnerName, admissi
           : `${learnerName}'s password is now their admission number (${data.admissionNumber}). No parent contact details are on file.`,
       });
     } catch (e: any) {
-      toast({ title: "Error", description: e.message || "Could not reset the password", variant: "destructive" });
+      toast({ title: t("Error"), description: e.message || "Could not reset the password", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -54,11 +56,11 @@ export function AdminChangeLearnerPasswordForm({ learnerId, learnerName, admissi
   return (
     <div className="space-y-4 py-2">
       <div>
-        <p className="text-sm font-semibold">Portal Password</p>
+        <p className="text-sm font-semibold">{t("Portal Password")}</p>
         <p className="text-xs text-muted-foreground">
-          Reset {learnerName}'s portal password back to their admission number
-          {admissionNumber ? ` (${admissionNumber})` : ""}. Active sessions are signed out and the parent is notified by
-          SMS and email.
+
+          {t("Reset")} {learnerName}{t("'s portal password back to their admission number")}
+          {admissionNumber ? ` (${admissionNumber})` : ""}{t(". Active sessions are signed out and the parent is notified by\n          SMS and email.")}
         </p>
       </div>
 
@@ -66,20 +68,21 @@ export function AdminChangeLearnerPasswordForm({ learnerId, learnerName, admissi
         <AlertDialogTrigger asChild>
           <Button size="sm" disabled={loading} className="gap-1.5">
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-3.5 w-3.5" />}
-            Reset Password
+
+            {t("Reset Password")}
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Reset portal password?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Reset portal password?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {learnerName}'s password will be set back to their admission number
-              {admissionNumber ? ` (${admissionNumber})` : ""}. They will be signed out and the parent will be notified.
+              {learnerName}{t("'s password will be set back to their admission number")}
+              {admissionNumber ? ` (${admissionNumber})` : ""}{t(". They will be signed out and the parent will be notified.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleReset}>Reset Password</AlertDialogAction>
+            <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleReset}>{t("Reset Password")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

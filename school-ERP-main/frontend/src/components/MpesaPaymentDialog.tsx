@@ -7,6 +7,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { toast } from "sonner";
 import { Loader2, Phone, CreditCard, CheckCircle } from "lucide-react";
 import { formatCurrency } from "@/lib/currency";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface MpesaPaymentDialogProps {
   open: boolean;
@@ -29,6 +30,7 @@ export function MpesaPaymentDialog({
   amount: defaultAmount,
   onSuccess,
 }: MpesaPaymentDialogProps) {
+  const { t } = useLanguage();
   const [phoneNumber, setPhoneNumber] = useState("");
   const [amount, setAmount] = useState(defaultAmount?.toString() || "");
   const [loading, setLoading] = useState(false);
@@ -38,7 +40,7 @@ export function MpesaPaymentDialog({
     e.preventDefault();
     
     if (!phoneNumber || !amount || !admissionNumber) {
-      toast.error("Please fill in all required fields");
+      toast.error(t("Please fill in all required fields"));
       return;
     }
 
@@ -59,8 +61,8 @@ export function MpesaPaymentDialog({
 
       if (data.success) {
         setStkSent(true);
-        toast.success("STK Push Sent", {
-          description: "Please check your phone and enter M-Pesa PIN to complete payment",
+        toast.success(t("STK Push Sent"), {
+          description: t("Please check your phone and enter M-Pesa PIN to complete payment"),
         });
       } else {
         throw new Error(data.error || 'Failed to initiate payment');
@@ -68,7 +70,7 @@ export function MpesaPaymentDialog({
     } catch (error: unknown) {
       console.error('M-Pesa error:', error);
       const message = error instanceof Error ? error.message : 'Failed to initiate M-Pesa payment';
-      toast.error("Payment Failed", { description: message });
+      toast.error(t("Payment Failed"), { description: message });
     } finally {
       setLoading(false);
     }
@@ -76,7 +78,7 @@ export function MpesaPaymentDialog({
 
   const handleSimulatePayment = async () => {
     if (!phoneNumber || !amount || !admissionNumber) {
-      toast.error("Please fill in all required fields");
+      toast.error(t("Please fill in all required fields"));
       return;
     }
 
@@ -94,8 +96,8 @@ export function MpesaPaymentDialog({
       if (error) throw error;
 
       if (data.success) {
-        toast.success("Payment Simulated", {
-          description: "C2B payment simulation sent successfully",
+        toast.success(t("Payment Simulated"), {
+          description: t("C2B payment simulation sent successfully"),
         });
         onSuccess?.();
         onOpenChange(false);
@@ -105,7 +107,7 @@ export function MpesaPaymentDialog({
     } catch (error: unknown) {
       console.error('Simulation error:', error);
       const message = error instanceof Error ? error.message : 'Failed to simulate payment';
-      toast.error("Simulation Failed", { description: message });
+      toast.error(t("Simulation Failed"), { description: message });
     } finally {
       setLoading(false);
     }
@@ -124,10 +126,12 @@ export function MpesaPaymentDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CreditCard className="h-5 w-5 text-green-600" />
-            M-Pesa Payment
+
+            {t("M-Pesa Payment")}
           </DialogTitle>
           <DialogDescription>
-            Pay school fees via M-Pesa paybill
+
+            {t("Pay school fees via M-Pesa paybill")}
           </DialogDescription>
         </DialogHeader>
 
@@ -137,30 +141,32 @@ export function MpesaPaymentDialog({
               <CheckCircle className="h-8 w-8 text-green-600" />
             </div>
             <div>
-              <h3 className="font-semibold text-lg">STK Push Sent!</h3>
+              <h3 className="font-semibold text-lg">{t("STK Push Sent!")}</h3>
               <p className="text-sm text-muted-foreground mt-2">
-                Please check your phone for the M-Pesa prompt and enter your PIN to complete the payment.
+
+                {t("Please check your phone for the M-Pesa prompt and enter your PIN to complete the payment.")}
               </p>
             </div>
             <div className="bg-muted p-3 rounded-lg text-sm">
-              <p><strong>Amount:</strong> {formatCurrency(parseFloat(amount))}</p>
-              <p><strong>Account:</strong> {admissionNumber}</p>
+              <p><strong>{t("Amount:")}</strong> {formatCurrency(parseFloat(amount))}</p>
+              <p><strong>{t("Account:")}</strong> {admissionNumber}</p>
             </div>
             <Button onClick={handleClose} className="w-full">
-              Done
+
+              {t("Done")}
             </Button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {learnerName && (
               <div className="bg-muted p-3 rounded-lg text-sm">
-                <p><strong>Learner:</strong> {learnerName}</p>
-                <p><strong>Admission No:</strong> {admissionNumber}</p>
+                <p><strong>{t("Learner:")}</strong> {learnerName}</p>
+                <p><strong>{t("Admission No:")}</strong> {admissionNumber}</p>
               </div>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">{t("Phone Number")}</Label>
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -174,16 +180,17 @@ export function MpesaPaymentDialog({
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                Enter the phone number to receive STK push
+
+                {t("Enter the phone number to receive STK push")}
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="amount">Amount (KSh)</Label>
+              <Label htmlFor="amount">{t("Amount (KSh)")}</Label>
               <Input
                 id="amount"
                 type="number"
-                placeholder="Enter amount"
+                placeholder={t("Enter amount")}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 min="1"
@@ -192,7 +199,7 @@ export function MpesaPaymentDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="account">Account Reference</Label>
+              <Label htmlFor="account">{t("Account Reference")}</Label>
               <Input
                 id="account"
                 value={admissionNumber || ""}
@@ -200,7 +207,8 @@ export function MpesaPaymentDialog({
                 className="bg-muted"
               />
               <p className="text-xs text-muted-foreground">
-                Use learner's admission number as account reference
+
+                {t("Use learner's admission number as account reference")}
               </p>
             </div>
 
@@ -209,12 +217,14 @@ export function MpesaPaymentDialog({
                 {loading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Processing...
+
+                    {t("Processing...")}
                   </>
                 ) : (
                   <>
                     <CreditCard className="mr-2 h-4 w-4" />
-                    Pay with M-Pesa
+
+                    {t("Pay with M-Pesa")}
                   </>
                 )}
               </Button>
@@ -226,12 +236,14 @@ export function MpesaPaymentDialog({
                 disabled={loading}
                 className="w-full"
               >
-                Simulate C2B Payment (Sandbox)
+
+                {t("Simulate C2B Payment (Sandbox)")}
               </Button>
             </div>
 
             <p className="text-xs text-center text-muted-foreground">
-              Powered by Safaricom Daraja API
+
+              {t("Powered by Safaricom Daraja API")}
             </p>
           </form>
         )}

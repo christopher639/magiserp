@@ -16,6 +16,7 @@ import {
   Music, Trophy, Cpu, LogIn, ChevronRight, ArrowRight, Sparkles, Camera,
   ShieldCheck, Globe, CheckCircle2, Facebook, Twitter, Instagram, Youtube,
 } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Blog { id: string; title: string; description: string; image_url: string | null; likes_count: number; created_at: string; }
 interface GalleryImage { id: string; title: string; description: string | null; image_url: string | null; category: string; media_type?: string; video_url?: string | null; is_hero_featured?: boolean; }
@@ -46,6 +47,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 export default function Home() {
+  const { t: translatePage } = useLanguage();
   const { schoolInfo } = usePublicSchoolInfo();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -219,17 +221,17 @@ export default function Home() {
         setBlogs(blogs.map(b => b.id === blogId ? { ...b, likes_count: b.likes_count + 1 } : b));
       }
     } catch {
-      toast({ title: "Error", description: "Failed to update like", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Failed to update like"), variant: "destructive" });
     } finally { setLikingBlog(null); }
   };
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.message.trim() || !contactForm.phone.trim()) {
-      toast({ title: "Error", description: "Please fill in all required fields", variant: "destructive" }); return;
+      toast({ title: translatePage("Error"), description: translatePage("Please fill in all required fields"), variant: "destructive" }); return;
     }
     if (contactForm.phone.length !== 9) {
-      toast({ title: "Error", description: "Please enter a valid 9-digit phone number", variant: "destructive" }); return;
+      toast({ title: translatePage("Error"), description: translatePage("Please enter a valid 9-digit phone number"), variant: "destructive" }); return;
     }
     setSubmitting(true);
     try {
@@ -243,10 +245,10 @@ export default function Home() {
           body: { name: contactForm.name.trim(), email: contactForm.email.trim(), message: contactForm.message.trim() },
         });
       } catch {}
-      toast({ title: "Message Sent!", description: "Thank you for contacting us." });
+      toast({ title: translatePage("Message Sent!"), description: translatePage("Thank you for contacting us.") });
       setContactForm({ name: "", email: "", phone: "", message: "" });
     } catch {
-      toast({ title: "Error", description: "Failed to send message.", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Failed to send message."), variant: "destructive" });
     } finally { setSubmitting(false); }
   };
 
@@ -299,7 +301,7 @@ export default function Home() {
             <Link to="/" className="flex items-center gap-3">
               {schoolInfo?.logo_url ? (
                 <div className="h-12 w-12 md:h-16 md:w-16 lg:h-20 lg:w-20 overflow-hidden shadow-sm bg-white/80 ring-0">
-                  <img src={schoolInfo.logo_url} alt="School Logo" className="h-full w-full object-contain" />
+                  <img src={schoolInfo.logo_url} alt={translatePage("School Logo")} className="h-full w-full object-contain" />
                 </div>
               ) : (
                 <div className="h-12 w-12 md:h-16 md:w-16 lg:h-20 lg:w-20 bg-primary rounded-full flex items-center justify-center shadow-sm">
@@ -324,19 +326,21 @@ export default function Home() {
             <div className="flex items-center gap-2">
               <Link to="/auth" className="hidden sm:block">
                 <Button size="sm" variant="outline" className="rounded-full gap-1.5 border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground">
-                  <User className="h-4 w-4" /> Parent Portal
+                  <User className="h-4 w-4" />  {translatePage("Parent Portal")}
                 </Button>
               </Link>
               {applicationsOpen && (
                 <Link to="/apply" className="hidden md:block">
                   <Button size="sm" className="rounded-full gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm">
-                    Apply Now <ArrowRight className="h-4 w-4" />
+
+                    {translatePage("Apply Now")} <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
               )}
               <Link to="/auth" className="hidden md:block">
                 <Button size="sm" variant="outline" className="rounded-full gap-1.5 border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground">
-                  Check Results <ArrowRight className="h-4 w-4" />
+
+                  {translatePage("Check Results")} <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
               <Button variant="ghost" size="icon" className="lg:hidden h-9 w-9 rounded-full text-foreground" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
@@ -357,11 +361,11 @@ export default function Home() {
               ))}
               <div className="pt-3 mt-2 border-t border-border grid grid-cols-2 gap-2">
                 <Link to="/auth" onClick={() => setMobileMenuOpen(false)}>
-                  <Button variant="outline" className="w-full gap-1.5 rounded-full border-primary/30 text-primary"><User className="h-4 w-4" />Portal</Button>
+                  <Button variant="outline" className="w-full gap-1.5 rounded-full border-primary/30 text-primary"><User className="h-4 w-4" />{translatePage("Portal")}</Button>
                 </Link>
                 {applicationsOpen && (
                   <Link to="/apply" onClick={() => setMobileMenuOpen(false)}>
-                    <Button className="w-full gap-1.5 rounded-full">Apply <ArrowRight className="h-4 w-4" /></Button>
+                    <Button className="w-full gap-1.5 rounded-full">{translatePage("Apply")} <ArrowRight className="h-4 w-4" /></Button>
                   </Link>
                 )}
               </div>
@@ -392,7 +396,8 @@ export default function Home() {
                   {heroVideo?.title || "Featured video"}
                 </p>
                 <a href="#videos" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
-                  Magis Choir · More <ArrowRight className="h-3.5 w-3.5" />
+
+                  {translatePage("Magis Choir · More")} <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </div>
             )}
@@ -402,8 +407,9 @@ export default function Home() {
           <div className="md:col-span-7 space-y-8">
             <div className="space-y-5">
               <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] text-foreground">
-                We Build<br />
-                <span className="text-primary">For The Future</span>
+
+                {translatePage("We Build")}<br />
+                <span className="text-primary">{translatePage("For The Future")}</span>
               </h2>
               <p className="text-base md:text-lg text-muted-foreground max-w-xl leading-relaxed">
                 {schoolInfo?.mission || "Welcome to " + (schoolInfo?.school_name || "our school") + " — where academic rigour meets holistic development in a nurturing boarding environment."}
@@ -414,23 +420,24 @@ export default function Home() {
               {applicationsOpen && (
                 <Link to="/apply">
                   <Button size="lg" className="w-full rounded-full gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-[0_10px_30px_-10px_hsl(var(--primary)/0.5)] transition-all px-3 sm:w-auto sm:gap-2 sm:px-7">
-                    <GraduationCap className="h-5 w-5" /> Apply Now
+                    <GraduationCap className="h-5 w-5" />  {translatePage("Apply Now")}
                   </Button>
                 </Link>
               )}
               <Link to="/auth">
                 <Button size="lg" variant="outline" className="w-full rounded-full gap-1.5 border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground px-3 sm:w-auto sm:gap-2 sm:px-7">
-                  <User className="h-5 w-5" /> Check Results
+                  <User className="h-5 w-5" />  {translatePage("Check Results")}
                 </Button>
               </Link>
               <a href="#contact">
                 <Button size="lg" variant="outline" className="rounded-full gap-2 border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground px-7">
-                  <Mail className="h-5 w-5" /> Contact Us
+                  <Mail className="h-5 w-5" />  {translatePage("Contact Us")}
                 </Button>
               </a>
               <a href="#programs">
                 <Button size="lg" variant="ghost" className="rounded-full gap-2 text-foreground hover:text-primary px-6">
-                  Explore Programs <ChevronRight className="h-5 w-5" />
+
+                  {translatePage("Explore Programs")} <ChevronRight className="h-5 w-5" />
                 </Button>
               </a>
             </div>
@@ -464,9 +471,9 @@ export default function Home() {
               </div>
               <div className="md:col-span-3">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-4">
-                  <Quote className="h-3 w-3" /> Principal's Welcome
+                  <Quote className="h-3 w-3" />  {translatePage("Principal's Welcome")}
                 </div>
-                <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-4">A Message From Our Leadership</h3>
+                <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-4">{translatePage("A Message From Our Leadership")}</h3>
                 <p className="text-muted-foreground leading-relaxed italic text-base md:text-lg mb-5">
                   "{schoolInfo.director_message || "Welcome to our school. We are committed to providing the best education for your children in a nurturing environment that inspires lifelong learning."}"
                 </p>
@@ -488,12 +495,13 @@ export default function Home() {
           <div className="mb-10 lg:mb-12 lg:flex lg:items-center lg:justify-between lg:gap-8">
             <div className="mb-4 lg:mb-0 lg:max-w-xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-4">
-                <Target className="h-3 w-3" /> About Our School
+                <Target className="h-3 w-3" />  {translatePage("About Our School")}
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground">Shaping Tomorrow's Leaders Today</h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground">{translatePage("Shaping Tomorrow's Leaders Today")}</h2>
             </div>
             <p className="text-muted-foreground text-base md:text-lg lg:max-w-2xl lg:text-left">
-              We combine academic rigour, character formation and personal mentorship to help every learner become confident, compassionate and prepared for the world.
+
+              {translatePage("We combine academic rigour, character formation and personal mentorship to help every learner become confident, compassionate and prepared for the world.")}
             </p>
           </div>
 
@@ -537,11 +545,11 @@ export default function Home() {
           <div className="mb-12 lg:flex lg:items-end lg:justify-between lg:gap-8">
             <div className="text-center lg:text-left">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/20 text-[hsl(43_80%_30%)] text-xs font-semibold mb-4">
-                <Star className="h-3 w-3 fill-current" /> Why Choose Us
+                <Star className="h-3 w-3 fill-current" />  {translatePage("Why Choose Us")}
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground">Every Reason to Belong</h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground">{translatePage("Every Reason to Belong")}</h2>
             </div>
-            <p className="mt-3 text-muted-foreground text-base lg:mt-0 lg:max-w-xl lg:text-left">Discover what makes our school the trusted choice for families.</p>
+            <p className="mt-3 text-muted-foreground text-base lg:mt-0 lg:max-w-xl lg:text-left">{translatePage("Discover what makes our school the trusted choice for families.")}</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {whyChoose.map(({ icon: Icon, title, desc }) => (
@@ -567,10 +575,10 @@ export default function Home() {
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
-                <BookOpen className="h-3 w-3" /> Academic Programs
+                <BookOpen className="h-3 w-3" />  {translatePage("Academic Programs")}
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground">Departments &amp; Programs</h2>
-              <p className="text-muted-foreground mt-2 max-w-2xl">Comprehensive CBC-aligned learning across academics, arts, sports and technology.</p>
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground">{translatePage("Departments &amp; Programs")}</h2>
+              <p className="text-muted-foreground mt-2 max-w-2xl">{translatePage("Comprehensive CBC-aligned learning across academics, arts, sports and technology.")}</p>
             </div>
           </div>
 
@@ -588,7 +596,8 @@ export default function Home() {
                       <h3 className="text-lg font-bold text-foreground mb-2">{p.title}</h3>
                       <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">{p.description}</p>
                       <div className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary group-hover:gap-2 transition-all">
-                        Learn more <ArrowRight className="h-4 w-4" />
+
+                        {translatePage("Learn more")} <ArrowRight className="h-4 w-4" />
                       </div>
                     </CardContent>
                   </Card>
@@ -598,7 +607,7 @@ export default function Home() {
           ) : (
             <div className="text-center py-16 bg-muted rounded-2xl">
               <BookOpen className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
-              <p className="text-muted-foreground">Programs will appear here soon.</p>
+              <p className="text-muted-foreground">{translatePage("Programs will appear here soon.")}</p>
             </div>
           )}
         </div>
@@ -611,11 +620,12 @@ export default function Home() {
           <div className="grid lg:grid-cols-2 gap-10 items-center">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent text-accent-foreground text-xs font-semibold mb-4">
-                <GraduationCap className="h-3 w-3" /> Admissions {applicationsOpen ? "Open" : "Closed"}
+                <GraduationCap className="h-3 w-3" />  {translatePage("Admissions")} {applicationsOpen ? "Open" : "Closed"}
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-4 leading-tight">Begin Your Child's Journey With Us</h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 leading-tight">{translatePage("Begin Your Child's Journey With Us")}</h2>
               <p className="text-primary-foreground/85 text-base md:text-lg mb-6 leading-relaxed">
-                Join a community that values excellence, discipline and character. Applications for the coming term are {applicationsOpen ? "now open" : "currently closed"}.
+
+                {translatePage("Join a community that values excellence, discipline and character. Applications for the coming term are")} {applicationsOpen ? "now open" : "currently closed"}.
               </p>
               <ul className="space-y-2.5 mb-8">
                 {["Simple online application", "Personal admissions guidance", "Scholarship opportunities available"].map(t => (
@@ -628,13 +638,15 @@ export default function Home() {
                 {applicationsOpen && (
                   <Link to="/apply">
                     <Button size="lg" className="rounded-full bg-accent text-accent-foreground hover:bg-accent/90 gap-2 px-7 shadow-lg">
-                      Apply Online <ArrowRight className="h-5 w-5" />
+
+                      {translatePage("Apply Online")} <ArrowRight className="h-5 w-5" />
                     </Button>
                   </Link>
                 )}
                 <a href="#contact">
                   <Button size="lg" variant="outline" className="rounded-full border-white/40 bg-white/10 text-primary-foreground hover:bg-white hover:text-primary gap-2 px-7 backdrop-blur">
-                    Book a Visit
+
+                    {translatePage("Book a Visit")}
                   </Button>
                 </a>
               </div>
@@ -663,10 +675,10 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12 max-w-2xl mx-auto">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-4">
-                <Camera className="h-3 w-3" /> Student Life &amp; Gallery
+                <Camera className="h-3 w-3" />  {translatePage("Student Life &amp; Gallery")}
               </div>
-              <h2 id="gallery" className="text-3xl md:text-4xl font-bold text-foreground mb-3">Life at Our School</h2>
-              <p className="text-muted-foreground">Learning, friendship and growth captured in every moment.</p>
+              <h2 id="gallery" className="text-3xl md:text-4xl font-bold text-foreground mb-3">{translatePage("Life at Our School")}</h2>
+              <p className="text-muted-foreground">{translatePage("Learning, friendship and growth captured in every moment.")}</p>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -693,10 +705,10 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12 max-w-2xl mx-auto">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-4">
-                <Music className="h-3 w-3" /> Magis Choir
+                <Music className="h-3 w-3" />  {translatePage("Magis Choir")}
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3">Watch More Videos</h2>
-              <p className="text-muted-foreground">Performances, events and moments from our school.</p>
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3">{translatePage("Watch More Videos")}</h2>
+              <p className="text-muted-foreground">{translatePage("Performances, events and moments from our school.")}</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {galleryVideos.map((v) => (
@@ -744,13 +756,14 @@ export default function Home() {
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
               <div>
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
-                  <Sparkles className="h-3 w-3" /> Latest News
+                  <Sparkles className="h-3 w-3" />  {translatePage("Latest News")}
                 </div>
-                <h2 className="text-3xl md:text-4xl font-bold text-foreground">News &amp; Events</h2>
+                <h2 className="text-3xl md:text-4xl font-bold text-foreground">{translatePage("News &amp; Events")}</h2>
               </div>
               <Link to="/blogs" className="hidden md:inline-flex">
                 <Button variant="outline" className="rounded-full border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground gap-2">
-                  All Articles <ArrowRight className="h-4 w-4" />
+
+                  {translatePage("All Articles")} <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
             </div>
@@ -776,7 +789,8 @@ export default function Home() {
                     <h3 className="font-bold text-foreground mb-2 line-clamp-2 group-hover:text-primary transition-colors">{blog.title}</h3>
                     <p className="text-sm text-muted-foreground line-clamp-3">{blog.description}</p>
                     <div className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
-                      Read more <ArrowRight className="h-4 w-4" />
+
+                      {translatePage("Read more")} <ArrowRight className="h-4 w-4" />
                     </div>
                   </CardContent>
                 </Card>
@@ -791,10 +805,10 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12 max-w-2xl mx-auto">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/20 text-[hsl(43_80%_30%)] text-xs font-semibold mb-4">
-              <Star className="h-3 w-3 fill-current" /> Testimonials
+              <Star className="h-3 w-3 fill-current" />  {translatePage("Testimonials")}
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3">Trusted by Parents</h2>
-            <p className="text-muted-foreground">Stories from families in our community.</p>
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3">{translatePage("Trusted by Parents")}</h2>
+            <p className="text-muted-foreground">{translatePage("Stories from families in our community.")}</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {testimonials.map((t, i) => (
@@ -821,16 +835,16 @@ export default function Home() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-4">
-              <Lightbulb className="h-3 w-3" /> FAQ
+              <Lightbulb className="h-3 w-3" />  {translatePage("FAQ")}
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground">Frequently Asked Questions</h2>
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground">{translatePage("Frequently Asked Questions")}</h2>
           </div>
           <div className="space-y-3">
             {[
               { q: "What curriculum does the school offer?", a: "We follow the Kenyan CBC curriculum with a strong focus on academic rigour, character formation and co-curricular development." },
               { q: "Do you offer boarding facilities?", a: "Yes. We provide modern, safe and supervised boarding for both boys and girls with 24/7 pastoral care." },
               { q: "How do I apply?", a: "Click Apply Now, complete the online application and our admissions team will guide you through the next steps." },
-              { q: "How do I check results?", a: <span>Parents and guardians can log in to the school portal to view their learner’s results, term reports, performance summaries, and academic progress. Use the <a href="/auth" className="font-medium text-primary underline underline-offset-2 hover:text-primary/80">Login</a> link to access the portal securely.</span> },
+              { q: "How do I check results?", a: <span>{translatePage("Parents and guardians can log in to the school portal to view their learner’s results, term reports, performance summaries, and academic progress. Use the")} <a href="/auth" className="font-medium text-primary underline underline-offset-2 hover:text-primary/80">{translatePage("Login")}</a>  {translatePage("link to access the portal securely.")}</span> },
             ].map((f, i) => (
               <details key={i} className="group bg-card rounded-2xl border border-border overflow-hidden">
                 <summary className="cursor-pointer list-none p-5 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors">
@@ -849,27 +863,27 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-4">
-              <Mail className="h-3 w-3" /> Get in Touch
+              <Mail className="h-3 w-3" />  {translatePage("Get in Touch")}
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Let's Talk</h2>
-            <p className="text-muted-foreground mb-8">Have questions? We'd love to hear from you.</p>
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">{translatePage("Let's Talk")}</h2>
+            <p className="text-muted-foreground mb-8">{translatePage("Have questions? We'd love to hear from you.")}</p>
             <div className="space-y-3">
               {schoolInfo?.address && (
                 <div className="flex items-start gap-4 p-4 bg-card rounded-2xl border border-border hover:border-primary/40 transition-colors">
                   <div className="h-11 w-11 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0"><MapPin className="h-5 w-5 text-primary" /></div>
-                  <div><p className="font-semibold text-foreground">Address</p><p className="text-sm text-muted-foreground">{schoolInfo.address}</p></div>
+                  <div><p className="font-semibold text-foreground">{translatePage("Address")}</p><p className="text-sm text-muted-foreground">{schoolInfo.address}</p></div>
                 </div>
               )}
               {schoolInfo?.phone && (
                 <div className="flex items-start gap-4 p-4 bg-card rounded-2xl border border-border hover:border-primary/40 transition-colors">
                   <div className="h-11 w-11 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0"><Phone className="h-5 w-5 text-primary" /></div>
-                  <div><p className="font-semibold text-foreground">Phone</p><p className="text-sm text-muted-foreground">{schoolInfo.phone}</p></div>
+                  <div><p className="font-semibold text-foreground">{translatePage("Phone")}</p><p className="text-sm text-muted-foreground">{schoolInfo.phone}</p></div>
                 </div>
               )}
               {schoolInfo?.email && (
                 <div className="flex items-start gap-4 p-4 bg-card rounded-2xl border border-border hover:border-primary/40 transition-colors">
                   <div className="h-11 w-11 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0"><Mail className="h-5 w-5 text-primary" /></div>
-                  <div><p className="font-semibold text-foreground">Email</p><p className="text-sm text-muted-foreground">{schoolInfo.email}</p></div>
+                  <div><p className="font-semibold text-foreground">{translatePage("Email")}</p><p className="text-sm text-muted-foreground">{schoolInfo.email}</p></div>
                 </div>
               )}
             </div>
@@ -877,31 +891,31 @@ export default function Home() {
 
           <Card className="border border-border rounded-2xl bg-card shadow-none">
             <CardContent className="p-6 md:p-8">
-              <h3 className="text-xl font-bold text-foreground mb-5">Send us a Message</h3>
+              <h3 className="text-xl font-bold text-foreground mb-5">{translatePage("Send us a Message")}</h3>
               <form onSubmit={handleContactSubmit} className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="name">Full Name *</Label>
-                  <Input id="name" value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder="Your full name" className="h-11 rounded-xl" />
+                  <Label htmlFor="name">{translatePage("Full Name *")}</Label>
+                  <Input id="name" value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder={translatePage("Your full name")} className="h-11 rounded-xl" />
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="email">Email *</Label>
-                    <Input id="email" type="email" value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} placeholder="your@email.com" className="h-11 rounded-xl" />
+                    <Label htmlFor="email">{translatePage("Email *")}</Label>
+                    <Input id="email" type="email" value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} placeholder={translatePage("your@email.com")} className="h-11 rounded-xl" />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="phone">Phone *</Label>
+                    <Label htmlFor="phone">{translatePage("Phone *")}</Label>
                     <div className="flex">
                       <div className="flex items-center px-3 border border-r-0 rounded-l-xl bg-muted text-muted-foreground text-sm font-medium">+254</div>
-                      <Input id="phone" value={contactForm.phone} onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value.replace(/\D/g, "").slice(0, 9) })} placeholder="7XX XXX XXX" className="rounded-l-none h-11" maxLength={9} />
+                      <Input id="phone" value={contactForm.phone} onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value.replace(/\D/g, "").slice(0, 9) })} placeholder={translatePage("7XX XXX XXX")} className="rounded-l-none h-11" maxLength={9} />
                     </div>
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="message">Message *</Label>
-                  <Textarea id="message" value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} placeholder="How can we help?" rows={4} className="rounded-xl resize-none" />
+                  <Label htmlFor="message">{translatePage("Message *")}</Label>
+                  <Textarea id="message" value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} placeholder={translatePage("How can we help?")} rows={4} className="rounded-xl resize-none" />
                 </div>
                 <Button type="submit" size="lg" disabled={submitting} className="w-full rounded-xl gap-2 bg-primary hover:bg-primary/90">
-                  {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />} Send Message
+                  {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}  {translatePage("Send Message")}
                 </Button>
               </form>
             </CardContent>
@@ -916,7 +930,7 @@ export default function Home() {
             <div className="md:col-span-1">
               <div className="flex items-center gap-3 mb-4">
                 {schoolInfo?.logo_url ? (
-                  <div className="h-12 w-12 overflow-hidden bg-card p-0.5"><img src={schoolInfo.logo_url} alt="School Logo" className="h-full w-full object-contain" /></div>
+                  <div className="h-12 w-12 overflow-hidden bg-card p-0.5"><img src={schoolInfo.logo_url} alt={translatePage("School Logo")} className="h-full w-full object-contain" /></div>
                 ) : (
                   <div className="h-12 w-12 rounded-full bg-accent flex items-center justify-center"><GraduationCap className="h-6 w-6 text-sidebar" /></div>
                 )}
@@ -924,7 +938,7 @@ export default function Home() {
                   <p className="font-bold">{schoolInfo?.school_name || "MAGIS SCHOOL"}</p>
                 </div>
               </div>
-              <p className="text-sm text-white/70 leading-relaxed">Excellence in education, character and service.</p>
+              <p className="text-sm text-white/70 leading-relaxed">{translatePage("Excellence in education, character and service.")}</p>
               <div className="flex gap-3 mt-5">
                 {[Facebook, Twitter, Instagram, Youtube].map((I, i) => (
                   <a key={i} href="#" className="h-9 w-9 rounded-full bg-white/10 hover:bg-accent hover:text-sidebar flex items-center justify-center transition-colors"><I className="h-4 w-4" /></a>
@@ -933,7 +947,7 @@ export default function Home() {
             </div>
 
             <div>
-              <h4 className="font-semibold mb-4 text-accent">Quick Links</h4>
+              <h4 className="font-semibold mb-4 text-accent">{translatePage("Quick Links")}</h4>
               <ul className="space-y-2 text-sm">
                 {navLinks.slice(0, 6).map(l => (
                   <li key={l.name}><a href={l.href} className="text-white/70 hover:text-accent transition-colors">{l.name}</a></li>
@@ -942,21 +956,21 @@ export default function Home() {
             </div>
 
             <div>
-              <h4 className="font-semibold mb-4 text-accent">Portals</h4>
+              <h4 className="font-semibold mb-4 text-accent">{translatePage("Portals")}</h4>
               <ul className="space-y-2 text-sm">
-                <li><Link to="/auth" className="text-white/70 hover:text-accent transition-colors">Parent / Learner Portal</Link></li>
-                <li><Link to="/apply" className="text-white/70 hover:text-accent transition-colors">Admissions Application</Link></li>
-                <li><Link to="/blogs" className="text-white/70 hover:text-accent transition-colors">News &amp; Blog</Link></li>
-                <li><Link to="/privacy-policy" className="text-white/70 hover:text-accent transition-colors">Privacy Policy</Link></li>
+                <li><Link to="/auth" className="text-white/70 hover:text-accent transition-colors">{translatePage("Parent / Learner Portal")}</Link></li>
+                <li><Link to="/apply" className="text-white/70 hover:text-accent transition-colors">{translatePage("Admissions Application")}</Link></li>
+                <li><Link to="/blogs" className="text-white/70 hover:text-accent transition-colors">{translatePage("News &amp; Blog")}</Link></li>
+                <li><Link to="/privacy-policy" className="text-white/70 hover:text-accent transition-colors">{translatePage("Privacy Policy")}</Link></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-semibold mb-4 text-accent">Newsletter</h4>
-              <p className="text-sm text-white/70 mb-3">Get school news in your inbox.</p>
-              <form onSubmit={(e) => { e.preventDefault(); toast({ title: "Subscribed", description: "Thanks for joining our newsletter." }); }} className="flex gap-2">
-                <Input type="email" required placeholder="Your email" className="h-10 rounded-lg bg-white/10 border-white/20 text-white placeholder:text-white/50" />
-                <Button type="submit" size="sm" className="rounded-lg bg-accent text-sidebar hover:bg-accent/90">Join</Button>
+              <h4 className="font-semibold mb-4 text-accent">{translatePage("Newsletter")}</h4>
+              <p className="text-sm text-white/70 mb-3">{translatePage("Get school news in your inbox.")}</p>
+              <form onSubmit={(e) => { e.preventDefault(); toast({ title: translatePage("Subscribed"), description: translatePage("Thanks for joining our newsletter.") }); }} className="flex gap-2">
+                <Input type="email" required placeholder={translatePage("Your email")} className="h-10 rounded-lg bg-white/10 border-white/20 text-white placeholder:text-white/50" />
+                <Button type="submit" size="sm" className="rounded-lg bg-accent text-sidebar hover:bg-accent/90">{translatePage("Join")}</Button>
               </form>
               {schoolInfo?.phone && <p className="mt-4 text-sm text-white/70 flex items-center gap-2"><Phone className="h-4 w-4 text-accent" />{schoolInfo.phone}</p>}
               {schoolInfo?.email && <p className="mt-1 text-sm text-white/70 flex items-center gap-2"><Mail className="h-4 w-4 text-accent" />{schoolInfo.email}</p>}
@@ -964,8 +978,8 @@ export default function Home() {
           </div>
 
           <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
-            <p>© {new Date().getFullYear()} {schoolInfo?.school_name || "MAGIS SCHOOL"}. All rights reserved.</p>
-            <p>Crafted with excellence.</p>
+            <p>© {new Date().getFullYear()} {schoolInfo?.school_name || "MAGIS SCHOOL"}{translatePage(". All rights reserved.")}</p>
+            <p>{translatePage("Crafted with excellence.")}</p>
           </div>
         </div>
       </footer>

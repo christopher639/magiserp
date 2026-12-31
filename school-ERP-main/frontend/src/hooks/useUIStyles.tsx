@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { azureApi } from "@/integrations/azure/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface UIStyles {
   sidebarStyle: string;
@@ -406,6 +407,7 @@ const getContrastTextColor = (hexColor: string): 'light' | 'dark' => {
 };
 
 export function useUIStyles() {
+  const { t } = useLanguage();
   const [styles, setStyles] = useState<UIStyles>(stylesCache || {
     sidebarStyle: "default",
     cardStyle: "default",
@@ -620,6 +622,13 @@ export function useUIStyles() {
     await fetchStyles();
   };
 
+  const localizedAppThemes = Object.fromEntries(
+    Object.entries(APP_THEMES).map(([key, theme]) => [
+      key,
+      { ...theme, name: t(theme.name), description: t(theme.description) },
+    ]),
+  ) as typeof APP_THEMES;
+
   return {
     styles,
     loading,
@@ -638,7 +647,7 @@ export function useUIStyles() {
     PAGE_BACKGROUND_CLASSES,
     TOPBAR_CLASSES,
     BOTTOM_NAV_CLASSES,
-    APP_THEMES,
+    APP_THEMES: localizedAppThemes,
   };
 }
 

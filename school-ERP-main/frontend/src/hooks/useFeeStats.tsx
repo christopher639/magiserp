@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function useFeeStats(startDate?: Date, endDate?: Date) {
+  const { t } = useLanguage();
   const [stats, setStats] = useState({
     totalCollected: 0,
     outstanding: 0,
@@ -137,7 +139,7 @@ export function useFeeStats(startDate?: Date, endDate?: Date) {
       setTrendData(trend);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

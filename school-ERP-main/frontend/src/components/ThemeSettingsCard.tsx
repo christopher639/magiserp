@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { APP_THEMES, SIDEBAR_STYLE_CLASSES, PAGE_BACKGROUND_CLASSES } from "@/hooks/useUIStyles";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ThemeSettings {
   app_theme: string;
@@ -160,6 +161,7 @@ const BACKGROUND_OPTIONS = [
 ];
 
 export function ThemeSettingsCard() {
+  const { t } = useLanguage();
   const [settings, setSettings] = useState<ThemeSettings>({
     app_theme: "default",
     sidebar_style: "default",
@@ -235,12 +237,12 @@ export function ThemeSettingsCard() {
       window.location.reload();
       
       toast({
-        title: "Success",
-        description: "Theme applied. Reloading to apply changes...",
+        title: t("Success"),
+        description: t("Theme applied. Reloading to apply changes..."),
       });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -273,7 +275,7 @@ export function ThemeSettingsCard() {
               <div className="flex items-center gap-2">
                 <Palette className="h-5 w-5" />
                 <div>
-                  <CardTitle className="text-base">Application Theme</CardTitle>
+                  <CardTitle className="text-base">{t("Application Theme")}</CardTitle>
                   <CardDescription className="text-sm">
                     {isExpanded ? "Choose a theme that transforms the entire application" : `Current: ${APP_THEMES[settings.app_theme as keyof typeof APP_THEMES]?.name || "Default"}`}
                   </CardDescription>
@@ -346,7 +348,7 @@ export function ThemeSettingsCard() {
                 {/* Theme Info */}
                 <div className="p-3 bg-card border-t border-border/50">
                   <p className="text-sm font-medium">{theme.name}</p>
-                  <p className="text-xs text-muted-foreground">{theme.description}</p>
+                  <p className="text-xs text-muted-foreground">{t(theme.description)}</p>
                 </div>
                 
                 {settings.app_theme === id && (
@@ -365,7 +367,8 @@ export function ThemeSettingsCard() {
             <Button variant="outline" className="w-full justify-between">
               <span className="flex items-center gap-2">
                 <Palette className="h-4 w-4" />
-                Customize Theme Colors
+
+                {t("Customize Theme Colors")}
               </span>
               {customizeOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </Button>
@@ -373,7 +376,7 @@ export function ThemeSettingsCard() {
           <CollapsibleContent className="mt-4 space-y-6">
             {/* Sidebar Style */}
             <div className="space-y-3">
-              <Label className="text-sm font-medium">Sidebar Color</Label>
+              <Label className="text-sm font-medium">{t("Sidebar Color")}</Label>
               <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2">
                 {SIDEBAR_OPTIONS.map((option) => (
                   <button
@@ -400,7 +403,7 @@ export function ThemeSettingsCard() {
 
             {/* Page Background */}
             <div className="space-y-3">
-              <Label className="text-sm font-medium">Page Background</Label>
+              <Label className="text-sm font-medium">{t("Page Background")}</Label>
               <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 gap-2">
                 {BACKGROUND_OPTIONS.map((option) => (
                   <button
@@ -433,7 +436,8 @@ export function ThemeSettingsCard() {
             {saving ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Applying...
+
+                {t("Applying...")}
               </>
             ) : (
               "Apply Theme"

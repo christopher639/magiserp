@@ -9,6 +9,7 @@ import { useNonTeachingStaff } from "@/hooks/useNonTeachingStaff";
 import { useAuth } from "@/contexts/AuthContext";
 import { azureApi } from "@/integrations/azure/client";
 import { Loader2 } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface AddNonTeachingStaffDialogProps {
   open: boolean;
@@ -16,6 +17,7 @@ interface AddNonTeachingStaffDialogProps {
 }
 
 export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeachingStaffDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { addStaff } = useNonTeachingStaff();
   const { user } = useAuth();
@@ -79,8 +81,8 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
 
     if (!formData.first_name || !formData.last_name || !formData.email || !formData.job_title || !formData.id_number) {
       toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields (including ID Number for login)",
+        title: t("Validation Error"),
+        description: t("Please fill in all required fields (including ID Number for login)"),
         variant: "destructive",
       });
       return;
@@ -198,14 +200,14 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add Non-Teaching Staff</DialogTitle>
-          <DialogDescription>Enter staff member information and employment details</DialogDescription>
+          <DialogTitle>{t("Add Non-Teaching Staff")}</DialogTitle>
+          <DialogDescription>{t("Enter staff member information and employment details")}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="employeeNumber">Employee Number (Auto-generated)</Label>
+              <Label htmlFor="employeeNumber">{t("Employee Number (Auto-generated)")}</Label>
               <Input 
                 id="employeeNumber" 
                 placeholder={generatingNumber ? "Generating..." : "Employee number"}
@@ -215,10 +217,10 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="idNumber">ID Number (Password) *</Label>
+              <Label htmlFor="idNumber">{t("ID Number (Password) *")}</Label>
               <Input 
                 id="idNumber" 
-                placeholder="Enter ID number" 
+                placeholder={t("Enter ID number")}
                 value={formData.id_number}
                 onChange={(e) => setFormData({...formData, id_number: e.target.value})}
                 required
@@ -228,20 +230,20 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="firstName">First Name *</Label>
+              <Label htmlFor="firstName">{t("First Name *")}</Label>
               <Input 
                 id="firstName" 
-                placeholder="First name" 
+                placeholder={t("First name")}
                 value={formData.first_name}
                 onChange={(e) => setFormData({...formData, first_name: e.target.value})}
                 required 
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lastName">Last Name *</Label>
+              <Label htmlFor="lastName">{t("Last Name *")}</Label>
               <Input 
                 id="lastName" 
-                placeholder="Last name" 
+                placeholder={t("Last name")}
                 value={formData.last_name}
                 onChange={(e) => setFormData({...formData, last_name: e.target.value})}
                 required 
@@ -251,18 +253,18 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address *</Label>
+              <Label htmlFor="email">{t("Email Address *")}</Label>
               <Input 
                 id="email" 
                 type="email" 
-                placeholder="staff@school.ac.ke" 
+                placeholder={t("staff@school.ac.ke")}
                 value={formData.email}
                 onChange={(e) => setFormData({...formData, email: e.target.value})}
                 required 
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">{t("Phone Number")}</Label>
               <Input 
                 id="phone" 
                 placeholder="+254 712 345 678" 
@@ -274,20 +276,20 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="jobTitle">Job Title *</Label>
+              <Label htmlFor="jobTitle">{t("Job Title *")}</Label>
               <Input 
                 id="jobTitle" 
-                placeholder="e.g., Librarian, Accountant" 
+                placeholder={t("e.g., Librarian, Accountant")}
                 value={formData.job_title}
                 onChange={(e) => setFormData({...formData, job_title: e.target.value})}
                 required 
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="department">Department</Label>
+              <Label htmlFor="department">{t("Department")}</Label>
               <Input 
                 id="department" 
-                placeholder="e.g., Administration, Finance" 
+                placeholder={t("e.g., Administration, Finance")}
                 value={formData.department}
                 onChange={(e) => setFormData({...formData, department: e.target.value})}
               />
@@ -296,7 +298,7 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="hiredDate">Hired Date</Label>
+              <Label htmlFor="hiredDate">{t("Hired Date")}</Label>
               <Input 
                 id="hiredDate" 
                 type="date" 
@@ -305,11 +307,11 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="salary">Monthly Salary (KES)</Label>
+              <Label htmlFor="salary">{t("Monthly Salary (KES)")}</Label>
               <Input 
                 id="salary" 
                 type="number" 
-                placeholder="Enter monthly salary" 
+                placeholder={t("Enter monthly salary")}
                 value={formData.salary}
                 onChange={(e) => setFormData({...formData, salary: e.target.value})}
               />
@@ -317,7 +319,7 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="photo">Photo</Label>
+            <Label htmlFor="photo">{t("Photo")}</Label>
             <Input 
               id="photo" 
               type="file" 
@@ -325,12 +327,12 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
               onChange={handlePhotoChange}
               disabled={loading || uploadingPhoto}
             />
-            {uploadingPhoto && <p className="text-sm text-muted-foreground">Uploading photo...</p>}
+            {uploadingPhoto && <p className="text-sm text-muted-foreground">{t("Uploading photo...")}</p>}
             {photoPreview && (
               <div className="mt-2">
                 <img 
                   src={photoPreview} 
-                  alt="Preview" 
+                  alt={t("Preview")}
                   className="w-32 h-32 object-cover rounded-lg border"
                 />
               </div>
@@ -338,10 +340,10 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="address">Address</Label>
+            <Label htmlFor="address">{t("Address")}</Label>
             <Textarea 
               id="address" 
-              placeholder="Enter residential address" 
+              placeholder={t("Enter residential address")}
               value={formData.address}
               onChange={(e) => setFormData({...formData, address: e.target.value})}
             />
@@ -349,16 +351,16 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="emergencyContact">Emergency Contact Name</Label>
+              <Label htmlFor="emergencyContact">{t("Emergency Contact Name")}</Label>
               <Input 
                 id="emergencyContact" 
-                placeholder="Contact person name" 
+                placeholder={t("Contact person name")}
                 value={formData.emergency_contact}
                 onChange={(e) => setFormData({...formData, emergency_contact: e.target.value})}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="emergencyPhone">Emergency Phone</Label>
+              <Label htmlFor="emergencyPhone">{t("Emergency Phone")}</Label>
               <Input 
                 id="emergencyPhone" 
                 placeholder="+254 712 345 678" 
@@ -370,11 +372,13 @@ export function AddNonTeachingStaffDialog({ open, onOpenChange }: AddNonTeaching
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={loading || uploadingPhoto}>
               {(loading || uploadingPhoto) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Add Staff Member
+
+              {t("Add Staff Member")}
             </Button>
           </DialogFooter>
         </form>

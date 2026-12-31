@@ -7,6 +7,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { useQuery } from "@tanstack/react-query";
 import { Calendar } from "lucide-react";
 import { TEACHER_SESSION_KEY } from "@/constants/sessionKeys";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const formatTime = (time: string) => {
   const [hours, minutes] = time.split(':');
@@ -17,6 +18,7 @@ const formatTime = (time: string) => {
 };
 
 export default function TeacherTimetable() {
+  const { t: translatePage } = useLanguage();
   const { academicYears } = useAcademicYears();
   const activeYear = academicYears.find(y => y.is_active)?.year || new Date().getFullYear().toString();
   
@@ -155,19 +157,19 @@ export default function TeacherTimetable() {
           <div ref={printRef} className="print:p-4">
             <div className="hidden print:block mb-4">
               <h2 className="text-lg font-bold">
-                {teacherData?.first_name} {teacherData?.last_name}'s Timetable
+                {teacherData?.first_name} {teacherData?.last_name}{translatePage("'s Timetable")}
               </h2>
               <p className="text-sm">{selectedYear} - {selectedTerm}</p>
             </div>
             
             {isLoading ? (
               <div className="flex items-center justify-center h-64">
-                <p className="text-muted-foreground">Loading timetable...</p>
+                <p className="text-muted-foreground">{translatePage("Loading timetable...")}</p>
               </div>
             ) : entries.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-64 text-center">
                 <Calendar className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                <p className="text-muted-foreground">No timetable entries found for this term</p>
+                <p className="text-muted-foreground">{translatePage("No timetable entries found for this term")}</p>
               </div>
             ) : (
               <TimetableGrid entries={sortedEntries} viewMode="teacher" isAdmin={false} />

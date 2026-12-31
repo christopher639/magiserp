@@ -14,6 +14,7 @@ import { Send, MessageCircle, Loader2, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Conversation {
   learner_id: string;
@@ -52,6 +53,7 @@ interface ClassLearnerInfo {
 }
 
 export default function TeacherMessages() {
+  const { t: translatePage } = useLanguage();
   const { user } = useAuth();
   const { toast } = useToast();
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -241,7 +243,7 @@ export default function TeacherMessages() {
     } catch (err: any) {
       purgeOptimisticTeacherMessage(tempId);
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: err.message || "Failed to send message",
         variant: "destructive",
       });
@@ -380,14 +382,14 @@ export default function TeacherMessages() {
     if (!teacher) return;
     const trimmed = messageBody.trim();
     if (!trimmed) {
-      toast({ title: "Error", description: "Please enter a message", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please enter a message"), variant: "destructive" });
       return;
     }
 
     if (messageScope === "all" && classLearners.length === 0) {
       toast({
-        title: "Error",
-        description: "You must be assigned as a class teacher before messaging all parents.",
+        title: translatePage("Error"),
+        description: translatePage("You must be assigned as a class teacher before messaging all parents."),
         variant: "destructive",
       });
       return;
@@ -395,8 +397,8 @@ export default function TeacherMessages() {
 
     if (messageScope === "individual" && !selectedLearnerId) {
       toast({
-        title: "Error",
-        description: "Select a learner before sending a message.",
+        title: translatePage("Error"),
+        description: translatePage("Select a learner before sending a message."),
         variant: "destructive",
       });
       return;
@@ -405,8 +407,8 @@ export default function TeacherMessages() {
     const token = localStorage.getItem(TEACHER_SESSION_KEY);
     if (!token) {
       toast({
-        title: "Error",
-        description: "Your session has expired. Please refresh the page.",
+        title: translatePage("Error"),
+        description: translatePage("Your session has expired. Please refresh the page."),
         variant: "destructive",
       });
       return;
@@ -441,7 +443,7 @@ export default function TeacherMessages() {
       }
 
       toast({
-        title: "Message scheduled",
+        title: translatePage("Message scheduled"),
         description:
           messageScope === "all"
             ? "A personalized message will be delivered to every parent in your class."
@@ -455,7 +457,7 @@ export default function TeacherMessages() {
     } catch (err: any) {
       console.error("Error sending teacher message:", err);
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: err.message || "Failed to send message",
         variant: "destructive",
       });
@@ -504,7 +506,7 @@ export default function TeacherMessages() {
             ) : messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center">
                 <MessageCircle className="h-10 w-10 text-muted-foreground/40 mb-3" />
-                <p className="text-sm text-muted-foreground">No messages yet</p>
+                <p className="text-sm text-muted-foreground">{translatePage("No messages yet")}</p>
               </div>
             ) : (
               messages.map((msg) => (
@@ -547,7 +549,7 @@ export default function TeacherMessages() {
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Type a message..."
+                placeholder={translatePage("Type a message...")}
                 className="min-h-[44px] max-h-[120px] resize-none text-sm bg-background/20"
                 rows={1}
               />
@@ -588,7 +590,8 @@ export default function TeacherMessages() {
               {classLoading && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Loading class roster...
+
+                  {translatePage("Loading class roster...")}
                 </div>
               )}
             </div>
@@ -597,7 +600,8 @@ export default function TeacherMessages() {
               onClick={() => setIsMessageModalOpen(true)}
               disabled={classLoading || classLearners.length === 0}
             >
-              Send Message
+
+              {translatePage("Send Message")}
             </Button>
           </div>
         </div>
@@ -605,9 +609,10 @@ export default function TeacherMessages() {
       {conversations.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-border/30 py-12 text-center">
           <MessageCircle className="h-12 w-12 text-muted-foreground mb-4" />
-          <h3 className="text-lg font-semibold mb-2">No Messages Yet</h3>
+          <h3 className="text-lg font-semibold mb-2">{translatePage("No Messages Yet")}</h3>
           <p className="text-muted-foreground text-sm">
-            When parents or learners send you messages, they will appear here.
+
+            {translatePage("When parents or learners send you messages, they will appear here.")}
           </p>
         </div>
       ) : (
@@ -656,13 +661,14 @@ export default function TeacherMessages() {
 
       <Dialog open={isMessageModalOpen} onOpenChange={setIsMessageModalOpen}>
         <DialogContent className="w-[95vw] max-w-xl max-h-[90vh] overflow-y-auto">
-          <DialogTitle className="text-lg font-semibold">Send Message to Parents</DialogTitle>
+          <DialogTitle className="text-lg font-semibold">{translatePage("Send Message to Parents")}</DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
-            Choose to message every parent in your class or search for a learner by admission number to reach just one family.
+
+            {translatePage("Choose to message every parent in your class or search for a learner by admission number to reach just one family.")}
           </DialogDescription>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Recipient Scope</Label>
+              <Label className="text-sm font-medium">{translatePage("Recipient Scope")}</Label>
               <RadioGroup
                 value={messageScope}
                 onValueChange={(value) => setMessageScope(value as "all" | "individual")}
@@ -670,39 +676,40 @@ export default function TeacherMessages() {
               >
                 <div className="flex items-center gap-2">
                   <RadioGroupItem value="all" id="message-scope-all" />
-                  <Label htmlFor="message-scope-all" className="cursor-pointer text-sm">All parents</Label>
+                  <Label htmlFor="message-scope-all" className="cursor-pointer text-sm">{translatePage("All parents")}</Label>
                 </div>
                 <div className="flex items-center gap-2">
                   <RadioGroupItem value="individual" id="message-scope-individual" />
-                  <Label htmlFor="message-scope-individual" className="cursor-pointer text-sm">Specific parent</Label>
+                  <Label htmlFor="message-scope-individual" className="cursor-pointer text-sm">{translatePage("Specific parent")}</Label>
                 </div>
               </RadioGroup>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Message</Label>
+              <Label className="text-sm font-medium">{translatePage("Message")}</Label>
               <Textarea
                 value={messageBody}
                 onChange={(e) => setMessageBody(e.target.value)}
                 className="min-h-[120px]"
-                placeholder="Type your message. A greeting (Hello [Parent] of [Learner],) is added automatically."
+                placeholder={translatePage("Type your message. A greeting (Hello [Parent] of [Learner],) is added automatically.")}
               />
               <p className="text-xs text-muted-foreground">
-                Greeting inserted automatically as <span className="font-semibold">Hello [Parent] of [Learner],</span>
+
+                {translatePage("Greeting inserted automatically as")} <span className="font-semibold">{translatePage("Hello [Parent] of [Learner],")}</span>
               </p>
             </div>
 
             {messageScope === "individual" && (
               <div className="space-y-3">
-                <Label className="text-sm font-medium">Search by admission number or name</Label>
+                <Label className="text-sm font-medium">{translatePage("Search by admission number or name")}</Label>
                 <Input
                   value={messageSearch}
                   onChange={(e) => setMessageSearch(e.target.value)}
-                  placeholder="e.g. ADM-12345"
+                  placeholder={translatePage("e.g. ADM-12345")}
                 />
                 <div className="max-h-48 overflow-y-auto rounded border border-border/60 bg-background px-2 py-1">
                   {searchMatches.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">No learners match that admission number.</p>
+                    <p className="text-xs text-muted-foreground">{translatePage("No learners match that admission number.")}</p>
                   ) : (
                     searchMatches.map((learner) => (
                       <button
@@ -730,7 +737,8 @@ export default function TeacherMessages() {
                 </div>
                 {selectedClassLearner && (
                   <p className="text-[10px] text-muted-foreground">
-                    Targeting {formatParentName(selectedClassLearner.parent)} ({formatLearnerName(selectedClassLearner)}).
+
+                    {translatePage("Targeting")} {formatParentName(selectedClassLearner.parent)} ({formatLearnerName(selectedClassLearner)}).
                   </p>
                 )}
               </div>

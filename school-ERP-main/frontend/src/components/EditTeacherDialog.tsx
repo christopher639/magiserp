@@ -11,6 +11,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDepartments } from "@/hooks/useDepartments";
 import { Loader2, AlertTriangle } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface EditTeacherDialogProps {
   open: boolean;
@@ -20,6 +21,7 @@ interface EditTeacherDialogProps {
 }
 
 export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: EditTeacherDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { user } = useAuth();
   const { departments } = useDepartments();
@@ -92,8 +94,8 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
     
     if (!formData.first_name || !formData.last_name || !formData.email) {
       toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields",
+        title: t("Validation Error"),
+        description: t("Please fill in all required fields"),
         variant: "destructive",
       });
       return;
@@ -168,15 +170,15 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
       }
 
       toast({
-        title: "Success",
-        description: "Teacher profile updated successfully",
+        title: t("Success"),
+        description: t("Teacher profile updated successfully"),
       });
 
       onSuccess();
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -188,8 +190,8 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
   const handleTransfer = async () => {
     if (!transferData.destination_school.trim()) {
       toast({
-        title: "Validation Error",
-        description: "Please enter the destination school/institution",
+        title: t("Validation Error"),
+        description: t("Please enter the destination school/institution"),
         variant: "destructive",
       });
       return;
@@ -207,15 +209,15 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
       if (updateError) throw updateError;
 
       toast({
-        title: "Success",
-        description: "Teacher has been marked as transferred.",
+        title: t("Success"),
+        description: t("Teacher has been marked as transferred."),
       });
 
       onSuccess();
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -228,29 +230,29 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Edit Teacher Profile</DialogTitle>
+          <DialogTitle>{t("Edit Teacher Profile")}</DialogTitle>
         </DialogHeader>
         <Tabs defaultValue="info" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="info">Teacher Info</TabsTrigger>
-            <TabsTrigger value="transfer" className="text-destructive">Transfer</TabsTrigger>
+            <TabsTrigger value="info">{t("Teacher Info")}</TabsTrigger>
+            <TabsTrigger value="transfer" className="text-destructive">{t("Transfer")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="info" className="mt-4">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="tsc_number">TSC Number (Username)</Label>
+                  <Label htmlFor="tsc_number">{t("TSC Number (Username)")}</Label>
                   <Input
                     id="tsc_number"
                     name="tsc_number"
                     value={formData.tsc_number}
                     onChange={handleChange}
-                    placeholder="TSC123456"
+                    placeholder={t("TSC123456")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="id_number">ID Number (Password)</Label>
+                  <Label htmlFor="id_number">{t("ID Number (Password)")}</Label>
                   <Input
                     id="id_number"
                     name="id_number"
@@ -262,19 +264,19 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="employee_number">Employment Number</Label>
+                <Label htmlFor="employee_number">{t("Employment Number")}</Label>
                 <Input
                   id="employee_number"
                   name="employee_number"
                   value={formData.employee_number}
                   onChange={handleChange}
-                  placeholder="EMP001"
+                  placeholder={t("EMP001")}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="first_name">First Name *</Label>
+                  <Label htmlFor="first_name">{t("First Name *")}</Label>
                   <Input
                     id="first_name"
                     name="first_name"
@@ -284,7 +286,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="last_name">Last Name *</Label>
+                  <Label htmlFor="last_name">{t("Last Name *")}</Label>
                   <Input
                     id="last_name"
                     name="last_name"
@@ -297,7 +299,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email *</Label>
+                  <Label htmlFor="email">{t("Email *")}</Label>
                   <Input
                     id="email"
                     name="email"
@@ -308,7 +310,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="phone">Phone</Label>
+                  <Label htmlFor="phone">{t("Phone")}</Label>
                   <Input
                     id="phone"
                     name="phone"
@@ -321,17 +323,17 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="specialization">Specialization</Label>
+                  <Label htmlFor="specialization">{t("Specialization")}</Label>
                   <Input
                     id="specialization"
                     name="specialization"
                     value={formData.specialization}
                     onChange={handleChange}
-                    placeholder="Mathematics, Science, etc."
+                    placeholder={t("Mathematics, Science, etc.")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="hired_date">Hired Date</Label>
+                  <Label htmlFor="hired_date">{t("Hired Date")}</Label>
                   <Input
                     id="hired_date"
                     name="hired_date"
@@ -343,7 +345,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="department_id">Department (Optional)</Label>
+                <Label htmlFor="department_id">{t("Department (Optional)")}</Label>
                 <Select
                   value={formData.department_id}
                   onValueChange={(value) =>
@@ -351,10 +353,10 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select department" />
+                    <SelectValue placeholder={t("Select department")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">No Department</SelectItem>
+                    <SelectItem value="none">{t("No Department")}</SelectItem>
                     {departments.map((dept) => (
                       <SelectItem key={dept.id} value={dept.id}>
                         {dept.name}
@@ -365,7 +367,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="photo">Photo</Label>
+                <Label htmlFor="photo">{t("Photo")}</Label>
                 <Input
                   id="photo"
                   type="file"
@@ -373,15 +375,15 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
                   onChange={handlePhotoChange}
                   disabled={loading || uploadingPhoto}
                 />
-                {uploadingPhoto && <p className="text-sm text-muted-foreground">Uploading photo...</p>}
+                {uploadingPhoto && <p className="text-sm text-muted-foreground">{t("Uploading photo...")}</p>}
                 {formData.photo_url && !photoFile && (
-                  <p className="text-sm text-muted-foreground">Current photo will be kept unless you select a new one</p>
+                  <p className="text-sm text-muted-foreground">{t("Current photo will be kept unless you select a new one")}</p>
                 )}
               </div>
 
               {user?.role === "admin" && (
                 <div className="space-y-2">
-                  <Label htmlFor="salary">Salary (KES)</Label>
+                  <Label htmlFor="salary">{t("Salary (KES)")}</Label>
                   <Input
                     id="salary"
                     name="salary"
@@ -400,11 +402,13 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
                   onClick={() => onOpenChange(false)}
                   disabled={loading}
                 >
-                  Cancel
+
+                  {t("Cancel")}
                 </Button>
                 <Button type="submit" disabled={loading || uploadingPhoto}>
                   {(loading || uploadingPhoto) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Save Changes
+
+                  {t("Save Changes")}
                 </Button>
               </div>
             </form>
@@ -415,9 +419,10 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
               <div className="flex items-start gap-3">
                 <AlertTriangle className="h-5 w-5 text-destructive mt-0.5" />
                 <div>
-                  <h4 className="font-medium text-destructive">Transfer Teacher to Another Institution</h4>
+                  <h4 className="font-medium text-destructive">{t("Transfer Teacher to Another Institution")}</h4>
                   <p className="text-sm text-muted-foreground mt-1">
-                    This action will mark the teacher as transferred. They will be removed from active teachers.
+
+                    {t("This action will mark the teacher as transferred. They will be removed from active teachers.")}
                   </p>
                 </div>
               </div>
@@ -425,22 +430,22 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
 
             {teacher?.status === "transferred" ? (
               <div className="p-4 bg-muted rounded-lg text-center">
-                <p className="text-muted-foreground">This teacher has already been transferred.</p>
+                <p className="text-muted-foreground">{t("This teacher has already been transferred.")}</p>
               </div>
             ) : (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="destination_school">Destination School/Institution *</Label>
+                  <Label htmlFor="destination_school">{t("Destination School/Institution *")}</Label>
                   <Input
                     id="destination_school"
                     value={transferData.destination_school}
                     onChange={(e) => setTransferData({ ...transferData, destination_school: e.target.value })}
-                    placeholder="Enter the name of the school/institution"
+                    placeholder={t("Enter the name of the school/institution")}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="transfer_date">Transfer Date</Label>
+                  <Label htmlFor="transfer_date">{t("Transfer Date")}</Label>
                   <Input
                     id="transfer_date"
                     type="date"
@@ -450,12 +455,12 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onSuccess }: Ed
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="transfer_reason">Reason for Transfer (Optional)</Label>
+                  <Label htmlFor="transfer_reason">{t("Reason for Transfer (Optional)")}</Label>
                   <Textarea
                     id="transfer_reason"
                     value={transferData.reason}
                     onChange={(e) => setTransferData({ ...transferData, reason: e.target.value })}
-                    placeholder="Enter reason for transfer"
+                    placeholder={t("Enter reason for transfer")}
                     rows={3}
                   />
                 </div>

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { TEACHER_SESSION_KEY } from "@/constants/sessionKeys";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type TeacherSignatureAction = "upload" | "remove";
 
@@ -26,6 +27,7 @@ interface StaffSignature {
 }
 
 export function useStaffSignatures() {
+  const { t } = useLanguage();
   const [signatures, setSignatures] = useState<StaffSignature[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -106,12 +108,12 @@ export function useStaffSignatures() {
           contentType: file.type || "image/png",
         });
 
-        toast({ title: "Success", description: "Signature saved successfully" });
+        toast({ title: t("Success"), description: t("Signature saved successfully") });
         await fetchSignatures();
         return data.signatureUrl || null;
       } catch (error: any) {
         toast({
-          title: "Error",
+          title: t("Error"),
           description: error.message,
           variant: "destructive",
         });
@@ -149,12 +151,12 @@ export function useStaffSignatures() {
         if (error) throw error;
       }
 
-      toast({ title: "Success", description: "Signature saved successfully" });
+      toast({ title: t("Success"), description: t("Signature saved successfully") });
       await fetchSignatures();
       return publicUrl;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -171,12 +173,12 @@ export function useStaffSignatures() {
           teacherSessionToken,
           signatureId: id,
         });
-        toast({ title: "Success", description: "Signature removed" });
+        toast({ title: t("Success"), description: t("Signature removed") });
         await fetchSignatures();
         return;
       } catch (error: any) {
         toast({
-          title: "Error",
+          title: t("Error"),
           description: error.message,
           variant: "destructive",
         });
@@ -190,11 +192,11 @@ export function useStaffSignatures() {
         .delete()
         .eq("id", id);
       if (error) throw error;
-      toast({ title: "Success", description: "Signature removed" });
+      toast({ title: t("Success"), description: t("Signature removed") });
       await fetchSignatures();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

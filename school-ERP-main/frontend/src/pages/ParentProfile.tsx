@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ParentProfileData {
   id: string;
@@ -44,6 +45,7 @@ const fetchParent = async (id: string): Promise<ParentProfileData> => {
 };
 
 export default function ParentProfile() {
+  const { t: translatePage } = useLanguage();
   const { parentId } = useParams<{ parentId: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -76,7 +78,7 @@ export default function ParentProfile() {
 
   const saveParent = async () => {
     if (!parent || !form.first_name.trim() || !form.last_name.trim() || !form.phone.trim()) {
-      toast({ title: "Missing information", description: "First name, last name and phone number are required.", variant: "destructive" });
+      toast({ title: translatePage("Missing information"), description: translatePage("First name, last name and phone number are required."), variant: "destructive" });
       return;
     }
     setSaving(true);
@@ -93,9 +95,9 @@ export default function ParentProfile() {
       await queryClient.invalidateQueries({ queryKey: ["parent-profile", parent.id] });
       await queryClient.invalidateQueries({ queryKey: ["parents-admin"] });
       setEditing(false);
-      toast({ title: "Parent updated", description: "Parent details saved successfully." });
+      toast({ title: translatePage("Parent updated"), description: translatePage("Parent details saved successfully.") });
     } catch (saveError: any) {
-      toast({ title: "Update failed", description: saveError.message || "Could not update parent details.", variant: "destructive" });
+      toast({ title: translatePage("Update failed"), description: saveError.message || "Could not update parent details.", variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -105,7 +107,7 @@ export default function ParentProfile() {
     if (!parent || !message.trim()) return;
     const child = parent.children?.[0];
     if (!child) {
-      toast({ title: "No learner linked", description: "This parent has no linked learner for messaging.", variant: "destructive" });
+      toast({ title: translatePage("No learner linked"), description: translatePage("This parent has no linked learner for messaging."), variant: "destructive" });
       return;
     }
     setSending(true);
@@ -123,9 +125,9 @@ export default function ParentProfile() {
       const response = await azureApi.functions.invoke("send-bulk-sms", { body: { messageId: inserted.id, learnerId: child.id } });
       if (response.error) throw response.error;
       setMessage("");
-      toast({ title: "Message sent", description: `SMS sent to ${parent.first_name} ${parent.last_name}.` });
+      toast({ title: translatePage("Message sent"), description: `SMS sent to ${parent.first_name} ${parent.last_name}.` });
     } catch (sendError: any) {
-      toast({ title: "Message failed", description: sendError.message || "Could not send the message.", variant: "destructive" });
+      toast({ title: translatePage("Message failed"), description: sendError.message || "Could not send the message.", variant: "destructive" });
     } finally {
       setSending(false);
     }
@@ -136,14 +138,14 @@ export default function ParentProfile() {
   }
 
   if (error || !parent) {
-    return <DashboardLayout><div className="space-y-4"><p className="text-muted-foreground">Parent profile could not be found.</p><Button onClick={() => navigate("/parents")}>Return to Parents</Button></div></DashboardLayout>;
+    return <DashboardLayout><div className="space-y-4"><p className="text-muted-foreground">{translatePage("Parent profile could not be found.")}</p><Button onClick={() => navigate("/parents")}>{translatePage("Return to Parents")}</Button></div></DashboardLayout>;
   }
 
   return (
     <DashboardLayout>
       <div className="admin-page-shell w-full space-y-4 bg-muted/30 px-2 py-3 sm:space-y-6 sm:px-4 md:px-6 md:py-5">
         <div className="flex items-center justify-between gap-3">
-          <Button variant="ghost" size="sm" asChild className="gap-1"><Link to="/parents"><ArrowLeft className="h-4 w-4" /> Parents</Link></Button>
+          <Button variant="ghost" size="sm" asChild className="gap-1"><Link to="/parents"><ArrowLeft className="h-4 w-4" />  {translatePage("Parents")}</Link></Button>
           <Button
             onClick={() => editing ? setEditing(false) : startEditing()}
             variant="ghost"
@@ -161,25 +163,25 @@ export default function ParentProfile() {
               <CardContent className="flex flex-wrap items-center gap-4 p-5">
                 <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-xl font-bold text-white ${getAvatarColor(parent.first_name, parent.last_name)}`}>{getInitials(parent.first_name, parent.last_name)}</div>
                 <div className="min-w-0 flex-1"><h1 className="truncate text-lg font-bold">{parent.first_name} {parent.last_name}</h1><p className="text-sm text-muted-foreground capitalize">{parent.relationship || "Guardian"}</p></div>
-                <Badge variant="secondary">Active</Badge>
+                <Badge variant="secondary">{translatePage("Active")}</Badge>
               </CardContent>
             </Card>
 
             {editing ? (
-              <Card><CardHeader><CardTitle>Edit Parent Details</CardTitle></CardHeader><CardContent className="grid gap-4 sm:grid-cols-2">
+              <Card><CardHeader><CardTitle>{translatePage("Edit Parent Details")}</CardTitle></CardHeader><CardContent className="grid gap-4 sm:grid-cols-2">
                 {[["first_name", "First Name"], ["last_name", "Last Name"], ["phone", "Phone"], ["email", "Email"], ["relationship", "Relationship"], ["address", "Address"]].map(([key, label]) => (
                   <div key={key} className={key === "address" ? "space-y-1.5 sm:col-span-2" : "space-y-1.5"}><Label htmlFor={`parent-${key}`}>{label}{(key === "first_name" || key === "last_name" || key === "phone") && " *"}</Label><Input id={`parent-${key}`} type={key === "email" ? "email" : "text"} value={form[key as keyof typeof form]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /></div>
                 ))}
-                <div className="flex justify-end sm:col-span-2"><Button onClick={saveParent} disabled={saving} className="gap-2">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Changes</Button></div>
+                <div className="flex justify-end sm:col-span-2"><Button onClick={saveParent} disabled={saving} className="gap-2">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}  {translatePage("Save Changes")}</Button></div>
               </CardContent></Card>
             ) : (
-              <Card><CardHeader><CardTitle>Contact Details</CardTitle></CardHeader><CardContent className="grid gap-4 text-sm sm:grid-cols-2"><div className="flex items-center gap-2"><Phone className="h-4 w-4 text-muted-foreground" />{parent.phone || "No phone number"}</div><div className="flex items-center gap-2"><Mail className="h-4 w-4 text-muted-foreground" />{parent.email || "No email address"}</div><div className="flex items-start gap-2 sm:col-span-2"><MapPin className="mt-0.5 h-4 w-4 text-muted-foreground" />{parent.address || "No address recorded"}</div></CardContent></Card>
+              <Card><CardHeader><CardTitle>{translatePage("Contact Details")}</CardTitle></CardHeader><CardContent className="grid gap-4 text-sm sm:grid-cols-2"><div className="flex items-center gap-2"><Phone className="h-4 w-4 text-muted-foreground" />{parent.phone || "No phone number"}</div><div className="flex items-center gap-2"><Mail className="h-4 w-4 text-muted-foreground" />{parent.email || "No email address"}</div><div className="flex items-start gap-2 sm:col-span-2"><MapPin className="mt-0.5 h-4 w-4 text-muted-foreground" />{parent.address || "No address recorded"}</div></CardContent></Card>
             )}
 
-            <Card><CardHeader><CardTitle>Linked Learners</CardTitle></CardHeader><CardContent>{parent.children?.length ? <div className="divide-y rounded-lg border">{parent.children.map((child) => <div key={child.id} className="flex items-center justify-between gap-3 px-3 py-3 text-sm"><span className="flex min-w-0 items-center gap-2 truncate"><Users className="h-4 w-4 shrink-0 text-muted-foreground" />{child.first_name} {child.last_name}</span><span className="shrink-0 text-muted-foreground">{child.admission_number || "No admission number"}</span></div>)}</div> : <p className="text-sm text-muted-foreground">No linked learners.</p>}</CardContent></Card>
+            <Card><CardHeader><CardTitle>{translatePage("Linked Learners")}</CardTitle></CardHeader><CardContent>{parent.children?.length ? <div className="divide-y rounded-lg border">{parent.children.map((child) => <div key={child.id} className="flex items-center justify-between gap-3 px-3 py-3 text-sm"><span className="flex min-w-0 items-center gap-2 truncate"><Users className="h-4 w-4 shrink-0 text-muted-foreground" />{child.first_name} {child.last_name}</span><span className="shrink-0 text-muted-foreground">{child.admission_number || "No admission number"}</span></div>)}</div> : <p className="text-sm text-muted-foreground">{translatePage("No linked learners.")}</p>}</CardContent></Card>
           </div>
 
-          <Card className="h-fit"><CardHeader><CardTitle className="flex items-center gap-2"><MessageSquare className="h-5 w-5" /> Message Parent</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Send an SMS to {parent.phone || "this parent"}.</p><Textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Write your message..." rows={6} maxLength={480} /><p className="text-right text-xs text-muted-foreground">{message.length}/480</p><Button className="w-full gap-2" onClick={sendMessage} disabled={sending || !message.trim()}>{sending && <Loader2 className="h-4 w-4 animate-spin" />} Send Message</Button></CardContent></Card>
+          <Card className="h-fit"><CardHeader><CardTitle className="flex items-center gap-2"><MessageSquare className="h-5 w-5" />  {translatePage("Message Parent")}</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">{translatePage("Send an SMS to")} {parent.phone || "this parent"}.</p><Textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder={translatePage("Write your message...")} rows={6} maxLength={480} /><p className="text-right text-xs text-muted-foreground">{message.length}/480</p><Button className="w-full gap-2" onClick={sendMessage} disabled={sending || !message.trim()}>{sending && <Loader2 className="h-4 w-4 animate-spin" />}  {translatePage("Send Message")}</Button></CardContent></Card>
         </div>
       </div>
     </DashboardLayout>

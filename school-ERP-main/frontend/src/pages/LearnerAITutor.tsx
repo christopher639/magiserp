@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Send, Bot, User, Sparkles, BookOpen, RotateCcw, Mic, MicOff, Volume2, VolumeX, BrainCircuit, MessageSquareMore } from "lucide-react";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Message {
   role: "user" | "assistant";
@@ -51,6 +52,7 @@ type SpeechWindow = Window & {
 };
 
 export default function LearnerAITutor() {
+  const { t: translatePage } = useLanguage();
   const { user } = useAuth();
   const { schoolInfo } = usePublicSchoolInfo();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -349,7 +351,7 @@ export default function LearnerAITutor() {
       return (
         <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-muted-foreground">Loading your subjects...</p>
+          <p className="text-muted-foreground">{translatePage("Loading your subjects...")}</p>
         </div>
       );
     }
@@ -360,16 +362,17 @@ export default function LearnerAITutor() {
           <div className="p-2 sm:p-3 rounded-full bg-primary/10 w-fit mx-auto mb-3 sm:mb-4">
             <Sparkles className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
           </div>
-          <h1 className="text-xl font-bold mb-1 sm:mb-2">AI Tutor</h1>
+          <h1 className="text-xl font-bold mb-1 sm:mb-2">{translatePage("AI Tutor")}</h1>
           <p className="text-sm text-muted-foreground">
-            Choose a learning area for revision, guided questions, or quick explanations.
+
+            {translatePage("Choose a learning area for revision, guided questions, or quick explanations.")}
           </p>
         </div>
 
         {learningAreas.length === 0 ? (
           <div className="text-center p-3 sm:p-4">
-            <p className="text-sm text-muted-foreground">No learning areas found yet.</p>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">Your registered subjects will appear here when your class setup is ready.</p>
+            <p className="text-sm text-muted-foreground">{translatePage("No learning areas found yet.")}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">{translatePage("Your registered subjects will appear here when your class setup is ready.")}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 w-full max-w-md">
@@ -393,7 +396,8 @@ export default function LearnerAITutor() {
         )}
 
         <p className="text-[10px] sm:text-xs text-muted-foreground text-center max-w-sm px-2">
-          The tutor uses your level and teacher notes for {gradeName || "your class"}.
+
+          {translatePage("The tutor uses your level and teacher notes for")} {gradeName || "your class"}.
         </p>
       </div>
     );
@@ -403,7 +407,7 @@ export default function LearnerAITutor() {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-muted-foreground">Starting your {selectedSubject?.name} session...</p>
+        <p className="text-muted-foreground">{translatePage("Starting your")} {selectedSubject?.name}  {translatePage("session...")}</p>
       </div>
     );
   }
@@ -416,15 +420,16 @@ export default function LearnerAITutor() {
             <BookOpen className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-base sm:text-lg font-semibold truncate">{selectedSubject?.name} Tutor</h1>
+            <h1 className="text-base sm:text-lg font-semibold truncate">{selectedSubject?.name}  {translatePage("Tutor")}</h1>
             <p className="text-[10px] sm:text-xs text-muted-foreground">
-              Practicing for {gradeName || "your grade"}
+
+              {translatePage("Practicing for")} {gradeName || "your grade"}
             </p>
           </div>
         </div>
         <Button variant="ghost" size="sm" onClick={resetSession} className="text-muted-foreground flex-shrink-0 h-8 px-2 sm:px-3">
           <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-          <span className="hidden sm:inline ml-1">Change Subject</span>
+          <span className="hidden sm:inline ml-1">{translatePage("Change Subject")}</span>
         </Button>
       </div>
 
@@ -434,9 +439,10 @@ export default function LearnerAITutor() {
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={mode === "revision" ? "default" : "secondary"} className="gap-1">
                 <BrainCircuit className="h-3 w-3" />
-                Revision MCQ
+
+                {translatePage("Revision MCQ")}
               </Badge>
-              <Badge variant="outline">{materials.length} note{materials.length === 1 ? "" : "s"}</Badge>
+              <Badge variant="outline">{materials.length}  {translatePage("note")}{materials.length === 1 ? "" : "s"}</Badge>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground">{learnerLevel}</p>
             {materialPreview.length > 0 && (
@@ -454,11 +460,13 @@ export default function LearnerAITutor() {
         <div className="flex flex-wrap gap-2 lg:justify-end">
           <Button variant={mode === "revision" ? "default" : "outline"} onClick={() => startSession(selectedSubject, "revision")}>
             <BrainCircuit className="mr-2 h-4 w-4" />
-            MCQ Revision
+
+            {translatePage("MCQ Revision")}
           </Button>
           <Button variant={mode === "qa" ? "default" : "outline"} onClick={() => startSession(selectedSubject, "qa")}>
             <MessageSquareMore className="mr-2 h-4 w-4" />
-            Ask Questions
+
+            {translatePage("Ask Questions")}
           </Button>
         </div>
       </div>
@@ -504,7 +512,7 @@ export default function LearnerAITutor() {
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    <span className="text-sm text-muted-foreground">Thinking...</span>
+                    <span className="text-sm text-muted-foreground">{translatePage("Thinking...")}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -560,7 +568,8 @@ export default function LearnerAITutor() {
           </Button>
         </div>
         <p className="text-[10px] sm:text-xs text-muted-foreground mt-1.5 sm:mt-2 text-center">
-          AI help uses teacher notes when available. Always confirm important answers with your teachers.
+
+          {translatePage("AI help uses teacher notes when available. Always confirm important answers with your teachers.")}
         </p>
       </div>
     </div>

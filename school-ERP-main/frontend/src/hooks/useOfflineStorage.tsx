@@ -4,6 +4,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { getQueueStats, processQueuedRequests } from "@/utils/offlineRequestQueue";
 import { getCachedTableStats } from "@/utils/offlineQueryCache";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface SyncStatus {
   lastSync: Date | null;
@@ -22,6 +23,7 @@ interface SyncStatus {
 }
 
 export function useOfflineStorage() {
+  const { t } = useLanguage();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({
     lastSync: null,
@@ -80,20 +82,20 @@ export function useOfflineStorage() {
       if (result.processed > 0) {
         if (result.failed === 0) {
           toast({
-            title: "Pending Writes Synced",
-            description: `${result.succeeded} queued change(s) saved to database.`,
+            title: t("Pending Writes Synced"),
+            description: `${result.succeeded} ${t("queued change(s) saved to database.")}`,
           });
         } else {
           toast({
-            title: "Partial Queue Sync",
-            description: `${result.succeeded} synced, ${result.failed} failed. Remaining items will retry automatically.`,
+            title: t("Partial Queue Sync"),
+            description: `${result.succeeded} ${t("synced")}, ${result.failed} ${t("failed.")} ${t("Remaining items will retry automatically.")}`,
             variant: "destructive",
           });
         }
       }
     } catch (error: any) {
       toast({
-        title: "Queue Sync Failed",
+        title: t("Queue Sync Failed"),
         description: error?.message || "Unable to sync queued offline changes.",
         variant: "destructive",
       });
@@ -106,8 +108,8 @@ export function useOfflineStorage() {
   const syncAllData = async () => {
     if (!navigator.onLine) {
       toast({
-        title: "Offline",
-        description: "Cannot sync while offline",
+        title: t("Offline"),
+        description: t("Cannot sync while offline"),
         variant: "destructive",
       });
       return;
@@ -205,8 +207,8 @@ export function useOfflineStorage() {
       await updateQueueStatus();
 
       toast({
-        title: "Sync Complete",
-        description: "All data has been cached for offline use",
+        title: t("Sync Complete"),
+        description: t("All data has been cached for offline use"),
       });
 
     } catch (error: any) {
@@ -214,8 +216,8 @@ export function useOfflineStorage() {
       setSyncStatus(prev => ({ ...prev, syncing: false }));
       
       toast({
-        title: "Sync Failed",
-        description: error.message || "Failed to sync data",
+        title: t("Sync Failed"),
+        description: error.message || t("Failed to sync data"),
         variant: "destructive",
       });
     }
@@ -241,13 +243,13 @@ export function useOfflineStorage() {
       await updateQueueStatus();
 
       toast({
-        title: "Cache Cleared",
-        description: "All offline data has been removed",
+        title: t("Cache Cleared"),
+        description: t("All offline data has been removed"),
       });
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to clear cache",
+        title: t("Error"),
+        description: t("Failed to clear cache"),
         variant: "destructive",
       });
     }

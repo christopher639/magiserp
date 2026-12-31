@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const fetchInvoicesData = async (learnerId?: string) => {
   let query = azureApi
@@ -29,6 +30,7 @@ const fetchInvoicesData = async (learnerId?: string) => {
 };
 
 export function useInvoices(learnerId?: string) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -58,8 +60,8 @@ export function useInvoices(learnerId?: string) {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Invoice generated successfully",
+        title: t("Success"),
+        description: t("Invoice generated successfully"),
       });
 
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
@@ -67,7 +69,7 @@ export function useInvoices(learnerId?: string) {
       return data;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -92,8 +94,8 @@ export function useInvoices(learnerId?: string) {
       const successCount = data?.filter((r: any) => r.success).length || 0;
       
       toast({
-        title: "Success",
-        description: `Generated ${successCount} invoices successfully`,
+        title: t("Success"),
+        description: `${t("Generated")} ${successCount} ${t("invoices successfully")}`,
       });
 
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
@@ -101,7 +103,7 @@ export function useInvoices(learnerId?: string) {
       return data;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -124,15 +126,15 @@ export function useInvoices(learnerId?: string) {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Invoice cancelled successfully",
+        title: t("Success"),
+        description: t("Invoice cancelled successfully"),
       });
 
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -158,8 +160,8 @@ export function useInvoices(learnerId?: string) {
       if (error) throw error;
 
       toast({
-        title: "Invoice deleted",
-        description: "The invoice and its payments have been permanently removed.",
+        title: t("Invoice deleted"),
+        description: t("The invoice and its payments have been permanently removed."),
       });
 
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
@@ -168,7 +170,7 @@ export function useInvoices(learnerId?: string) {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -187,7 +189,7 @@ export function useInvoices(learnerId?: string) {
       if (selError) throw selError;
       const ids = (rows || []).map((r) => r.id);
       if (ids.length === 0) {
-        toast({ title: "No invoices", description: "Nothing to delete." });
+        toast({ title: t("No invoices"), description: t("Nothing to delete.") });
         return 0;
       }
 
@@ -205,8 +207,8 @@ export function useInvoices(learnerId?: string) {
       if (error) throw error;
 
       toast({
-        title: "Invoices deleted",
-        description: `Permanently removed ${ids.length} invoice(s) and their payments.`,
+        title: t("Invoices deleted"),
+        description: `${t("Permanently removed")} ${ids.length} ${t("invoice(s) and their payments.")}`,
       });
 
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
@@ -215,7 +217,7 @@ export function useInvoices(learnerId?: string) {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       return ids.length;
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
       throw error;
     }
   };

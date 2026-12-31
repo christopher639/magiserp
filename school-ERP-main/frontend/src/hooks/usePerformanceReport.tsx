@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ReportFilters {
   academicYear: string;
@@ -46,6 +47,7 @@ interface ReportData {
 }
 
 export function usePerformanceReport() {
+  const { t } = useLanguage();
   const [reportData, setReportData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
@@ -368,7 +370,7 @@ export function usePerformanceReport() {
 
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

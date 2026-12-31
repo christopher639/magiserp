@@ -17,12 +17,14 @@ import { TEACHER_SESSION_KEY } from "@/constants/sessionKeys";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, Search, Lock } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface OutletContext {
   teacher: any;
 }
 
 export default function TeacherMarks() {
+  const { t: translatePage } = useLanguage();
   const { toast } = useToast();
   const { teacher } = useOutletContext<OutletContext>();
   const { grades } = useGrades();
@@ -152,8 +154,8 @@ export default function TeacherMarks() {
       setTeacherLearningAreas(filteredAreas);
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to load learning areas for this grade",
+        title: translatePage("Error"),
+        description: translatePage("Failed to load learning areas for this grade"),
         variant: "destructive",
       });
     } finally {
@@ -201,8 +203,8 @@ export default function TeacherMarks() {
       const sessionToken = getTeacherSessionToken();
       if (!sessionToken) {
         toast({
-          title: "Session Error",
-          description: "Please log in again",
+          title: translatePage("Session Error"),
+          description: translatePage("Please log in again"),
           variant: "destructive",
         });
         return;
@@ -220,7 +222,7 @@ export default function TeacherMarks() {
       setScores({});
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -235,8 +237,8 @@ export default function TeacherMarks() {
       const sessionToken = getTeacherSessionToken();
       if (!sessionToken) {
         toast({
-          title: "Session Error",
-          description: "Please log in again",
+          title: translatePage("Session Error"),
+          description: translatePage("Please log in again"),
           variant: "destructive",
         });
         return;
@@ -288,7 +290,7 @@ export default function TeacherMarks() {
       }
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -314,8 +316,8 @@ export default function TeacherMarks() {
   const handleSubmit = async () => {
     if (!selectedLearningAreaId || !selectedExamType || !selectedAcademicYear) {
       toast({
-        title: "Error",
-        description: "Please select learning area, academic year, and exam type",
+        title: translatePage("Error"),
+        description: translatePage("Please select learning area, academic year, and exam type"),
         variant: "destructive",
       });
       return;
@@ -324,7 +326,7 @@ export default function TeacherMarks() {
     // Check exam lock
     if (examIsLocked) {
       toast({
-        title: "Exam Locked",
+        title: translatePage("Exam Locked"),
         description: `${selectedExamType} is locked. No marks can be added or edited.`,
         variant: "destructive",
       });
@@ -341,8 +343,8 @@ export default function TeacherMarks() {
 
     if (validScores.length === 0 && learnersToDelete.length === 0) {
       toast({
-        title: "Error",
-        description: "Please enter at least one score or clear a score to delete",
+        title: translatePage("Error"),
+        description: translatePage("Please enter at least one score or clear a score to delete"),
         variant: "destructive",
       });
       return;
@@ -416,7 +418,7 @@ export default function TeacherMarks() {
       }
 
       toast({
-        title: "Success",
+        title: translatePage("Success"),
         description: message,
       });
 
@@ -435,7 +437,7 @@ export default function TeacherMarks() {
         friendly = "We couldn't save the marks. Please try again in a moment.";
       }
       toast({
-        title: "Couldn't save marks",
+        title: translatePage("Couldn't save marks"),
         description: friendly,
         variant: "destructive",
       });
@@ -471,16 +473,17 @@ export default function TeacherMarks() {
       {hasNoAssignedAreas ? (
         <Card className="border-0 shadow-none bg-transparent">
           <CardContent className="py-8 text-center text-muted-foreground">
-            <p>You don't have any learning areas assigned to you yet.</p>
-            <p className="text-sm mt-2">Please contact the administrator to assign learning areas.</p>
+            <p>{translatePage("You don't have any learning areas assigned to you yet.")}</p>
+            <p className="text-sm mt-2">{translatePage("Please contact the administrator to assign learning areas.")}</p>
           </CardContent>
         </Card>
       ) : (
         <Card className="border-border/60 shadow-sm">
           <CardHeader className="px-4 pb-3 sm:px-6">
-            <CardTitle className="text-lg font-semibold">Results Uploads</CardTitle>
+            <CardTitle className="text-lg font-semibold">{translatePage("Results Uploads")}</CardTitle>
             <p className="text-sm text-muted-foreground">
-              Select the class and assessment details, then enter learner scores.
+
+              {translatePage("Select the class and assessment details, then enter learner scores.")}
             </p>
           </CardHeader>
           <CardContent className="space-y-5 px-4 pb-5 sm:px-6">
@@ -491,8 +494,8 @@ export default function TeacherMarks() {
                 <Input
                   value={selectedAcademicYear || "Not set"} 
                   disabled 
-                  placeholder="Academic year"
-                  aria-label="Academic year"
+                  placeholder={translatePage("Academic year")}
+                  aria-label={translatePage("Academic year")}
                   className="h-10 bg-background"
                 />
               </div>
@@ -501,8 +504,8 @@ export default function TeacherMarks() {
                 <Input
                   value={selectedTerm ? selectedTerm.replace("term_", "Term ") : "Not set"} 
                   disabled 
-                  placeholder="Term"
-                  aria-label="Term"
+                  placeholder={translatePage("Term")}
+                  aria-label={translatePage("Term")}
                   className="h-10 bg-background"
                 />
               </div>
@@ -516,8 +519,8 @@ export default function TeacherMarks() {
                     setSelectedStreamId(""); // Reset stream when grade changes
                   }}
                 >
-                  <SelectTrigger className="h-10 bg-background" aria-label="Grade">
-                    <SelectValue placeholder="Select grade" />
+                  <SelectTrigger className="h-10 bg-background" aria-label={translatePage("Grade")}>
+                    <SelectValue placeholder={translatePage("Select grade")} />
                   </SelectTrigger>
                 <SelectContent className="max-h-60 overflow-y-auto">
                     {grades
@@ -537,8 +540,8 @@ export default function TeacherMarks() {
                   onValueChange={setSelectedStreamId}
                   disabled={!selectedGradeId}
                 >
-                  <SelectTrigger className="h-10 bg-background" aria-label="Stream">
-                    <SelectValue placeholder="Select stream" />
+                  <SelectTrigger className="h-10 bg-background" aria-label={translatePage("Stream")}>
+                    <SelectValue placeholder={translatePage("Select stream")} />
                   </SelectTrigger>
                   <SelectContent>
                     {streams.map((stream) => (
@@ -556,7 +559,7 @@ export default function TeacherMarks() {
                   onValueChange={setSelectedLearningAreaId}
                   disabled={!selectedGradeId || loadingAreas || (selectedGradeId && teacherLearningAreas.length === 0)}
                 >
-                  <SelectTrigger className="h-10 bg-background" aria-label="Learning area">
+                  <SelectTrigger className="h-10 bg-background" aria-label={translatePage("Learning area")}>
                     <SelectValue placeholder={
                       !selectedGradeId 
                         ? "Select grade first" 
@@ -577,15 +580,16 @@ export default function TeacherMarks() {
                 </Select>
                 {selectedGradeId && !loadingAreas && teacherLearningAreas.length === 0 && allTeacherAreas.length > 0 && (
                   <p className="text-xs text-amber-600 mt-1">
-                    Your assigned learning areas ({allTeacherAreas.map(a => a.name).join(", ")}) are not registered for this grade.
+
+                    {translatePage("Your assigned learning areas (")}{allTeacherAreas.map(a => a.name).join(", ")}{translatePage(") are not registered for this grade.")}
                   </p>
                 )}
               </div>
 
               <div className="min-w-0">
                 <Select value={selectedExamType} onValueChange={setSelectedExamType}>
-                  <SelectTrigger className="h-10 bg-background" aria-label="Exam type">
-                    <SelectValue placeholder="Select exam type" />
+                  <SelectTrigger className="h-10 bg-background" aria-label={translatePage("Exam type")}>
+                    <SelectValue placeholder={translatePage("Select exam type")} />
                   </SelectTrigger>
                   <SelectContent>
                     {examTypes.filter(e => e.is_active).map((examType) => (
@@ -602,7 +606,8 @@ export default function TeacherMarks() {
               <Alert className="border-destructive/30 bg-destructive/5">
                 <Lock className="h-4 w-4 text-destructive" />
                 <AlertDescription className="text-destructive font-medium">
-                  This Exam is Locked
+
+                  {translatePage("This Exam is Locked")}
                 </AlertDescription>
               </Alert>
             )}
@@ -612,22 +617,22 @@ export default function TeacherMarks() {
                 {/* Display Options and Search */}
                 <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-end">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Display As</Label>
+                    <Label className="text-xs">{translatePage("Display As")}</Label>
                     <Select value={displayOption} onValueChange={(v) => setDisplayOption(v as "admission" | "name" | "both")}>
                       <SelectTrigger className="w-[180px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="admission">Admission No. Only</SelectItem>
-                        <SelectItem value="name">Name Only</SelectItem>
-                        <SelectItem value="both">Both (Name & Adm)</SelectItem>
+                        <SelectItem value="admission">{translatePage("Admission No. Only")}</SelectItem>
+                        <SelectItem value="name">{translatePage("Name Only")}</SelectItem>
+                        <SelectItem value="both">{translatePage("Both (Name & Adm)")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="relative flex-1 w-full">
                     <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input
-                      placeholder="Search by name or admission number..."
+                      placeholder={translatePage("Search by name or admission number...")}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       className="pl-9"
@@ -644,7 +649,7 @@ export default function TeacherMarks() {
                         <TableHead>
                           {displayOption === "admission" ? "Adm No." : displayOption === "name" ? "Learner Name" : "Learner"}
                         </TableHead>
-                        <TableHead className="w-32">Score (0-{maxMarks})</TableHead>
+                        <TableHead className="w-32">{translatePage("Score (0-")}{maxMarks})</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -657,7 +662,8 @@ export default function TeacherMarks() {
                       ) : filteredLearners.length === 0 ? (
                         <TableRow>
                           <TableCell colSpan={3} className="text-center text-muted-foreground">
-                            No learners found
+
+                            {translatePage("No learners found")}
                           </TableCell>
                         </TableRow>
                       ) : (
@@ -705,7 +711,8 @@ export default function TeacherMarks() {
 
             {!loading && learners.length === 0 && selectedGradeId && selectedStreamId && (
               <div className="text-center py-8 text-muted-foreground">
-                No active learners found in this grade and stream
+
+                {translatePage("No active learners found in this grade and stream")}
               </div>
             )}
           </CardContent>

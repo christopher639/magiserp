@@ -15,6 +15,7 @@ import { useTeachers } from "@/hooks/useTeachers";
 import { useLearningAreas } from "@/hooks/useLearningAreas";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
 import { TimetableEntry } from "@/hooks/useTimetable";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface AddTimetableEntryDialogProps {
   open: boolean;
@@ -61,6 +62,7 @@ interface LearningAreaComboboxProps {
 }
 
 function LearningAreaCombobox({ learningAreas, value, onValueChange }: LearningAreaComboboxProps) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -75,7 +77,7 @@ function LearningAreaCombobox({ learningAreas, value, onValueChange }: LearningA
 
   return (
     <div className="space-y-2">
-      <Label className="text-sm">Learning Area</Label>
+      <Label className="text-sm">{t("Learning Area")}</Label>
       <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSearch(""); }}>
         <PopoverTrigger asChild>
           <Button
@@ -87,7 +89,7 @@ function LearningAreaCombobox({ learningAreas, value, onValueChange }: LearningA
             {selectedArea ? (
               <span className="truncate">{selectedArea.code} - {selectedArea.name}</span>
             ) : (
-              <span className="text-muted-foreground">Select learning area</span>
+              <span className="text-muted-foreground">{t("Select learning area")}</span>
             )}
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
@@ -97,10 +99,10 @@ function LearningAreaCombobox({ learningAreas, value, onValueChange }: LearningA
             <CommandInput
               value={search}
               onValueChange={setSearch}
-              placeholder="Type code or name..."
+              placeholder={t("Type code or name...")}
               className="h-9"
             />
-            <CommandEmpty>No learning area found.</CommandEmpty>
+            <CommandEmpty>{t("No learning area found.")}</CommandEmpty>
             <ScrollArea className="h-[220px]">
               <CommandGroup>
                 {filtered.map((area) => (
@@ -147,6 +149,7 @@ export function AddTimetableEntryDialog({
   prefilledGradeId,
   prefilledStreamId,
 }: AddTimetableEntryDialogProps) {
+  const { t } = useLanguage();
   const { grades } = useGrades();
   const { streams } = useStreams();
   const { teachers } = useTeachers();
@@ -256,13 +259,13 @@ export function AddTimetableEntryDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Academic Year <span className="text-destructive">*</span></Label>
+              <Label className="text-sm font-medium">{t("Academic Year")} <span className="text-destructive">*</span></Label>
               <Select
                 value={formData.academic_year}
                 onValueChange={(value) => setFormData({ ...formData, academic_year: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select year" />
+                  <SelectValue placeholder={t("Select year")} />
                 </SelectTrigger>
                 <SelectContent>
                   {academicYears.map(year => (
@@ -274,61 +277,61 @@ export function AddTimetableEntryDialog({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Term <span className="text-destructive">*</span></Label>
+              <Label className="text-sm font-medium">{t("Term")} <span className="text-destructive">*</span></Label>
               <Select
                 value={formData.term}
                 onValueChange={(value) => setFormData({ ...formData, term: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select term" />
+                  <SelectValue placeholder={t("Select term")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {TERMS.map(t => (
-                    <SelectItem key={t.value} value={t.value}>
-                      {t.label}
+                  {TERMS.map(term => (
+                    <SelectItem key={term.value} value={term.value}>
+                      {t(term.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm">Entry Type</Label>
+              <Label className="text-sm">{t("Entry Type")}</Label>
               <Select
                 value={formData.entry_type}
                 onValueChange={(value) => setFormData({ ...formData, entry_type: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select type" />
+                  <SelectValue placeholder={t("Select type")} />
                 </SelectTrigger>
                 <SelectContent>
                   {ENTRY_TYPES.map(type => (
                     <SelectItem key={type.value} value={type.value}>
-                      {type.label}
+                      {t(type.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm">Day <span className="text-destructive">*</span></Label>
+              <Label className="text-sm">{t("Day")} <span className="text-destructive">*</span></Label>
               <Select
                 value={formData.day_of_week}
                 onValueChange={(value) => setFormData({ ...formData, day_of_week: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select day" />
+                  <SelectValue placeholder={t("Select day")} />
                 </SelectTrigger>
                 <SelectContent>
                   {DAYS.map(day => (
                     <SelectItem key={day.value} value={day.value}>
-                      {day.label}
+                      {t(day.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm">Start Time <span className="text-destructive">*</span></Label>
+              <Label className="text-sm">{t("Start Time")} <span className="text-destructive">*</span></Label>
               <Input
                 type="time"
                 value={formData.start_time}
@@ -337,7 +340,7 @@ export function AddTimetableEntryDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm">End Time <span className="text-destructive">*</span></Label>
+              <Label className="text-sm">{t("End Time")} <span className="text-destructive">*</span></Label>
               <Input
                 type="time"
                 value={formData.end_time}
@@ -345,17 +348,17 @@ export function AddTimetableEntryDialog({
                 required
               />
               {formData.start_time && formData.end_time && formData.start_time >= formData.end_time && (
-                <p className="text-xs text-destructive">End time must be after start time</p>
+                <p className="text-xs text-destructive">{t("End time must be after start time")}</p>
               )}
             </div>
             <div className="space-y-2">
-              <Label className="text-sm">Grade <span className="text-destructive">*</span></Label>
+              <Label className="text-sm">{t("Grade")} <span className="text-destructive">*</span></Label>
               <Select
                 value={formData.grade_id}
                 onValueChange={(value) => setFormData({ ...formData, grade_id: value, stream_id: '' })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select grade" />
+                  <SelectValue placeholder={t("Select grade")} />
                 </SelectTrigger>
                 <SelectContent>
                   {grades.map(grade => (
@@ -368,14 +371,14 @@ export function AddTimetableEntryDialog({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm">Stream <span className="text-destructive">*</span></Label>
+              <Label className="text-sm">{t("Stream")} <span className="text-destructive">*</span></Label>
               <Select
                 value={formData.stream_id}
                 onValueChange={(value) => setFormData({ ...formData, stream_id: value })}
                 disabled={!formData.grade_id}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select stream" />
+                  <SelectValue placeholder={t("Select stream")} />
                 </SelectTrigger>
                 <SelectContent>
                   {filteredStreams.map(stream => (
@@ -387,13 +390,13 @@ export function AddTimetableEntryDialog({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm">Teacher <span className="text-destructive">*</span></Label>
+              <Label className="text-sm">{t("Teacher")} <span className="text-destructive">*</span></Label>
               <Select
                 value={formData.teacher_id}
                 onValueChange={(value) => setFormData({ ...formData, teacher_id: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select teacher" />
+                  <SelectValue placeholder={t("Select teacher")} />
                 </SelectTrigger>
                 <SelectContent>
                   {teachers.map(teacher => (
@@ -415,28 +418,29 @@ export function AddTimetableEntryDialog({
 
             {!isBreakType && (
               <div className="space-y-2">
-                <Label className="text-sm">Subject Name (optional)</Label>
+                <Label className="text-sm">{t("Subject Name (optional)")}</Label>
                 <Input
                   value={formData.subject_name}
                   onChange={(e) => setFormData({ ...formData, subject_name: e.target.value })}
-                  placeholder="Custom subject name"
+                  placeholder={t("Custom subject name")}
                 />
               </div>
             )}
 
             <div className="space-y-2">
-              <Label className="text-sm">Room (optional)</Label>
+              <Label className="text-sm">{t("Room (optional)")}</Label>
               <Input
                 value={formData.room}
                 onChange={(e) => setFormData({ ...formData, room: e.target.value })}
-                placeholder="e.g., Room 101"
+                placeholder={t("e.g., Room 101")}
               />
             </div>
           </div>
 
           <div className="flex justify-end gap-2 pt-4 border-t mt-4">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={isLoading || !isFormValid}>
               {isLoading ? 'Saving...' : editingEntry ? 'Update' : 'Add Entry'}

@@ -9,12 +9,14 @@ import { Label } from "@/components/ui/label";
 import { Edit, Save, X, GraduationCap } from "lucide-react";
 import { format } from "date-fns";
 import { useUIStyles } from "@/hooks/useUIStyles";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface OutletContext {
   teacher: any;
 }
 
 export default function TeacherPortalProfile() {
+  const { t: translatePage } = useLanguage();
   const { toast } = useToast();
   const { teacher: initialTeacher } = useOutletContext<OutletContext>();
   const [teacher, setTeacher] = useState<any>(initialTeacher);
@@ -65,8 +67,8 @@ export default function TeacherPortalProfile() {
       });
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to load profile data",
+        title: translatePage("Error"),
+        description: translatePage("Failed to load profile data"),
         variant: "destructive",
       });
     }
@@ -88,15 +90,15 @@ export default function TeacherPortalProfile() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Profile updated successfully",
+        title: translatePage("Success"),
+        description: translatePage("Profile updated successfully"),
       });
 
       setIsEditing(false);
       fetchTeacherData();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -127,7 +129,7 @@ export default function TeacherPortalProfile() {
             </div>
 
             <div className="text-white">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-white/70">Staff Profile</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-white/70">{translatePage("Staff Profile")}</p>
               <h1 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">
                 {teacher?.first_name} {teacher?.last_name}
               </h1>
@@ -145,7 +147,8 @@ export default function TeacherPortalProfile() {
                 className="bg-white/20 hover:bg-white/30 text-white border-white/30 shadow-sm"
               >
                 <Edit className="h-4 w-4 mr-2" />
-                Edit Profile
+
+                {translatePage("Edit Profile")}
               </Button>
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -155,7 +158,8 @@ export default function TeacherPortalProfile() {
                   className="bg-white/20 hover:bg-white/30 text-white border-white/30"
                 >
                   <Save className="h-4 w-4 mr-2" />
-                  Save
+
+                  {translatePage("Save")}
                 </Button>
                 <Button
                   variant="outline"
@@ -166,7 +170,8 @@ export default function TeacherPortalProfile() {
                   className="bg-transparent hover:bg-white/10 text-white border-white/30"
                 >
                   <X className="h-4 w-4 mr-2" />
-                  Cancel
+
+                  {translatePage("Cancel")}
                 </Button>
               </div>
             )}
@@ -177,12 +182,12 @@ export default function TeacherPortalProfile() {
       <div className="grid gap-5 lg:grid-cols-[1.65fr_1fr]">
         <Card className="border-border/60 shadow-sm">
           <CardHeader className="pb-4">
-            <CardTitle className="text-lg font-semibold">Profile Information</CardTitle>
+            <CardTitle className="text-lg font-semibold">{translatePage("Profile Information")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2 rounded-xl border bg-muted/20 p-3">
-                <Label className="text-xs uppercase tracking-wide text-muted-foreground">First Name</Label>
+                <Label className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("First Name")}</Label>
                 {isEditing ? (
                   <Input
                     value={formData.first_name}
@@ -194,7 +199,7 @@ export default function TeacherPortalProfile() {
               </div>
 
               <div className="space-y-2 rounded-xl border bg-muted/20 p-3">
-                <Label className="text-xs uppercase tracking-wide text-muted-foreground">Last Name</Label>
+                <Label className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("Last Name")}</Label>
                 {isEditing ? (
                   <Input
                     value={formData.last_name}
@@ -206,7 +211,7 @@ export default function TeacherPortalProfile() {
               </div>
 
               <div className="space-y-2 rounded-xl border bg-muted/20 p-3">
-                <Label className="text-xs uppercase tracking-wide text-muted-foreground">Email</Label>
+                <Label className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("Email")}</Label>
                 {isEditing ? (
                   <Input
                     type="email"
@@ -219,7 +224,7 @@ export default function TeacherPortalProfile() {
               </div>
 
               <div className="space-y-2 rounded-xl border bg-muted/20 p-3">
-                <Label className="text-xs uppercase tracking-wide text-muted-foreground">Phone</Label>
+                <Label className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("Phone")}</Label>
                 {isEditing ? (
                   <Input
                     value={formData.phone}
@@ -231,7 +236,7 @@ export default function TeacherPortalProfile() {
               </div>
 
               <div className="space-y-2 rounded-xl border bg-muted/20 p-3 sm:col-span-2">
-                <Label className="text-xs uppercase tracking-wide text-muted-foreground">Specialization</Label>
+                <Label className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("Specialization")}</Label>
                 {isEditing ? (
                   <Input
                     value={formData.specialization}
@@ -247,26 +252,26 @@ export default function TeacherPortalProfile() {
 
         <Card className="border-border/60 shadow-sm">
           <CardHeader className="pb-4">
-            <CardTitle className="text-lg font-semibold">Employment Overview</CardTitle>
+            <CardTitle className="text-lg font-semibold">{translatePage("Employment Overview")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="rounded-xl border bg-muted/20 p-3">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Employee Number</p>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("Employee Number")}</p>
               <p className="mt-1 text-sm font-medium">{teacher?.employee_number || "N/A"}</p>
             </div>
 
             <div className="rounded-xl border bg-muted/20 p-3">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">TSC Number</p>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("TSC Number")}</p>
               <p className="mt-1 text-sm font-medium">{teacher?.tsc_number || "N/A"}</p>
             </div>
 
             <div className="rounded-xl border bg-muted/20 p-3">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">ID Number</p>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("ID Number")}</p>
               <p className="mt-1 text-sm font-medium">{teacher?.id_number || "N/A"}</p>
             </div>
 
             <div className="rounded-xl border bg-muted/20 p-3">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Hire Date</p>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("Hire Date")}</p>
               <p className="mt-1 text-sm font-medium">
                 {teacher?.hired_date
                   ? format(new Date(teacher.hired_date), "MMM dd, yyyy")
@@ -276,7 +281,7 @@ export default function TeacherPortalProfile() {
 
             {teacher?.department && (
               <div className="rounded-xl border bg-muted/20 p-3">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">Department</p>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("Department")}</p>
                 <p className="mt-1 text-sm font-medium">{teacher.department.name}</p>
               </div>
             )}

@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, Loader2, BookOpen, GraduationCap, Award, Users, Lightbulb, Heart, Star, Palette, Music, Trophy, Cpu } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Program {
   id: string;
@@ -49,6 +50,7 @@ const colorOptions = [
 ];
 
 export default function Programs() {
+  const { t: translatePage } = useLanguage();
   const { toast } = useToast();
   const [programs, setPrograms] = useState<Program[]>([]);
   const [loading, setLoading] = useState(true);
@@ -75,7 +77,7 @@ export default function Programs() {
       .order("display_order", { ascending: true });
 
     if (error) {
-      toast({ title: "Error", description: "Failed to load programs", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Failed to load programs"), variant: "destructive" });
     } else {
       setPrograms(data || []);
     }
@@ -114,7 +116,7 @@ export default function Programs() {
 
   const handleSave = async () => {
     if (!form.title.trim()) {
-      toast({ title: "Error", description: "Title is required", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Title is required"), variant: "destructive" });
       return;
     }
 
@@ -135,7 +137,7 @@ export default function Programs() {
           .eq("id", editingProgram.id);
 
         if (error) throw error;
-        toast({ title: "Success", description: "Program updated successfully" });
+        toast({ title: translatePage("Success"), description: translatePage("Program updated successfully") });
       } else {
         const { error } = await azureApi.from("programs").insert({
           title: form.title.trim(),
@@ -147,13 +149,13 @@ export default function Programs() {
         });
 
         if (error) throw error;
-        toast({ title: "Success", description: "Program created successfully" });
+        toast({ title: translatePage("Success"), description: translatePage("Program created successfully") });
       }
 
       setDialogOpen(false);
       fetchPrograms();
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -170,12 +172,12 @@ export default function Programs() {
 
       if (error) throw error;
 
-      toast({ title: "Success", description: "Program deleted successfully" });
+      toast({ title: translatePage("Success"), description: translatePage("Program deleted successfully") });
       setDeleteDialogOpen(false);
       setProgramToDelete(null);
       fetchPrograms();
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     }
   };
 
@@ -190,7 +192,7 @@ export default function Programs() {
         <div className="flex items-center justify-center py-16">
           <div className="text-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
-            <p className="text-sm text-muted-foreground">Loading programs...</p>
+            <p className="text-sm text-muted-foreground">{translatePage("Loading programs...")}</p>
           </div>
         </div>
       </DashboardLayout>
@@ -202,19 +204,21 @@ export default function Programs() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-semibold text-foreground">Programs</h1>
-            <p className="text-sm text-muted-foreground">Manage school programs displayed on the public website</p>
+            <h1 className="text-xl font-semibold text-foreground">{translatePage("Programs")}</h1>
+            <p className="text-sm text-muted-foreground">{translatePage("Manage school programs displayed on the public website")}</p>
           </div>
           <Button onClick={openAddDialog} size="sm">
             <Plus className="h-4 w-4 mr-2" />
-            Add Program
+
+            {translatePage("Add Program")}
           </Button>
         </div>
 
         {programs.length === 0 ? (
           <Card>
             <CardContent className="py-8 text-center text-muted-foreground">
-              No programs added yet. Click "Add Program" to create one.
+
+              {translatePage("No programs added yet. Click \"Add Program\" to create one.")}
             </CardContent>
           </Card>
         ) : (
@@ -238,13 +242,14 @@ export default function Programs() {
                         <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                           {program.description || "No description"}
                         </p>
-                        <p className="text-xs text-muted-foreground mt-1">Order: {program.display_order}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{translatePage("Order:")} {program.display_order}</p>
                       </div>
                     </div>
                     <div className="flex gap-2 mt-3 pt-3 border-t">
                       <Button variant="outline" size="sm" className="flex-1 h-8 text-xs" onClick={() => openEditDialog(program)}>
                         <Edit className="h-3 w-3 mr-1" />
-                        Edit
+
+                        {translatePage("Edit")}
                       </Button>
                       <Button
                         variant="outline"
@@ -277,25 +282,25 @@ export default function Programs() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Title *</Label>
+              <Label>{translatePage("Title *")}</Label>
               <Input
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                placeholder="e.g., Early Years Education"
+                placeholder={translatePage("e.g., Early Years Education")}
               />
             </div>
             <div className="space-y-2">
-              <Label>Description</Label>
+              <Label>{translatePage("Description")}</Label>
               <Textarea
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                placeholder="Brief description of the program"
+                placeholder={translatePage("Brief description of the program")}
                 rows={3}
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Icon</Label>
+                <Label>{translatePage("Icon")}</Label>
                 <Select value={form.icon} onValueChange={(value) => setForm({ ...form, icon: value })}>
                   <SelectTrigger>
                     <SelectValue />
@@ -313,7 +318,7 @@ export default function Programs() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Color</Label>
+                <Label>{translatePage("Color")}</Label>
                 <Select value={form.color} onValueChange={(value) => setForm({ ...form, color: value })}>
                   <SelectTrigger>
                     <SelectValue />
@@ -333,7 +338,7 @@ export default function Programs() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Display Order</Label>
+                <Label>{translatePage("Display Order")}</Label>
                 <Input
                   type="number"
                   value={form.display_order}
@@ -341,7 +346,7 @@ export default function Programs() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Status</Label>
+                <Label>{translatePage("Status")}</Label>
                 <div className="flex items-center gap-2 pt-2">
                   <Switch
                     checked={form.is_active}
@@ -356,7 +361,8 @@ export default function Programs() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
-              Cancel
+
+              {translatePage("Cancel")}
             </Button>
             <Button onClick={handleSave} disabled={saving}>
               {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
@@ -370,17 +376,20 @@ export default function Programs() {
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete Program</DialogTitle>
+            <DialogTitle>{translatePage("Delete Program")}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete "{programToDelete?.title}"? This action cannot be undone.
+
+              {translatePage("Are you sure you want to delete \"")}{programToDelete?.title}{translatePage("\"? This action cannot be undone.")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
-              Cancel
+
+              {translatePage("Cancel")}
             </Button>
             <Button variant="destructive" onClick={handleDelete}>
-              Delete
+
+              {translatePage("Delete")}
             </Button>
           </DialogFooter>
         </DialogContent>

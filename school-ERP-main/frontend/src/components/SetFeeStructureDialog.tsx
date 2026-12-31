@@ -10,6 +10,7 @@ import { useAcademicPeriods } from "@/hooks/useAcademicPeriods";
 import { Plus, X } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { formatCurrency } from "@/lib/currency";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface SetFeeStructureDialogProps {
   open: boolean;
@@ -24,6 +25,7 @@ interface FeeItem {
 }
 
 export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeStructureDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [grades, setGrades] = useState<any[]>([]);
@@ -60,8 +62,8 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
       setAcademicYears(data || []);
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to fetch academic years",
+        title: t("Error"),
+        description: t("Failed to fetch academic years"),
         variant: "destructive",
       });
     }
@@ -78,7 +80,7 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
       setGrades(data || []);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -96,7 +98,7 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
       setCategories(data || []);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -124,24 +126,24 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
     
     if (!gradeId) {
       toast({
-        title: "Error",
-        description: "Please select a grade",
+        title: t("Error"),
+        description: t("Please select a grade"),
         variant: "destructive",
       });
       return;
     }
     if (!term) {
       toast({
-        title: "Error",
-        description: "Please select a term",
+        title: t("Error"),
+        description: t("Please select a term"),
         variant: "destructive",
       });
       return;
     }
     if (!academicYear) {
       toast({
-        title: "Error",
-        description: "Please select an academic year",
+        title: t("Error"),
+        description: t("Please select an academic year"),
         variant: "destructive",
       });
       return;
@@ -151,8 +153,8 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
     const validItems = feeItems.filter(item => item.category_id && item.amount);
     if (validItems.length === 0) {
       toast({
-        title: "Error",
-        description: "Please add at least one fee category with amount",
+        title: t("Error"),
+        description: t("Please add at least one fee category with amount"),
         variant: "destructive",
       });
       return;
@@ -177,7 +179,7 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
       if (error) throw error;
 
       toast({
-        title: "Success",
+        title: t("Success"),
         description: `${validItems.length} fee structure(s) created successfully`,
       });
       
@@ -191,7 +193,7 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
       setFeeItems([{ category_id: "", amount: "", description: "" }]);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -211,17 +213,17 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Set Fee Structure</DialogTitle>
-          <DialogDescription>Define fee structure with multiple categories for a specific grade and term</DialogDescription>
+          <DialogTitle>{t("Set Fee Structure")}</DialogTitle>
+          <DialogDescription>{t("Define fee structure with multiple categories for a specific grade and term")}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="grade">Grade *</Label>
+              <Label htmlFor="grade">{t("Grade *")}</Label>
               <Select value={gradeId} onValueChange={setGradeId} required>
                 <SelectTrigger id="grade">
-                  <SelectValue placeholder="Select grade" />
+                  <SelectValue placeholder={t("Select grade")} />
                 </SelectTrigger>
                 <SelectContent>
                   {grades.map((g) => (
@@ -234,25 +236,25 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="term">Term *</Label>
+              <Label htmlFor="term">{t("Term *")}</Label>
               <Select value={term} onValueChange={setTerm} required>
                 <SelectTrigger id="term">
-                  <SelectValue placeholder="Select term" />
+                  <SelectValue placeholder={t("Select term")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="term_1">Term 1</SelectItem>
-                  <SelectItem value="term_2">Term 2</SelectItem>
-                  <SelectItem value="term_3">Term 3</SelectItem>
+                  <SelectItem value="term_1">{t("Term 1")}</SelectItem>
+                  <SelectItem value="term_2">{t("Term 2")}</SelectItem>
+                  <SelectItem value="term_3">{t("Term 3")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="academicYear">Academic Year *</Label>
+            <Label htmlFor="academicYear">{t("Academic Year *")}</Label>
             <Select value={academicYear} onValueChange={setAcademicYear} required>
               <SelectTrigger id="academicYear">
-                <SelectValue placeholder="Select academic year" />
+                <SelectValue placeholder={t("Select academic year")} />
               </SelectTrigger>
               <SelectContent>
                 {academicYears.map((ay) => (
@@ -265,17 +267,19 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
           {currentPeriod && (
             <div className="p-3 bg-muted rounded-lg">
               <p className="text-sm text-muted-foreground">
-                Current Period: <span className="font-semibold text-foreground">{currentPeriod.academic_year} · {currentPeriod.term.replace("_"," ")}</span>
+
+                {t("Current Period:")} <span className="font-semibold text-foreground">{currentPeriod.academic_year} · {currentPeriod.term.replace("_"," ")}</span>
               </p>
             </div>
           )}
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>Fee Categories *</Label>
+              <Label>{t("Fee Categories *")}</Label>
               <Button type="button" variant="outline" size="sm" onClick={addFeeItem}>
                 <Plus className="h-4 w-4 mr-1" />
-                Add Category
+
+                {t("Add Category")}
               </Button>
             </div>
 
@@ -284,7 +288,7 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
                 {feeItems.map((item, index) => (
                   <div key={index} className="p-4 border border-border rounded-lg space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium">Item {index + 1}</span>
+                      <span className="text-sm font-medium">{t("Item")} {index + 1}</span>
                       {feeItems.length > 1 && (
                         <Button
                           type="button"
@@ -299,13 +303,13 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
-                        <Label>Category *</Label>
+                        <Label>{t("Category *")}</Label>
                         <Select
                           value={item.category_id}
                           onValueChange={(value) => updateFeeItem(index, "category_id", value)}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Select category" />
+                            <SelectValue placeholder={t("Select category")} />
                           </SelectTrigger>
                           <SelectContent>
                             {categories.map((cat) => (
@@ -318,7 +322,7 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Amount (KSh) *</Label>
+                        <Label>{t("Amount (KSh) *")}</Label>
                         <Input
                           type="number"
                           step="0.01"
@@ -330,9 +334,9 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Description (Optional)</Label>
+                      <Label>{t("Description (Optional)")}</Label>
                       <Input
-                        placeholder="e.g., Additional notes"
+                        placeholder={t("e.g., Additional notes")}
                         value={item.description}
                         onChange={(e) => updateFeeItem(index, "description", e.target.value)}
                       />
@@ -345,14 +349,15 @@ export function SetFeeStructureDialog({ open, onOpenChange, onSuccess }: SetFeeS
 
           <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">Total Fee Amount:</span>
+              <span className="text-sm font-medium">{t("Total Fee Amount:")}</span>
               <span className="text-lg font-bold text-foreground">{formatCurrency(parseFloat(getTotalAmount()))}</span>
             </div>
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={loading}>
               {loading ? "Saving..." : "Save Fee Structure"}

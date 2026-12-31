@@ -21,6 +21,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { usePublicSchoolInfo } from "@/hooks/usePublicSchoolInfo";
 import { PageMeta } from "@/components/SEO/PageMeta";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const applicationSchema = z.object({
   // Learner info
@@ -63,6 +64,7 @@ const steps = [
 ];
 
 export default function Apply() {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const { schoolInfo } = usePublicSchoolInfo();
@@ -311,26 +313,28 @@ export default function Apply() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <PageMeta 
-          title="Applications Closed"
-          description="Applications are currently closed"
+          title={translatePage("Applications Closed")}
+          description={translatePage("Applications are currently closed")}
         />
         <Card className="max-w-lg w-full text-center">
           <CardHeader>
             <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
               <XCircle className="h-10 w-10 text-muted-foreground" />
             </div>
-            <CardTitle className="text-2xl">Applications Currently Closed</CardTitle>
+            <CardTitle className="text-2xl">{translatePage("Applications Currently Closed")}</CardTitle>
             <CardDescription className="text-base mt-2">
-              We are not accepting applications at this time
+
+              {translatePage("We are not accepting applications at this time")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Thank you for your interest in {schoolInfo?.school_name || "our school"}. 
-              Please check back later or contact us for more information about upcoming admission periods.
+
+              {translatePage("Thank you for your interest in")} {schoolInfo?.school_name || "our school"}{translatePage(". \n              Please check back later or contact us for more information about upcoming admission periods.")}
             </p>
             <Button onClick={() => navigate("/")} className="w-full mt-4">
-              Back to Home
+
+              {translatePage("Back to Home")}
             </Button>
           </CardContent>
         </Card>
@@ -342,40 +346,44 @@ export default function Apply() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <PageMeta 
-          title="Application Submitted"
-          description="Your application has been submitted successfully"
+          title={translatePage("Application Submitted")}
+          description={translatePage("Your application has been submitted successfully")}
         />
         <Card className="max-w-lg w-full text-center">
           <CardHeader>
             <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
               <CheckCircle className="h-10 w-10 text-emerald-600" />
             </div>
-            <CardTitle className="text-2xl text-foreground">Application Submitted!</CardTitle>
+            <CardTitle className="text-2xl text-foreground">{translatePage("Application Submitted!")}</CardTitle>
             <CardDescription className="text-base mt-2">
-              Thank you for applying to {schoolInfo?.school_name || "our school"}
+
+              {translatePage("Thank you for applying to")} {schoolInfo?.school_name || "our school"}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="bg-muted p-4 rounded-lg">
-              <p className="text-sm text-muted-foreground">Your Application Number</p>
+              <p className="text-sm text-muted-foreground">{translatePage("Your Application Number")}</p>
               <p className="text-2xl font-bold text-foreground">{applicationNumber}</p>
             </div>
             <p className="text-sm text-muted-foreground">
-              A confirmation email has been sent to your email address. 
-              We will review your application and get back to you soon.
+
+              {translatePage("A confirmation email has been sent to your email address. \n              We will review your application and get back to you soon.")}
             </p>
             {feeSettings?.fee_enabled && (
               <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800">
                 <p className="text-sm text-yellow-800 dark:text-yellow-200">
-                  Application Fee: KES {feeSettings.fee_amount.toLocaleString()}
+
+                  {translatePage("Application Fee: KES")} {feeSettings.fee_amount.toLocaleString()}
                 </p>
                 <p className="text-xs text-yellow-600 dark:text-yellow-400 mt-1">
-                  Please pay the application fee to complete your application process.
+
+                  {translatePage("Please pay the application fee to complete your application process.")}
                 </p>
               </div>
             )}
             <Button onClick={() => navigate("/")} className="w-full mt-4">
-              Back to Home
+
+              {translatePage("Back to Home")}
             </Button>
           </CardContent>
         </Card>
@@ -399,13 +407,13 @@ export default function Apply() {
           </Button>
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate("/")}>
             {schoolInfo?.logo_url ? (
-              <img src={schoolInfo.logo_url} alt="School Logo" className="h-10 w-10 object-contain" />
+              <img src={schoolInfo.logo_url} alt={translatePage("School Logo")} className="h-10 w-10 object-contain" />
             ) : (
               <GraduationCap className="h-10 w-10 text-muted-foreground" />
             )}
             <div>
               <h1 className="font-bold text-lg">{schoolInfo?.school_name || "School"}</h1>
-              <p className="text-xs text-muted-foreground">Online Application</p>
+              <p className="text-xs text-muted-foreground">{translatePage("Online Application")}</p>
             </div>
           </div>
         </div>
@@ -452,7 +460,7 @@ export default function Apply() {
           </div>
           <div className="text-center sm:hidden">
             <h2 className="text-xl font-semibold">{steps[currentStep - 1].title}</h2>
-            <p className="text-sm text-muted-foreground">Step {currentStep} of {steps.length}</p>
+            <p className="text-sm text-muted-foreground">{translatePage("Step")} {currentStep}  {translatePage("of")} {steps.length}</p>
           </div>
         </div>
 
@@ -460,10 +468,11 @@ export default function Apply() {
         {feeSettings?.fee_enabled && currentStep === 1 && (
           <div className="bg-muted border border-border rounded-lg p-4 mb-6">
             <p className="text-sm text-foreground">
-              <strong>Application Fee:</strong> KES {feeSettings.fee_amount.toLocaleString()}
+              <strong>{translatePage("Application Fee:")}</strong>  {translatePage("KES")} {feeSettings.fee_amount.toLocaleString()}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              Payment details will be provided after submission.
+
+              {translatePage("Payment details will be provided after submission.")}
             </p>
           </div>
         )}
@@ -481,9 +490,9 @@ export default function Apply() {
                         name="firstName"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>First Name *</FormLabel>
+                            <FormLabel>{translatePage("First Name *")}</FormLabel>
                             <FormControl>
-                              <Input placeholder="Child's first name" {...field} />
+                              <Input placeholder={translatePage("Child's first name")} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -494,9 +503,9 @@ export default function Apply() {
                         name="lastName"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Last Name *</FormLabel>
+                            <FormLabel>{translatePage("Last Name *")}</FormLabel>
                             <FormControl>
-                              <Input placeholder="Child's last name" {...field} />
+                              <Input placeholder={translatePage("Child's last name")} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -509,7 +518,7 @@ export default function Apply() {
                         name="dateOfBirth"
                         render={({ field }) => (
                           <FormItem className="flex flex-col">
-                            <FormLabel>Date of Birth *</FormLabel>
+                            <FormLabel>{translatePage("Date of Birth *")}</FormLabel>
                             <Popover>
                               <PopoverTrigger asChild>
                                 <FormControl>
@@ -547,16 +556,16 @@ export default function Apply() {
                         name="gender"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Gender *</FormLabel>
+                            <FormLabel>{translatePage("Gender *")}</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value}>
                               <FormControl>
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Select gender" />
+                                  <SelectValue placeholder={translatePage("Select gender")} />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                <SelectItem value="male">Male</SelectItem>
-                                <SelectItem value="female">Female</SelectItem>
+                                <SelectItem value="male">{translatePage("Male")}</SelectItem>
+                                <SelectItem value="female">{translatePage("Female")}</SelectItem>
                               </SelectContent>
                             </Select>
                             <FormMessage />
@@ -570,9 +579,9 @@ export default function Apply() {
                         name="birthCertificateNumber"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Birth Certificate Number</FormLabel>
+                            <FormLabel>{translatePage("Birth Certificate Number")}</FormLabel>
                             <FormControl>
-                              <Input placeholder="Birth certificate number (optional)" {...field} />
+                              <Input placeholder={translatePage("Birth certificate number (optional)")} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -583,9 +592,9 @@ export default function Apply() {
                         name="religion"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Religion</FormLabel>
+                            <FormLabel>{translatePage("Religion")}</FormLabel>
                             <FormControl>
-                              <Input placeholder="e.g., Christian, Muslim, Hindu" {...field} />
+                              <Input placeholder={translatePage("e.g., Christian, Muslim, Hindu")} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -598,9 +607,9 @@ export default function Apply() {
                         name="previousSchool"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Previous School</FormLabel>
+                            <FormLabel>{translatePage("Previous School")}</FormLabel>
                             <FormControl>
-                              <Input placeholder="Previous school name (if any)" {...field} />
+                              <Input placeholder={translatePage("Previous school name (if any)")} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -611,9 +620,9 @@ export default function Apply() {
                         name="previousGrade"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Previous Grade/Class</FormLabel>
+                            <FormLabel>{translatePage("Previous Grade/Class")}</FormLabel>
                             <FormControl>
-                              <Input placeholder="Last completed grade" {...field} />
+                              <Input placeholder={translatePage("Last completed grade")} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -632,9 +641,9 @@ export default function Apply() {
                         name="parentFirstName"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Parent/Guardian First Name *</FormLabel>
+                            <FormLabel>{translatePage("Parent/Guardian First Name *")}</FormLabel>
                             <FormControl>
-                              <Input placeholder="First name" {...field} />
+                              <Input placeholder={translatePage("First name")} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -645,9 +654,9 @@ export default function Apply() {
                         name="parentLastName"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Parent/Guardian Last Name *</FormLabel>
+                            <FormLabel>{translatePage("Parent/Guardian Last Name *")}</FormLabel>
                             <FormControl>
-                              <Input placeholder="Last name" {...field} />
+                              <Input placeholder={translatePage("Last name")} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -660,9 +669,9 @@ export default function Apply() {
                         name="parentEmail"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Email Address *</FormLabel>
+                            <FormLabel>{translatePage("Email Address *")}</FormLabel>
                             <FormControl>
-                              <Input type="email" placeholder="email@example.com" {...field} />
+                              <Input type="email" placeholder={translatePage("email@example.com")} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -673,7 +682,7 @@ export default function Apply() {
                         name="parentPhone"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Phone Number *</FormLabel>
+                            <FormLabel>{translatePage("Phone Number *")}</FormLabel>
                             <FormControl>
                               <Input placeholder="0712345678" {...field} />
                             </FormControl>
@@ -688,22 +697,22 @@ export default function Apply() {
                         name="parentRelationship"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Relationship to Learner *</FormLabel>
+                            <FormLabel>{translatePage("Relationship to Learner *")}</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value}>
                               <FormControl>
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Select relationship" />
+                                  <SelectValue placeholder={translatePage("Select relationship")} />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                <SelectItem value="mother">Mother</SelectItem>
-                                <SelectItem value="father">Father</SelectItem>
-                                <SelectItem value="guardian">Guardian</SelectItem>
-                                <SelectItem value="grandparent">Grandparent</SelectItem>
-                                <SelectItem value="uncle">Uncle</SelectItem>
-                                <SelectItem value="aunt">Aunt</SelectItem>
-                                <SelectItem value="sibling">Sibling</SelectItem>
-                                <SelectItem value="other">Other</SelectItem>
+                                <SelectItem value="mother">{translatePage("Mother")}</SelectItem>
+                                <SelectItem value="father">{translatePage("Father")}</SelectItem>
+                                <SelectItem value="guardian">{translatePage("Guardian")}</SelectItem>
+                                <SelectItem value="grandparent">{translatePage("Grandparent")}</SelectItem>
+                                <SelectItem value="uncle">{translatePage("Uncle")}</SelectItem>
+                                <SelectItem value="aunt">{translatePage("Aunt")}</SelectItem>
+                                <SelectItem value="sibling">{translatePage("Sibling")}</SelectItem>
+                                <SelectItem value="other">{translatePage("Other")}</SelectItem>
                               </SelectContent>
                             </Select>
                             <FormMessage />
@@ -716,9 +725,9 @@ export default function Apply() {
                       name="parentAddress"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Address</FormLabel>
+                          <FormLabel>{translatePage("Address")}</FormLabel>
                           <FormControl>
-                            <Textarea placeholder="Your physical address" {...field} />
+                            <Textarea placeholder={translatePage("Your physical address")} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -729,9 +738,9 @@ export default function Apply() {
                       name="residence"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Residence / Estate</FormLabel>
+                          <FormLabel>{translatePage("Residence / Estate")}</FormLabel>
                           <FormControl>
-                            <Input placeholder="e.g. Westlands, Karen, Kileleshwa" {...field} />
+                            <Input placeholder={translatePage("e.g. Westlands, Karen, Kileleshwa")} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -748,11 +757,11 @@ export default function Apply() {
                       name="applyingForGradeId"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Applying for Grade *</FormLabel>
+                          <FormLabel>{translatePage("Applying for Grade *")}</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
-                                <SelectValue placeholder="Select grade to apply for" />
+                                <SelectValue placeholder={translatePage("Select grade to apply for")} />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -772,16 +781,16 @@ export default function Apply() {
                       name="boardingStatus"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Boarding Status *</FormLabel>
+                          <FormLabel>{translatePage("Boarding Status *")}</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
-                                <SelectValue placeholder="Select boarding status" />
+                                <SelectValue placeholder={translatePage("Select boarding status")} />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="day">Day Scholar</SelectItem>
-                              <SelectItem value="boarding">Boarding</SelectItem>
+                              <SelectItem value="day">{translatePage("Day Scholar")}</SelectItem>
+                              <SelectItem value="boarding">{translatePage("Boarding")}</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -795,16 +804,17 @@ export default function Apply() {
                 {currentStep === 4 && (
                   <div className="space-y-4">
                     <p className="text-sm text-muted-foreground mb-4">
-                      This information helps us ensure your child's safety and well-being. All fields are optional.
+
+                      {translatePage("This information helps us ensure your child's safety and well-being. All fields are optional.")}
                     </p>
                     <FormField
                       control={form.control}
                       name="allergies"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Known Allergies</FormLabel>
+                          <FormLabel>{translatePage("Known Allergies")}</FormLabel>
                           <FormControl>
-                            <Textarea placeholder="List any allergies (food, medication, etc.)" {...field} />
+                            <Textarea placeholder={translatePage("List any allergies (food, medication, etc.)")} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -815,9 +825,9 @@ export default function Apply() {
                       name="medicalInfo"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Medical Conditions</FormLabel>
+                          <FormLabel>{translatePage("Medical Conditions")}</FormLabel>
                           <FormControl>
-                            <Textarea placeholder="Any medical conditions we should be aware of" {...field} />
+                            <Textarea placeholder={translatePage("Any medical conditions we should be aware of")} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -829,9 +839,9 @@ export default function Apply() {
                         name="emergencyContact"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Emergency Contact Name</FormLabel>
+                            <FormLabel>{translatePage("Emergency Contact Name")}</FormLabel>
                             <FormControl>
-                              <Input placeholder="Emergency contact person" {...field} />
+                              <Input placeholder={translatePage("Emergency contact person")} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -842,9 +852,9 @@ export default function Apply() {
                         name="emergencyPhone"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Emergency Contact Phone</FormLabel>
+                            <FormLabel>{translatePage("Emergency Contact Phone")}</FormLabel>
                             <FormControl>
-                              <Input placeholder="Emergency phone number" {...field} />
+                              <Input placeholder={translatePage("Emergency phone number")} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -858,56 +868,57 @@ export default function Apply() {
                 {currentStep === 5 && (
                   <div className="space-y-6">
                     <p className="text-sm text-muted-foreground">
-                      Please review the information below before submitting your application.
+
+                      {translatePage("Please review the information below before submitting your application.")}
                     </p>
                     
                     <div className="grid gap-4">
                       <div className="bg-muted/50 p-4 rounded-lg">
                         <h4 className="font-semibold mb-2 flex items-center gap-2">
-                          <User className="h-4 w-4" /> Learner Information
+                          <User className="h-4 w-4" />  {translatePage("Learner Information")}
                         </h4>
                         <div className="grid grid-cols-2 gap-2 text-sm">
-                          <p><span className="text-muted-foreground">Name:</span> {formValues.firstName} {formValues.lastName}</p>
-                          <p><span className="text-muted-foreground">DOB:</span> {formValues.dateOfBirth ? format(formValues.dateOfBirth, "PPP") : "-"}</p>
-                          <p><span className="text-muted-foreground">Gender:</span> {formValues.gender}</p>
-                          <p><span className="text-muted-foreground">Religion:</span> {formValues.religion || "-"}</p>
-                          <p><span className="text-muted-foreground">Birth Cert:</span> {formValues.birthCertificateNumber || "-"}</p>
+                          <p><span className="text-muted-foreground">{translatePage("Name:")}</span> {formValues.firstName} {formValues.lastName}</p>
+                          <p><span className="text-muted-foreground">{translatePage("DOB:")}</span> {formValues.dateOfBirth ? format(formValues.dateOfBirth, "PPP") : "-"}</p>
+                          <p><span className="text-muted-foreground">{translatePage("Gender:")}</span> {formValues.gender}</p>
+                          <p><span className="text-muted-foreground">{translatePage("Religion:")}</span> {formValues.religion || "-"}</p>
+                          <p><span className="text-muted-foreground">{translatePage("Birth Cert:")}</span> {formValues.birthCertificateNumber || "-"}</p>
                         </div>
                       </div>
 
                       <div className="bg-muted/50 p-4 rounded-lg">
                         <h4 className="font-semibold mb-2 flex items-center gap-2">
-                          <User className="h-4 w-4" /> Parent/Guardian
+                          <User className="h-4 w-4" />  {translatePage("Parent/Guardian")}
                         </h4>
                         <div className="grid grid-cols-2 gap-2 text-sm">
-                          <p><span className="text-muted-foreground">Name:</span> {formValues.parentFirstName} {formValues.parentLastName}</p>
-                          <p><span className="text-muted-foreground">Relationship:</span> {formValues.parentRelationship || "-"}</p>
-                          <p><span className="text-muted-foreground">Email:</span> {formValues.parentEmail}</p>
-                          <p><span className="text-muted-foreground">Phone:</span> {formValues.parentPhone}</p>
+                          <p><span className="text-muted-foreground">{translatePage("Name:")}</span> {formValues.parentFirstName} {formValues.parentLastName}</p>
+                          <p><span className="text-muted-foreground">{translatePage("Relationship:")}</span> {formValues.parentRelationship || "-"}</p>
+                          <p><span className="text-muted-foreground">{translatePage("Email:")}</span> {formValues.parentEmail}</p>
+                          <p><span className="text-muted-foreground">{translatePage("Phone:")}</span> {formValues.parentPhone}</p>
                           
                         </div>
                       </div>
 
                       <div className="bg-muted/50 p-4 rounded-lg">
                         <h4 className="font-semibold mb-2 flex items-center gap-2">
-                          <GraduationCap className="h-4 w-4" /> Academic Details
+                          <GraduationCap className="h-4 w-4" />  {translatePage("Academic Details")}
                         </h4>
                         <div className="grid grid-cols-2 gap-2 text-sm">
-                          <p><span className="text-muted-foreground">Applying for:</span> {grades.find(g => g.id === formValues.applyingForGradeId)?.name || "-"}</p>
-                          <p><span className="text-muted-foreground">Boarding:</span> {formValues.boardingStatus === "boarding" ? "Boarding" : "Day Scholar"}</p>
-                          <p><span className="text-muted-foreground">Previous School:</span> {formValues.previousSchool || "-"}</p>
-                          <p><span className="text-muted-foreground">Previous Grade:</span> {formValues.previousGrade || "-"}</p>
+                          <p><span className="text-muted-foreground">{translatePage("Applying for:")}</span> {grades.find(g => g.id === formValues.applyingForGradeId)?.name || "-"}</p>
+                          <p><span className="text-muted-foreground">{translatePage("Boarding:")}</span> {formValues.boardingStatus === "boarding" ? "Boarding" : "Day Scholar"}</p>
+                          <p><span className="text-muted-foreground">{translatePage("Previous School:")}</span> {formValues.previousSchool || "-"}</p>
+                          <p><span className="text-muted-foreground">{translatePage("Previous Grade:")}</span> {formValues.previousGrade || "-"}</p>
                         </div>
                       </div>
 
                       {(formValues.allergies || formValues.medicalInfo) && (
                         <div className="bg-muted/50 p-4 rounded-lg">
                           <h4 className="font-semibold mb-2 flex items-center gap-2">
-                            <Heart className="h-4 w-4" /> Medical Information
+                            <Heart className="h-4 w-4" />  {translatePage("Medical Information")}
                           </h4>
                           <div className="grid grid-cols-2 gap-2 text-sm">
-                            <p><span className="text-muted-foreground">Allergies:</span> {formValues.allergies || "-"}</p>
-                            <p><span className="text-muted-foreground">Medical Conditions:</span> {formValues.medicalInfo || "-"}</p>
+                            <p><span className="text-muted-foreground">{translatePage("Allergies:")}</span> {formValues.allergies || "-"}</p>
+                            <p><span className="text-muted-foreground">{translatePage("Medical Conditions:")}</span> {formValues.medicalInfo || "-"}</p>
                           </div>
                         </div>
                       )}
@@ -916,10 +927,12 @@ export default function Apply() {
                     {feeSettings?.fee_enabled && (
                       <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800">
                         <p className="font-medium text-yellow-800 dark:text-yellow-200">
-                          Application Fee: KES {feeSettings.fee_amount.toLocaleString()}
+
+                          {translatePage("Application Fee: KES")} {feeSettings.fee_amount.toLocaleString()}
                         </p>
                         <p className="text-sm text-yellow-600 dark:text-yellow-400 mt-1">
-                          Payment details will be sent to your email after submission.
+
+                          {translatePage("Payment details will be sent to your email after submission.")}
                         </p>
                       </div>
                     )}
@@ -934,17 +947,18 @@ export default function Apply() {
                           className="mt-0.5"
                         />
                         <label htmlFor="privacy-agreement" className="text-sm cursor-pointer">
-                          I have read and agree to the{" "}
+
+                          {translatePage("I have read and agree to the")}{" "}
                           <Link 
                             to="/privacy-policy" 
                             state={{ fromApply: true }}
                             onClick={saveFormDataToStorage}
                             className="text-foreground font-medium hover:underline"
                           >
-                            Data Protection & Privacy Policy
+
+                            {translatePage("Data Protection & Privacy Policy")}
                           </Link>
-                          {" "}in accordance with the Kenya Data Protection Act, 2019. I consent to the collection, 
-                          processing, and use of personal data as described therein.
+                          {" "}{translatePage("in accordance with the Kenya Data Protection Act, 2019. I consent to the collection, \n                          processing, and use of personal data as described therein.")}
                         </label>
                       </div>
                     </div>
@@ -959,7 +973,8 @@ export default function Apply() {
                           className="mt-0.5"
                         />
                         <label htmlFor="admission-declaration" className="text-sm cursor-pointer">
-                          I confirm that this learner is not currently enrolled at MAGIS SCHOOL, and that I am submitting this online application for admission.
+
+                          {translatePage("I confirm that this learner is not currently enrolled at MAGIS SCHOOL, and that I am submitting this online application for admission.")}
                         </label>
                       </div>
                     </div>
@@ -977,12 +992,14 @@ export default function Apply() {
                 disabled={currentStep === 1}
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Previous
+
+                {translatePage("Previous")}
               </Button>
 
               {currentStep < 5 ? (
                 <Button type="button" onClick={nextStep}>
-                  Next
+
+                  {translatePage("Next")}
                   <ArrowRight className="h-4 w-4 ml-2" />
                 </Button>
               ) : (

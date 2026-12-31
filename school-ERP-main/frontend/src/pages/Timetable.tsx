@@ -16,10 +16,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Plus, Copy, Printer, Trash2, Calendar } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useReactToPrint } from "react-to-print";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const TERMS = ['Term 1', 'Term 2', 'Term 3'];
 
 export default function Timetable() {
+  const { t: translatePage } = useLanguage();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   
@@ -152,23 +154,27 @@ export default function Timetable() {
           <div>
             <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
               <Calendar className="h-5 w-5" />
-              Timetable
+
+              {translatePage("Timetable")}
             </h1>
-            <p className="text-sm text-muted-foreground">Manage class schedules and timetables</p>
+            <p className="text-sm text-muted-foreground">{translatePage("Manage class schedules and timetables")}</p>
           </div>
           {isAdmin && (
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={() => setCloneDialogOpen(true)}>
                 <Copy className="h-4 w-4 mr-1" />
-                Clone
+
+                {translatePage("Clone")}
               </Button>
               <Button variant="outline" size="sm" onClick={() => handlePrint()}>
                 <Printer className="h-4 w-4 mr-1" />
-                Print
+
+                {translatePage("Print")}
               </Button>
               <Button size="sm" onClick={() => { setEditingEntry(null); setPrefilledCellData(null); setAddDialogOpen(true); }}>
                 <Plus className="h-4 w-4 mr-1" />
-                Add Entry
+
+                {translatePage("Add Entry")}
               </Button>
             </div>
           )}
@@ -179,7 +185,7 @@ export default function Timetable() {
             <div className="flex flex-wrap items-center gap-3">
               <Select value={selectedYear} onValueChange={setSelectedYear}>
                 <SelectTrigger className="w-[140px]">
-                  <SelectValue placeholder="Academic Year" />
+                  <SelectValue placeholder={translatePage("Academic Year")} />
                 </SelectTrigger>
                 <SelectContent>
                   {academicYears.map(year => (
@@ -192,7 +198,7 @@ export default function Timetable() {
 
               <Select value={selectedTerm} onValueChange={setSelectedTerm}>
                 <SelectTrigger className="w-[120px]">
-                  <SelectValue placeholder="Term" />
+                  <SelectValue placeholder={translatePage("Term")} />
                 </SelectTrigger>
                 <SelectContent>
                   {TERMS.map(term => (
@@ -207,7 +213,7 @@ export default function Timetable() {
                 <>
                   <Select value={selectedGrade} onValueChange={(v) => { setSelectedGrade(v); setSelectedStream(''); }}>
                     <SelectTrigger className="w-[160px]">
-                      <SelectValue placeholder="Select Grade" />
+                      <SelectValue placeholder={translatePage("Select Grade")} />
                     </SelectTrigger>
                     <SelectContent>
                       {grades.map(grade => (
@@ -220,7 +226,7 @@ export default function Timetable() {
 
                   <Select value={selectedStream} onValueChange={setSelectedStream} disabled={!selectedGrade}>
                     <SelectTrigger className="w-[160px]">
-                      <SelectValue placeholder="Select Stream" />
+                      <SelectValue placeholder={translatePage("Select Stream")} />
                     </SelectTrigger>
                     <SelectContent>
                       {filteredStreams.map(stream => (
@@ -234,7 +240,7 @@ export default function Timetable() {
               ) : (
                 <Select value={selectedTeacher} onValueChange={setSelectedTeacher}>
                   <SelectTrigger className="w-[200px]">
-                    <SelectValue placeholder="Select Teacher" />
+                    <SelectValue placeholder={translatePage("Select Teacher")} />
                   </SelectTrigger>
                   <SelectContent>
                     {teachers.map(teacher => (
@@ -248,8 +254,8 @@ export default function Timetable() {
 
               <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'grade' | 'teacher')} className="ml-auto">
                 <TabsList>
-                  <TabsTrigger value="grade">By Grade/Stream</TabsTrigger>
-                  <TabsTrigger value="teacher">By Teacher</TabsTrigger>
+                  <TabsTrigger value="grade">{translatePage("By Grade/Stream")}</TabsTrigger>
+                  <TabsTrigger value="teacher">{translatePage("By Teacher")}</TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
@@ -263,24 +269,26 @@ export default function Timetable() {
               
               {isLoading ? (
                 <div className="flex items-center justify-center h-64">
-                  <p className="text-muted-foreground">Loading timetable...</p>
+                  <p className="text-muted-foreground">{translatePage("Loading timetable...")}</p>
                 </div>
               ) : entries.length === 0 && ((!selectedGrade && viewMode === 'grade') || (!selectedTeacher && viewMode === 'teacher')) ? (
                 <div className="flex flex-col items-center justify-center h-64 text-center">
                   <Calendar className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                  <p className="text-muted-foreground">Select filters to view the timetable</p>
+                  <p className="text-muted-foreground">{translatePage("Select filters to view the timetable")}</p>
                 </div>
               ) : (
                 <>
                   {entries.length === 0 && (
                     <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-md border border-dashed p-3">
                       <p className="text-sm text-muted-foreground">
-                        No entries yet for this selection — click any cell below to add one.
+
+                        {translatePage("No entries yet for this selection — click any cell below to add one.")}
                       </p>
                       {isAdmin && selectedGrade && (
                         <Button size="sm" variant="outline" onClick={() => setAddDialogOpen(true)}>
                           <Plus className="h-4 w-4 mr-1" />
-                          Add Entry
+
+                          {translatePage("Add Entry")}
                         </Button>
                       )}
                     </div>
@@ -324,13 +332,14 @@ export default function Timetable() {
         <AlertDialog open={!!deleteEntry} onOpenChange={(open) => !open && setDeleteEntry(null)}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete Timetable Entry</AlertDialogTitle>
+              <AlertDialogTitle>{translatePage("Delete Timetable Entry")}</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you sure you want to delete this timetable entry? This action cannot be undone.
+
+                {translatePage("Are you sure you want to delete this timetable entry? This action cannot be undone.")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{translatePage("Cancel")}</AlertDialogCancel>
               <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
                 {isDeleting ? 'Deleting...' : 'Delete'}
               </AlertDialogAction>
@@ -347,7 +356,8 @@ export default function Timetable() {
             onClick={() => setDeleteEntry(editingEntry)}
           >
             <Trash2 className="h-4 w-4 mr-1" />
-            Delete Entry
+
+            {translatePage("Delete Entry")}
           </Button>
         </div>
       )}

@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ThemeProvider, useTheme } from "next-themes";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AdminRoute } from "@/components/AdminRoute";
 import { FinanceRoute } from "@/components/FinanceRoute";
@@ -508,25 +509,27 @@ function AppRoutes() {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      <ThemeChromeSync />
-      <TooltipProvider>
-        <BrowserRouter>
-          <AuthProvider>
-            <GlobalOfflineSyncBootstrap />
-            <AppearanceLoader />
-            <ErrorCenterProvider />
-            <Toaster />
-            <Sonner />
-            <CommandPalette />
-            <ShortcutHelpDialog />
-            <SessionTimeoutWrapper>
-              <AppRoutes />
-            </SessionTimeoutWrapper>
-          </AuthProvider>
-        </BrowserRouter>
-      </TooltipProvider>
-    </ThemeProvider>
+    <LanguageProvider>
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeChromeSync />
+        <TooltipProvider>
+          <BrowserRouter>
+            <AuthProvider>
+              <GlobalOfflineSyncBootstrap />
+              <AppearanceLoader />
+              <ErrorCenterProvider />
+              <Toaster />
+              <Sonner />
+              <CommandPalette />
+              <ShortcutHelpDialog />
+              <SessionTimeoutWrapper>
+                <AppRoutes />
+              </SessionTimeoutWrapper>
+            </AuthProvider>
+          </BrowserRouter>
+        </TooltipProvider>
+      </ThemeProvider>
+    </LanguageProvider>
   </QueryClientProvider>
 );
 

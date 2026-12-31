@@ -13,6 +13,7 @@ import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
 import { PWAInstallButton } from "@/components/PWAInstallButton";
 import { useLearnerPortalCache } from "@/hooks/useLearnerCache";
 import { PortalFooter } from "@/components/PortalFooter";
+import { LanguageSelector } from "@/components/LanguageSelector";
 import { SCHOOL_NAME, SCHOOL_LOGO } from "@/constants/school";
 import { useUIStyles } from "@/hooks/useUIStyles";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -40,6 +41,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const navigationItems = [
   { title: "Home", url: "/learner-portal", icon: Home },
@@ -51,6 +53,7 @@ const navigationItems = [
 ];
 
 function LearnerSidebar({ onNavigate, pendingUrl, schoolInfo }: { onNavigate: (url: string) => void; pendingUrl: string | null; schoolInfo: any }) {
+  const { language, t } = useLanguage();
   const location = useLocation();
   const { state, setOpenMobile } = useSidebar();
   const { getSidebarClass, getSidebarStyle } = useUIStyles();
@@ -71,7 +74,12 @@ function LearnerSidebar({ onNavigate, pendingUrl, schoolInfo }: { onNavigate: (u
   };
 
   return (
-    <Sidebar collapsible="icon" className={cn("relative overflow-hidden border-r", getSidebarClass())} style={getSidebarStyle()}>
+    <Sidebar
+      side={language === "ar" ? "right" : "left"}
+      collapsible="icon"
+      className={cn("relative overflow-hidden", getSidebarClass(), language === "ar" ? "border-l" : "border-r")}
+      style={getSidebarStyle()}
+    >
 
       <SidebarContent className="flex flex-col relative z-10 h-full overflow-hidden">
         <ScrollArea className="flex-1 scrollbar-visible" alwaysVisible>
@@ -92,7 +100,7 @@ function LearnerSidebar({ onNavigate, pendingUrl, schoolInfo }: { onNavigate: (u
                               onClick={() => handleNavigate(item.url)}
                             >
                               <item.icon className="h-5 w-5" />
-                              <span>{item.title}</span>
+                              <span>{t(item.title)}</span>
                               {pendingUrl === item.url && (
                                 <span className="ml-auto h-3.5 w-3.5 rounded-full border-2 border-current border-t-transparent animate-spin opacity-80" />
                               )}
@@ -100,8 +108,8 @@ function LearnerSidebar({ onNavigate, pendingUrl, schoolInfo }: { onNavigate: (u
                           </div>
                         </TooltipTrigger>
                         {collapsed && (
-                          <TooltipContent side="right">
-                            {item.title}
+                          <TooltipContent side={language === "ar" ? "left" : "right"}>
+                            {t(item.title)}
                           </TooltipContent>
                         )}
                       </Tooltip>
@@ -119,6 +127,7 @@ function LearnerSidebar({ onNavigate, pendingUrl, schoolInfo }: { onNavigate: (u
 }
 
 export default function LearnerPortalLayout() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { user, loading: authLoading, logout } = useAuth();
   const { toast } = useToast();
@@ -228,7 +237,7 @@ export default function LearnerPortalLayout() {
       }
       if (!cachedLearner) {
         toast({
-          title: "Error",
+          title: t("Error"),
           description: error.message,
           variant: "destructive",
         });
@@ -262,7 +271,7 @@ export default function LearnerPortalLayout() {
         return;
       }
       toast({
-        title: "Unable to open Finance",
+        title: t("Unable to open Finance"),
         description: error.message || "The fee statement could not be loaded. Please try again.",
         variant: "destructive",
       });
@@ -357,7 +366,7 @@ export default function LearnerPortalLayout() {
                 <div className="h-12 w-12 lg:h-16 lg:w-16 overflow-hidden rounded-t-none rounded-b-[2rem] flex-shrink-0 bg-background/20">
                   <img
                     src={schoolLogo}
-                    alt="School Logo"
+                    alt={t("School Logo")}
                     className="h-full w-full object-contain p-0"
                   />
                 </div>
@@ -366,13 +375,14 @@ export default function LearnerPortalLayout() {
                   <h1 className="text-base md:text-lg font-bold leading-tight text-foreground truncate">
                     {SCHOOL_NAME}
                   </h1>
-                  <p className="hidden md:block text-sm text-muted-foreground">Learner Portal</p>
+                  <p className="hidden md:block text-sm text-muted-foreground">{t("Learner Portal")}</p>
                 </div>
               </div>
 
               {/* Right - PWA Install Button, Notification, Name, and User Profile */}
               <div className="flex items-center gap-2 flex-shrink-0">
                 <PWAInstallButton />
+                <LanguageSelector />
 
                 <Button
                   variant="ghost"
@@ -382,7 +392,7 @@ export default function LearnerPortalLayout() {
                     setPendingUrl(null);
                     navigate("/learner-portal/messages");
                   }}
-                  aria-label="Messages"
+                  aria-label={t("Messages")}
                 >
                   <MessageCircle className="h-4 w-4" />
                   {learnerMessageCount > 0 && (
@@ -401,7 +411,7 @@ export default function LearnerPortalLayout() {
                       setPendingUrl(null);
                       navigate("/learner-portal/settings?section=notifications");
                     }}
-                    aria-label="Notifications"
+                    aria-label={t("Notifications")}
                   >
                     <Bell className="h-4 w-4" />
                   </Button>
@@ -425,7 +435,7 @@ export default function LearnerPortalLayout() {
                     <DropdownMenuLabel>
                       <div className="flex flex-col space-y-1">
                         <p className="text-sm font-semibold">{displayLearner.first_name} {displayLearner.last_name}</p>
-                        <p className="text-xs text-muted-foreground">Admission: {displayLearner.admission_number}</p>
+                        <p className="text-xs text-muted-foreground">{t("Admission:")} {displayLearner.admission_number}</p>
                       </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
@@ -434,19 +444,22 @@ export default function LearnerPortalLayout() {
                       navigate("/learner-portal/settings");
                     }} className="cursor-pointer">
                       <Settings className="mr-2 h-4 w-4" />
-                      Settings
+
+                      {t("Settings")}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => {
                       setPendingUrl(null);
                       navigate("/learner-portal/settings?changePassword=1");
                     }} className="cursor-pointer">
                       <Settings className="mr-2 h-4 w-4" />
-                      Change Password
+
+                      {t("Change Password")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer">
                       <LogOut className="mr-2 h-4 w-4" />
-                      Logout
+
+                      {t("Logout")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -497,7 +510,7 @@ export default function LearnerPortalLayout() {
                   ) : (
                     <item.icon className={cn("h-5 w-5 transition-transform", isActive(item.url) && "scale-110")} />
                   )}
-                  <span className="max-w-full truncate">{item.title}</span>
+                  <span className="max-w-full truncate">{t(item.title)}</span>
                 </Button>
               ))}
             </div>

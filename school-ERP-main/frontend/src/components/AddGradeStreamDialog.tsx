@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { azureApi } from "@/integrations/azure/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface AddGradeStreamDialogProps {
   open: boolean;
@@ -12,6 +13,7 @@ interface AddGradeStreamDialogProps {
 }
 
 export function AddGradeStreamDialog({ open, onOpenChange }: AddGradeStreamDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [gradeName, setGradeName] = useState("");
   const [streamName, setStreamName] = useState("");
@@ -29,8 +31,8 @@ export function AddGradeStreamDialog({ open, onOpenChange }: AddGradeStreamDialo
     
     if (!gradeName.trim() || !streamName.trim() || !capacity) {
       toast({
-        title: "Error",
-        description: "Please fill in all required fields",
+        title: t("Error"),
+        description: t("Please fill in all required fields"),
         variant: "destructive",
       });
       return;
@@ -90,7 +92,7 @@ export function AddGradeStreamDialog({ open, onOpenChange }: AddGradeStreamDialo
       if (streamError) throw streamError;
 
       toast({
-        title: "Success",
+        title: t("Success"),
         description: `${formattedGradeName} ${streamName} Stream created with capacity of ${capacity} learners`,
       });
 
@@ -100,7 +102,7 @@ export function AddGradeStreamDialog({ open, onOpenChange }: AddGradeStreamDialo
       setCapacity("");
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -113,32 +115,34 @@ export function AddGradeStreamDialog({ open, onOpenChange }: AddGradeStreamDialo
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[95vw] sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Add New Grade/Stream</DialogTitle>
+          <DialogTitle>{t("Add New Grade/Stream")}</DialogTitle>
           <DialogDescription>
-            Create a new stream for learners. Each stream must have a capacity limit.
+
+            {t("Create a new stream for learners. Each stream must have a capacity limit.")}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="grade">Grade Name *</Label>
+            <Label htmlFor="grade">{t("Grade Name *")}</Label>
             <Input
               id="grade"
-              placeholder="e.g., Playgroup, Nursery, Grade 1, Form 1"
+              placeholder={t("e.g., Playgroup, Nursery, Grade 1, Form 1")}
               value={gradeName}
               onChange={(e) => setGradeName(e.target.value)}
               required
             />
             <p className="text-xs text-muted-foreground">
-              Enter any grade name of your choice
+
+              {t("Enter any grade name of your choice")}
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="streamName">Stream Name *</Label>
+            <Label htmlFor="streamName">{t("Stream Name *")}</Label>
             <Input
               id="streamName"
-              placeholder="e.g., Alpha, Beta, Red, Blue"
+              placeholder={t("e.g., Alpha, Beta, Red, Blue")}
               value={streamName}
               onChange={(e) => setStreamName(e.target.value)}
               required
@@ -146,24 +150,26 @@ export function AddGradeStreamDialog({ open, onOpenChange }: AddGradeStreamDialo
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="capacity">Stream Capacity *</Label>
+            <Label htmlFor="capacity">{t("Stream Capacity *")}</Label>
             <Input
               id="capacity"
               type="number"
-              placeholder="e.g., 75"
+              placeholder={t("e.g., 75")}
               value={capacity}
               onChange={(e) => setCapacity(e.target.value)}
               min="1"
               required
             />
             <p className="text-xs text-muted-foreground">
-              Maximum number of learners that can be enrolled in this stream
+
+              {t("Maximum number of learners that can be enrolled in this stream")}
             </p>
           </div>
 
           <DialogFooter className="flex-col sm:flex-row gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading} className="w-full sm:w-auto">
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={loading} className="w-full sm:w-auto">
               {loading ? "Creating..." : "Create Stream"}

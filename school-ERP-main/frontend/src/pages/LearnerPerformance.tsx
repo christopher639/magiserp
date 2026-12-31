@@ -14,8 +14,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { BookOpen, Lock } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function LearnerPerformance() {
+  const { t: translatePage } = useLanguage();
   const { user } = useAuth();
   const { toast } = useToast();
   const { examTypes } = useExamTypes();
@@ -106,7 +108,7 @@ export default function LearnerPerformance() {
       }
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -281,15 +283,15 @@ export default function LearnerPerformance() {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h1 className="text-xl font-bold text-foreground">Academic Performance</h1>
-              <p className="text-sm text-muted-foreground">Your exam results and grades</p>
+              <h1 className="text-xl font-bold text-foreground">{translatePage("Academic Performance")}</h1>
+              <p className="text-sm text-muted-foreground">{translatePage("Your exam results and grades")}</p>
             </div>
 
             {/* Filters */}
             <div className="flex gap-2 sm:gap-3">
               <Select value={selectedYear} onValueChange={setSelectedYear}>
                 <SelectTrigger className="w-[120px] sm:w-[150px] h-9 text-sm bg-card">
-                  <SelectValue placeholder="Year" />
+                  <SelectValue placeholder={translatePage("Year")} />
                 </SelectTrigger>
                 <SelectContent>
                   {uniqueYears.map(year => (
@@ -300,7 +302,7 @@ export default function LearnerPerformance() {
 
               <Select value={selectedTerm} onValueChange={setSelectedTerm}>
                 <SelectTrigger className="w-[100px] sm:w-[130px] h-9 text-sm bg-card">
-                  <SelectValue placeholder="Term" />
+                  <SelectValue placeholder={translatePage("Term")} />
                 </SelectTrigger>
                 <SelectContent>
                   {uniqueTerms.map(term => (
@@ -321,7 +323,7 @@ export default function LearnerPerformance() {
             {chartData.length > 0 && (
               <Card className="hidden sm:block shadow-sm">
                 <CardHeader className="p-4 pb-2">
-                  <CardTitle className="text-base font-semibold">Performance Overview</CardTitle>
+                  <CardTitle className="text-base font-semibold">{translatePage("Performance Overview")}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-3 pt-0">
                   <ResponsiveContainer width="100%" height={180}>
@@ -335,7 +337,7 @@ export default function LearnerPerformance() {
                             return (
                               <div className="bg-popover border border-border rounded-lg p-2 shadow-lg">
                                 <p className="font-semibold text-sm">{payload[0].payload.area}</p>
-                                <p className="text-sm text-muted-foreground">Average: {payload[0].value}%</p>
+                                <p className="text-sm text-muted-foreground">{translatePage("Average:")} {payload[0].value}%</p>
                               </div>
                             );
                           }
@@ -361,7 +363,7 @@ export default function LearnerPerformance() {
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-muted/20">
-                        <TableHead className="text-xs sm:text-sm font-semibold sticky left-0 bg-muted/20 z-10 min-w-[100px] sm:min-w-[140px] py-2 px-2 sm:px-3">Subject</TableHead>
+                        <TableHead className="text-xs sm:text-sm font-semibold sticky left-0 bg-muted/20 z-10 min-w-[100px] sm:min-w-[140px] py-2 px-2 sm:px-3">{translatePage("Subject")}</TableHead>
                         {activeExamTypes.map(et => {
                           const released = isReleased(selectedYear, selectedTerm, et.name);
                           return (
@@ -375,10 +377,10 @@ export default function LearnerPerformance() {
                             </TableHead>
                           );
                         })}
-                        <TableHead className="text-center text-xs sm:text-sm font-semibold min-w-[45px] sm:min-w-[55px] py-2 px-1 sm:px-2">Avg</TableHead>
-                        <TableHead className="text-center text-xs sm:text-sm font-semibold min-w-[70px] sm:min-w-[80px] py-2 px-1 sm:px-2">Pos (Stream)</TableHead>
-                        <TableHead className="text-center text-xs sm:text-sm font-semibold min-w-[70px] sm:min-w-[80px] py-2 px-1 sm:px-2">Pos (Grade)</TableHead>
-                        <TableHead className="text-center text-xs sm:text-sm font-semibold min-w-[45px] sm:min-w-[55px] py-2 px-1 sm:px-2">Grade</TableHead>
+                        <TableHead className="text-center text-xs sm:text-sm font-semibold min-w-[45px] sm:min-w-[55px] py-2 px-1 sm:px-2">{translatePage("Avg")}</TableHead>
+                        <TableHead className="text-center text-xs sm:text-sm font-semibold min-w-[70px] sm:min-w-[80px] py-2 px-1 sm:px-2">{translatePage("Pos (Stream)")}</TableHead>
+                        <TableHead className="text-center text-xs sm:text-sm font-semibold min-w-[70px] sm:min-w-[80px] py-2 px-1 sm:px-2">{translatePage("Pos (Grade)")}</TableHead>
+                        <TableHead className="text-center text-xs sm:text-sm font-semibold min-w-[45px] sm:min-w-[55px] py-2 px-1 sm:px-2">{translatePage("Grade")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -428,7 +430,8 @@ export default function LearnerPerformance() {
                       {tableData.length > 0 && (
                         <TableRow className="bg-muted/20 border-t-2 border-border font-semibold">
                           <TableCell className="text-xs sm:text-sm sticky left-0 z-10 py-2 px-2 sm:px-3 bg-muted/20">
-                            Overall Average
+
+                            {translatePage("Overall Average")}
                           </TableCell>
                           {activeExamTypes.map(et => {
                             const released = isReleased(selectedYear, selectedTerm, et.name);
@@ -497,8 +500,8 @@ export default function LearnerPerformance() {
                 <div className="mx-auto h-14 w-14 rounded-full bg-muted/50 flex items-center justify-center mb-4">
                   <BookOpen className="h-7 w-7 text-muted-foreground" />
                 </div>
-                <h3 className="text-base font-semibold mb-1">No marks found</h3>
-                <p className="text-sm text-muted-foreground">No marks are available for the selected year and term.</p>
+                <h3 className="text-base font-semibold mb-1">{translatePage("No marks found")}</h3>
+                <p className="text-sm text-muted-foreground">{translatePage("No marks are available for the selected year and term.")}</p>
               </div>
             </CardContent>
           </Card>

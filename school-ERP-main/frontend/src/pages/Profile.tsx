@@ -15,8 +15,10 @@ import { SCHOOL_NAME } from "@/constants/school";
 import { TwoFactorSettingsCard } from "@/components/TwoFactorSettingsCard";
 import { Loader2, Upload, User, ShieldCheck, DollarSign, GraduationCap, Eye, KeyRound, Moon, Sun, ArrowLeft, WalletCards } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 function FinanceProfileLayout({ children }: { children: React.ReactNode }) {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { schoolInfo } = useSchoolInfo();
@@ -26,7 +28,7 @@ function FinanceProfileLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-muted/30">
       <header className="flex h-14 items-center gap-3 border-b bg-background px-4 md:h-16 md:px-6">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/finance-dashboard")} aria-label="Back to finance dashboard">
+        <Button variant="ghost" size="icon" onClick={() => navigate("/finance-dashboard")} aria-label={translatePage("Back to finance dashboard")}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground sm:h-10 sm:w-10">
@@ -38,7 +40,7 @@ function FinanceProfileLayout({ children }: { children: React.ReactNode }) {
         </div>
         <div className="min-w-0">
           <h1 className="truncate text-sm font-semibold">{SCHOOL_NAME}</h1>
-          <p className="text-xs text-muted-foreground">{name} · Finance account</p>
+          <p className="text-xs text-muted-foreground">{name}  {translatePage("· Finance account")}</p>
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6">{children}</main>
@@ -47,6 +49,7 @@ function FinanceProfileLayout({ children }: { children: React.ReactNode }) {
 }
 
 export default function Profile() {
+  const { t: translatePage } = useLanguage();
   const { user } = useAuth();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
@@ -69,8 +72,8 @@ export default function Profile() {
   const loadProfile = async () => {
     if (!user?.id) {
       toast({
-        title: "Error",
-        description: "User session not found. Please log in again.",
+        title: translatePage("Error"),
+        description: translatePage("User session not found. Please log in again."),
         variant: "destructive",
       });
       return;
@@ -112,7 +115,7 @@ export default function Profile() {
     } catch (error: any) {
       console.error("Profile load error:", error);
       toast({
-        title: "Error loading profile",
+        title: translatePage("Error loading profile"),
         description: error.message || "Failed to load profile data",
         variant: "destructive",
       });
@@ -124,8 +127,8 @@ export default function Profile() {
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!user?.id) {
       toast({
-        title: "Error",
-        description: "User session not found. Please log in again.",
+        title: translatePage("Error"),
+        description: translatePage("User session not found. Please log in again."),
         variant: "destructive",
       });
       return;
@@ -139,8 +142,8 @@ export default function Profile() {
       // Check file size (max 10MB)
       if (file.size > 10 * 1024 * 1024) {
         toast({
-          title: "Error",
-          description: "File size must be less than 10MB",
+          title: translatePage("Error"),
+          description: translatePage("File size must be less than 10MB"),
           variant: "destructive",
         });
         return;
@@ -171,13 +174,13 @@ export default function Profile() {
 
       setAvatarUrl(publicUrl);
       toast({
-        title: "Success",
-        description: "Profile picture updated successfully",
+        title: translatePage("Success"),
+        description: translatePage("Profile picture updated successfully"),
       });
     } catch (error: any) {
       console.error("Avatar upload error:", error);
       toast({
-        title: "Error uploading avatar",
+        title: translatePage("Error uploading avatar"),
         description: error.message || "Failed to upload profile picture",
         variant: "destructive",
       });
@@ -191,8 +194,8 @@ export default function Profile() {
     
     if (!user?.id) {
       toast({
-        title: "Error",
-        description: "User session not found. Please log in again.",
+        title: translatePage("Error"),
+        description: translatePage("User session not found. Please log in again."),
         variant: "destructive",
       });
       return;
@@ -212,13 +215,13 @@ export default function Profile() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Profile updated successfully",
+        title: translatePage("Success"),
+        description: translatePage("Profile updated successfully"),
       });
     } catch (error: any) {
       console.error("Profile update error:", error);
       toast({
-        title: "Error updating profile",
+        title: translatePage("Error updating profile"),
         description: error.message || "Failed to update profile",
         variant: "destructive",
       });
@@ -230,8 +233,8 @@ export default function Profile() {
   const handleFinancePasswordChange = async () => {
     if (!newPassword || !confirmPassword) {
       toast({
-        title: "Required fields missing",
-        description: "Please enter and confirm your new password.",
+        title: translatePage("Required fields missing"),
+        description: translatePage("Please enter and confirm your new password."),
         variant: "destructive",
       });
       return;
@@ -239,8 +242,8 @@ export default function Profile() {
 
     if (newPassword.length < 8) {
       toast({
-        title: "Password too short",
-        description: "Use at least 8 characters for a stronger password.",
+        title: translatePage("Password too short"),
+        description: translatePage("Use at least 8 characters for a stronger password."),
         variant: "destructive",
       });
       return;
@@ -248,8 +251,8 @@ export default function Profile() {
 
     if (newPassword !== confirmPassword) {
       toast({
-        title: "Passwords do not match",
-        description: "Check that both password fields are identical.",
+        title: translatePage("Passwords do not match"),
+        description: translatePage("Check that both password fields are identical."),
         variant: "destructive",
       });
       return;
@@ -264,13 +267,13 @@ export default function Profile() {
       setNewPassword("");
       setConfirmPassword("");
       toast({
-        title: "Password updated",
-        description: "Your finance account password was changed successfully.",
+        title: translatePage("Password updated"),
+        description: translatePage("Your finance account password was changed successfully."),
       });
     } catch (error: any) {
       console.error("Finance password update error:", error);
       toast({
-        title: "Password update failed",
+        title: translatePage("Password update failed"),
         description: error.message || "Unable to update your password right now.",
         variant: "destructive",
       });
@@ -400,7 +403,7 @@ export default function Profile() {
       <div className={isFinanceUser ? "space-y-4" : "space-y-6"}>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold text-foreground">My Profile</h1>
+            <h1 className="text-xl font-bold text-foreground">{translatePage("My Profile")}</h1>
           </div>
           {roleInfo.badge}
         </div>
@@ -409,8 +412,8 @@ export default function Profile() {
           {/* Profile Picture Card */}
           <Card>
             <CardHeader className={isFinanceUser ? "p-4 pb-3" : undefined}>
-              <CardTitle>Profile Picture</CardTitle>
-              <CardDescription>Update your profile picture</CardDescription>
+              <CardTitle>{translatePage("Profile Picture")}</CardTitle>
+              <CardDescription>{translatePage("Update your profile picture")}</CardDescription>
             </CardHeader>
             <CardContent className={isFinanceUser ? "space-y-3 p-4 pt-0" : "space-y-4"}>
               <div className="flex flex-col items-center gap-3">
@@ -442,7 +445,8 @@ export default function Profile() {
                     />
                   </Label>
                   <p className="text-xs text-muted-foreground mt-2 text-center">
-                    PNG, JPG up to 10MB
+
+                    {translatePage("PNG, JPG up to 10MB")}
                   </p>
                 </div>
               </div>
@@ -452,13 +456,13 @@ export default function Profile() {
           {/* Personal Information Card */}
           <Card className="md:col-span-2">
             <CardHeader className={isFinanceUser ? "p-4 pb-3" : undefined}>
-              <CardTitle>Personal Information</CardTitle>
-              <CardDescription>Update your account details</CardDescription>
+              <CardTitle>{translatePage("Personal Information")}</CardTitle>
+              <CardDescription>{translatePage("Update your account details")}</CardDescription>
             </CardHeader>
             <CardContent className={isFinanceUser ? "p-4 pt-0" : undefined}>
               <form onSubmit={handleUpdateProfile} className={isFinanceUser ? "space-y-3" : "space-y-4"}>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">{translatePage("Email")}</Label>
                   <Input
                     id="email"
                     type="email"
@@ -467,27 +471,28 @@ export default function Profile() {
                     className="bg-muted"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Email cannot be changed
+
+                    {translatePage("Email cannot be changed")}
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="fullName">Full Name</Label>
+                  <Label htmlFor="fullName">{translatePage("Full Name")}</Label>
                   <Input
                     id="fullName"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Enter your full name"
+                    placeholder={translatePage("Enter your full name")}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="phoneNumber">Phone Number</Label>
+                  <Label htmlFor="phoneNumber">{translatePage("Phone Number")}</Label>
                   <Input
                     id="phoneNumber"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="Enter your phone number"
+                    placeholder={translatePage("Enter your phone number")}
                   />
                 </div>
 
@@ -495,7 +500,8 @@ export default function Profile() {
                   {loading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Updating...
+
+                      {translatePage("Updating...")}
                     </>
                   ) : (
                     "Update Profile"
@@ -511,30 +517,31 @@ export default function Profile() {
             <CardHeader className="p-4 pb-3">
               <CardTitle className="flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5" />
-                Finance Account Security
+
+                {translatePage("Finance Account Security")}
               </CardTitle>
-              <CardDescription>Manage your sign-in security and personal preferences</CardDescription>
+              <CardDescription>{translatePage("Manage your sign-in security and personal preferences")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 p-4 pt-0">
               <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
                 <div className="space-y-2">
-                  <Label htmlFor="finance-new-password">New Password</Label>
+                  <Label htmlFor="finance-new-password">{translatePage("New Password")}</Label>
                   <Input
                     id="finance-new-password"
                     type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Enter a new password"
+                    placeholder={translatePage("Enter a new password")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="finance-confirm-password">Confirm Password</Label>
+                  <Label htmlFor="finance-confirm-password">{translatePage("Confirm Password")}</Label>
                   <Input
                     id="finance-confirm-password"
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Confirm your password"
+                    placeholder={translatePage("Confirm your password")}
                   />
                 </div>
                 <Button type="button" size="sm" onClick={handleFinancePasswordChange} disabled={passwordLoading}>
@@ -547,8 +554,8 @@ export default function Profile() {
                 <div className="flex items-center gap-3">
                   {theme === "dark" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
                   <div>
-                    <p className="font-medium">Dark mode</p>
-                    <p className="text-sm text-muted-foreground">Use the darker interface for easier night viewing</p>
+                    <p className="font-medium">{translatePage("Dark mode")}</p>
+                    <p className="text-sm text-muted-foreground">{translatePage("Use the darker interface for easier night viewing")}</p>
                   </div>
                 </div>
                 <Button

@@ -3,6 +3,7 @@ import { usePublicSchoolInfo } from "@/hooks/usePublicSchoolInfo";
 import { useGradingScales } from "@/hooks/useGradingScales";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ExamTypeInfo {
   id: string;
@@ -68,6 +69,7 @@ export const PrintableLearnerTranscript = ({
   learningAreaPositions,
   signatures,
 }: PrintableLearnerTranscriptProps) => {
+  const { t } = useLanguage();
   const { schoolInfo: adminSchoolInfo } = useSchoolInfo();
   const { schoolInfo: publicSchoolInfo } = usePublicSchoolInfo();
   // Learner/teacher portals cannot read the restricted school_info table, so fall back to the public view
@@ -147,26 +149,7 @@ export const PrintableLearnerTranscript = ({
         fontFamily: "Poppins, sans-serif",
       }}
     >
-      <style>{`
-        @media print { @page { margin: 8mm 10mm; } }
-        .transcript-doc table { border-collapse: collapse !important; width: 100%; }
-        .transcript-doc table, .transcript-doc th, .transcript-doc td {
-          border: 1px solid #000 !important;
-          border-color: #000 !important;
-          border-style: solid !important;
-          border-width: 1px !important;
-          color: #000 !important;
-        }
-        .transcript-doc thead th { background: #fff !important; }
-        .transcript-doc tr { page-break-inside: avoid; }
-        @media print {
-          .transcript-doc table, .transcript-doc th, .transcript-doc td {
-            border: 1px solid #000 !important;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-          }
-        }
-      `}</style>
+      <style>{t("\n        @media print { @page { margin: 8mm 10mm; } }\n        .transcript-doc table { border-collapse: collapse !important; width: 100%; }\n        .transcript-doc table, .transcript-doc th, .transcript-doc td {\n          border: 1px solid #000 !important;\n          border-color: #000 !important;\n          border-style: solid !important;\n          border-width: 1px !important;\n          color: #000 !important;\n        }\n        .transcript-doc thead th { background: #fff !important; }\n        .transcript-doc tr { page-break-inside: avoid; }\n        @media print {\n          .transcript-doc table, .transcript-doc th, .transcript-doc td {\n            border: 1px solid #000 !important;\n            -webkit-print-color-adjust: exact;\n            print-color-adjust: exact;\n          }\n        }\n      ")}</style>
 
       {/* Watermark */}
       {schoolInfo?.logo_url && (
@@ -187,7 +170,7 @@ export const PrintableLearnerTranscript = ({
         }}>
           <div style={{ width: "100px" }}>
             {schoolInfo?.logo_url && (
-              <img src={schoolInfo.logo_url} alt="School Logo" style={{ maxWidth: "100px", maxHeight: "100px", objectFit: "contain" }} />
+              <img src={schoolInfo.logo_url} alt={t("School Logo")} style={{ maxWidth: "100px", maxHeight: "100px", objectFit: "contain" }} />
             )}
           </div>
           <div style={{ flex: 1, textAlign: "center", padding: "0 10px" }}>
@@ -196,20 +179,21 @@ export const PrintableLearnerTranscript = ({
             </div>
             <div style={{ fontSize: "15px", color: "#555", lineHeight: 1.4 }}>
               {schoolInfo?.address && <div>{schoolInfo.address}</div>}
-              {schoolInfo?.phone && <div>Tel: {schoolInfo.phone}</div>}
-              {schoolInfo?.email && <div>Email: {schoolInfo.email}</div>}
+              {schoolInfo?.phone && <div>{t("Tel:")} {schoolInfo.phone}</div>}
+              {schoolInfo?.email && <div>{t("Email:")} {schoolInfo.email}</div>}
             </div>
           </div>
           <div style={{ width: "100px", textAlign: "right" }}>
             {learner.photo_url && (
-              <img src={learner.photo_url} alt="Learner" style={{ maxWidth: "100px", maxHeight: "100px", objectFit: "cover", border: "1px solid #ddd", borderRadius: "3px" }} />
+              <img src={learner.photo_url} alt={t("Learner")} style={{ maxWidth: "100px", maxHeight: "100px", objectFit: "cover", border: "1px solid #ddd", borderRadius: "3px" }} />
             )}
           </div>
         </div>
 
         {/* Report Title */}
         <div style={{ textAlign: "center", fontSize: "20px", fontWeight: "800", margin: "8px 0 3px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-          Learner Academic Transcript
+
+          {t("Learner Academic Transcript")}
         </div>
         <div style={{ textAlign: "center", fontSize: "13px", color: "#4b5563", marginBottom: "8px" }}>
           {filters.academicYear} · {filters.term.replace("term_", "Term ")} · {filters.examType || "All Types"}
@@ -219,15 +203,15 @@ export const PrintableLearnerTranscript = ({
         <div style={{ margin: "8px 0", padding: "10px 12px", border: "1px solid #9ca3af", borderRadius: "4px", fontSize: "14px", display: "flex", justifyContent: "space-between", gap: "12px" }}>
           <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "4px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "4px" }}>
-              <span><strong>Name:</strong> {learner.first_name} {learner.last_name}</span>
-              <span><strong>Adm No:</strong> {learner.admission_number}</span>
-              {filters.gradeName && <span><strong>Grade:</strong> {filters.gradeName}</span>}
+              <span><strong>{t("Name:")}</strong> {learner.first_name} {learner.last_name}</span>
+              <span><strong>{t("Adm No:")}</strong> {learner.admission_number}</span>
+              {filters.gradeName && <span><strong>{t("Grade:")}</strong> {filters.gradeName}</span>}
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "4px" }}>
-              {filters.streamName && <span><strong>Stream:</strong> {filters.streamName}</span>}
-              <span><strong>Overall Grade:</strong> {getGradeFromScale(averageMarks).grade}</span>
-              {gradePosition && totalInGrade && <span><strong>Grade Pos:</strong> {gradePosition}/{totalInGrade}</span>}
-              {streamPosition && totalInStream && <span><strong>Stream Pos:</strong> {streamPosition}/{totalInStream}</span>}
+              {filters.streamName && <span><strong>{t("Stream:")}</strong> {filters.streamName}</span>}
+              <span><strong>{t("Overall Grade:")}</strong> {getGradeFromScale(averageMarks).grade}</span>
+              {gradePosition && totalInGrade && <span><strong>{t("Grade Pos:")}</strong> {gradePosition}/{totalInGrade}</span>}
+              {streamPosition && totalInStream && <span><strong>{t("Stream Pos:")}</strong> {streamPosition}/{totalInStream}</span>}
             </div>
           </div>
         </div>
@@ -236,15 +220,15 @@ export const PrintableLearnerTranscript = ({
         <table style={{ width: "100%", borderCollapse: "collapse", margin: "6px 0", fontSize: "15px" }}>
           <thead>
             <tr>
-              <th style={{ ...th, textAlign: "left" }}>Learning Area</th>
+              <th style={{ ...th, textAlign: "left" }}>{t("Learning Area")}</th>
               {showExamColumns && examTypes.map(et => (
                 <th key={et.id} style={th}>
                   {et.name}<div style={{ fontSize: "12px", fontWeight: "normal" }}>/{et.max_marks}</div>
                 </th>
               ))}
-              <th style={th}>Average</th>
-              <th style={th}>Grade</th>
-              <th style={th}>Position</th>
+              <th style={th}>{t("Average")}</th>
+              <th style={th}>{t("Grade")}</th>
+              <th style={th}>{t("Position")}</th>
             </tr>
           </thead>
           <tbody>
@@ -279,7 +263,7 @@ export const PrintableLearnerTranscript = ({
             })}
             {/* Overall Row */}
             <tr style={{ fontWeight: "bold" }}>
-              <td style={{ ...td, textAlign: "left" }}>OVERALL</td>
+              <td style={{ ...td, textAlign: "left" }}>{t("OVERALL")}</td>
               {showExamColumns && examTypes.map(et => (
                 <td key={et.id} style={{ ...td, textAlign: "center" }}>-</td>
               ))}
@@ -295,22 +279,22 @@ export const PrintableLearnerTranscript = ({
         {/* Summary */}
         <div style={{ marginTop: "6px", padding: "10px 12px", border: "1px solid #000", display: "flex", justifyContent: "space-around", fontSize: "15px" }}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "12px", color: "#666" }}>Total Subjects</div>
+            <div style={{ fontSize: "12px", color: "#666" }}>{t("Total Subjects")}</div>
             <strong>{learningAreas.length}</strong>
           </div>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "12px", color: "#666" }}>Overall Average</div>
+            <div style={{ fontSize: "12px", color: "#666" }}>{t("Overall Average")}</div>
             <strong>{averageMarks.toFixed(1)}%</strong>
           </div>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "12px", color: "#666" }}>Overall Grade</div>
+            <div style={{ fontSize: "12px", color: "#666" }}>{t("Overall Grade")}</div>
             <strong>{getGradeFromScale(averageMarks).grade}</strong>
           </div>
         </div>
 
         {/* Grading Key */}
         <div style={{ marginTop: "6px", padding: "3px 6px" }}>
-          <span style={{ fontSize: "12px", fontWeight: "bold" }}>Grading Key: </span>
+          <span style={{ fontSize: "12px", fontWeight: "bold" }}>{t("Grading Key:")} </span>
           <span style={{ fontSize: "11px", color: "#555" }}>
             {gradingScales.length > 0
               ? gradingScales
@@ -330,53 +314,54 @@ export const PrintableLearnerTranscript = ({
             {signatures?.classTeacherSignatureUrl ? (
               <img
                 src={signatures.classTeacherSignatureUrl}
-                alt="Class Teacher Signature"
+                alt={t("Class Teacher Signature")}
                 style={{ height: "38px", maxWidth: "110px", objectFit: "contain", display: "block", margin: "0 auto 3px" }}
               />
             ) : (
               <div style={{ borderTop: "1px solid #333", width: "110px", margin: "20px auto 3px" }} />
             )}
-            <div style={{ fontWeight: "bold" }}>Class Teacher</div>
+            <div style={{ fontWeight: "bold" }}>{t("Class Teacher")}</div>
             {signatures?.classTeacherName && <div style={{ fontSize: "10px", color: "#555" }}>{signatures.classTeacherName}</div>}
           </div>
           <div style={{ textAlign: "center" }}>
             {signatures?.headTeacherSignatureUrl ? (
               <img
                 src={signatures.headTeacherSignatureUrl}
-                alt="Head Teacher Signature"
+                alt={t("Head Teacher Signature")}
                 style={{ height: "38px", maxWidth: "110px", objectFit: "contain", display: "block", margin: "0 auto 3px" }}
               />
             ) : (
               <div style={{ borderTop: "1px solid #333", width: "110px", margin: "20px auto 3px" }} />
             )}
-            <div style={{ fontWeight: "bold" }}>Head Teacher</div>
+            <div style={{ fontWeight: "bold" }}>{t("Head Teacher")}</div>
             {signatures?.headTeacherName && <div style={{ fontSize: "10px", color: "#555" }}>{signatures.headTeacherName}</div>}
           </div>
           <div style={{ textAlign: "center" }}>
             {signatures?.directorSignatureUrl ? (
               <img
                 src={signatures.directorSignatureUrl}
-                alt="Director Signature"
+                alt={t("Director Signature")}
                 style={{ height: "38px", maxWidth: "110px", objectFit: "contain", display: "block", margin: "0 auto 3px" }}
               />
             ) : (
               <div style={{ borderTop: "1px solid #333", width: "110px", margin: "20px auto 3px" }} />
             )}
-            <div style={{ fontWeight: "bold" }}>Director</div>
+            <div style={{ fontWeight: "bold" }}>{t("Director")}</div>
             {schoolInfo?.director_name && <div style={{ fontSize: "10px", color: "#555" }}>{schoolInfo.director_name}</div>}
           </div>
         </div>
 
         {verificationQr && (
           <div style={{ marginTop: "12px", paddingTop: "8px", borderTop: "1px solid #e5e7eb", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
-            <img src={verificationQr} alt="Report verification QR code" style={{ width: "112px", height: "112px" }} />
-            <div style={{ fontSize: "9px", color: "#6b7280", marginTop: "3px" }}>Scan to verify this transcript</div>
+            <img src={verificationQr} alt={t("Report verification QR code")} style={{ width: "112px", height: "112px" }} />
+            <div style={{ fontSize: "9px", color: "#6b7280", marginTop: "3px" }}>{t("Scan to verify this transcript")}</div>
           </div>
         )}
 
         {/* Footer */}
         <div style={{ marginTop: "6px", textAlign: "center", fontSize: "11px", color: "#777" }}>
-          Generated: {new Date().toLocaleDateString()}
+
+          {t("Generated:")} {new Date().toLocaleDateString()}
         </div>
       </div>
     </div>

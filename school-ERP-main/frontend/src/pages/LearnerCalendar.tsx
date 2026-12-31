@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface SchoolEvent {
   id: string;
@@ -46,6 +47,7 @@ const occursOn = (event: SchoolEvent, day: Date) => {
 };
 
 export default function LearnerCalendar() {
+  const { t: translatePage } = useLanguage();
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
 
   const { data: events = [], isLoading } = useQuery({
@@ -125,7 +127,8 @@ export default function LearnerCalendar() {
               <CardContent className="space-y-2">
                 {selectedEvents.length === 0 ? (
                   <p className="text-xs sm:text-sm text-muted-foreground">
-                    No school events on this day.
+
+                    {translatePage("No school events on this day.")}
                   </p>
                 ) : (
                   selectedEvents.map((event) => (
@@ -148,7 +151,8 @@ export default function LearnerCalendar() {
                         {event.end_date && event.end_date !== event.event_date && (
                           <span className="flex items-center gap-1">
                             <Clock className="h-3 w-3" />
-                            Until {format(parseISO(event.end_date), "d MMM yyyy")}
+
+                            {translatePage("Until")} {format(parseISO(event.end_date), "d MMM yyyy")}
                           </span>
                         )}
                       </div>
@@ -160,12 +164,13 @@ export default function LearnerCalendar() {
 
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm sm:text-base">Upcoming events</CardTitle>
+                <CardTitle className="text-sm sm:text-base">{translatePage("Upcoming events")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 {upcoming.length === 0 ? (
                   <p className="text-xs sm:text-sm text-muted-foreground">
-                    No upcoming events have been posted yet.
+
+                    {translatePage("No upcoming events have been posted yet.")}
                   </p>
                 ) : (
                   upcoming.map((event) => (

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { School, Users, Bell, Shield, DollarSign, Image as ImageIcon, Loader2, X, Plus, Upload, Save, User, BellRing, CreditCard, UserPlus, Settings as SettingsIcon, GraduationCap, PenTool, MessageSquare, Phone, Moon, Sun, KeyRound } from "lucide-react";
+import { School, Users, Bell, Shield, DollarSign, Image as ImageIcon, Loader2, X, Plus, Upload, Save, User, BellRing, CreditCard, UserPlus, Settings as SettingsIcon, GraduationCap, PenTool, MessageSquare, Phone, Moon, Sun, KeyRound, Languages } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { DiscountSettingsDialog } from "@/components/DiscountSettingsDialog";
 import { SetFeeStructureDialogEnhanced } from "@/components/SetFeeStructureDialogEnhanced";
@@ -28,9 +28,12 @@ import { SignaturePad } from "@/components/SignaturePad";
 import { useStaffSignatures } from "@/hooks/useStaffSignatures";
 import { useTheme } from "next-themes";
 import { useAuth } from "@/contexts/AuthContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // Push Notification Toggle Component
 const PushNotificationToggle = () => {
+  const { t: translatePage } = useLanguage();
   const [enabled, setEnabled] = useState(isPushNotificationsEnabled());
   const [permissionStatus, setPermissionStatus] = useState<NotificationPermission | "unsupported">("default");
   const { toast } = useToast();
@@ -46,8 +49,8 @@ const PushNotificationToggle = () => {
   const handleToggle = async () => {
     if (permissionStatus === "unsupported") {
       toast({
-        title: "Not Supported",
-        description: "Your browser does not support push notifications.",
+        title: translatePage("Not Supported"),
+        description: translatePage("Your browser does not support push notifications."),
         variant: "destructive",
       });
       return;
@@ -60,14 +63,14 @@ const PushNotificationToggle = () => {
         setEnabled(true);
         setPermissionStatus("granted");
         toast({
-          title: "Push Notifications Enabled",
-          description: "You will now receive browser notifications for important updates.",
+          title: translatePage("Push Notifications Enabled"),
+          description: translatePage("You will now receive browser notifications for important updates."),
         });
       } else {
         setPermissionStatus(Notification.permission);
         toast({
-          title: "Permission Required",
-          description: "Please allow notifications in your browser to enable this feature.",
+          title: translatePage("Permission Required"),
+          description: translatePage("Please allow notifications in your browser to enable this feature."),
           variant: "destructive",
         });
       }
@@ -75,8 +78,8 @@ const PushNotificationToggle = () => {
       setPushNotificationsEnabled(false);
       setEnabled(false);
       toast({
-        title: "Push Notifications Disabled",
-        description: "You will no longer receive browser notifications.",
+        title: translatePage("Push Notifications Disabled"),
+        description: translatePage("You will no longer receive browser notifications."),
       });
     }
   };
@@ -89,7 +92,7 @@ const PushNotificationToggle = () => {
             <BellRing className="h-5 w-5 text-muted-foreground" />
           </div>
           <div>
-            <p className="font-medium">Browser Push Notifications</p>
+            <p className="font-medium">{translatePage("Browser Push Notifications")}</p>
             <p className="text-sm text-muted-foreground">
               {permissionStatus === "unsupported" 
                 ? "Your browser does not support push notifications"
@@ -109,7 +112,8 @@ const PushNotificationToggle = () => {
       </div>
       {permissionStatus === "denied" && (
         <div className="p-3 bg-destructive/10 text-destructive rounded-lg text-sm">
-          Notifications are blocked by your browser. To enable them, click the lock icon in your browser's address bar and allow notifications for this site.
+
+          {translatePage("Notifications are blocked by your browser. To enable them, click the lock icon in your browser's address bar and allow notifications for this site.")}
         </div>
       )}
     </div>
@@ -136,11 +140,13 @@ const settingsNav = [
   { id: "fees", name: "Fees", icon: DollarSign },
   { id: "signatures", name: "Signatures", icon: PenTool },
   { id: "notifications", name: "Notifications", icon: Bell },
+  { id: "language", name: "Language", icon: Languages },
   { id: "security", name: "Security", icon: Shield },
   { id: "system-updates", name: "System Updates", icon: BellRing },
 ];
 
 const FinanceSettingsSection = () => {
+  const { t: translatePage } = useLanguage();
   const { user } = useAuth();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
@@ -151,8 +157,8 @@ const FinanceSettingsSection = () => {
   const handlePasswordChange = async () => {
     if (!password || !confirmPassword) {
       toast({
-        title: "Required fields missing",
-        description: "Please fill in both password fields.",
+        title: translatePage("Required fields missing"),
+        description: translatePage("Please fill in both password fields."),
         variant: "destructive",
       });
       return;
@@ -160,8 +166,8 @@ const FinanceSettingsSection = () => {
 
     if (password.length < 8) {
       toast({
-        title: "Password too short",
-        description: "Use at least 8 characters for a stronger password.",
+        title: translatePage("Password too short"),
+        description: translatePage("Use at least 8 characters for a stronger password."),
         variant: "destructive",
       });
       return;
@@ -169,8 +175,8 @@ const FinanceSettingsSection = () => {
 
     if (password !== confirmPassword) {
       toast({
-        title: "Passwords do not match",
-        description: "Please verify both password entries are the same.",
+        title: translatePage("Passwords do not match"),
+        description: translatePage("Please verify both password entries are the same."),
         variant: "destructive",
       });
       return;
@@ -185,13 +191,13 @@ const FinanceSettingsSection = () => {
       setPassword("");
       setConfirmPassword("");
       toast({
-        title: "Password updated",
-        description: "Your finance account password was changed successfully.",
+        title: translatePage("Password updated"),
+        description: translatePage("Your finance account password was changed successfully."),
       });
     } catch (error: any) {
       console.error("Finance settings password update error:", error);
       toast({
-        title: "Password update failed",
+        title: translatePage("Password update failed"),
         description: error.message || "Unable to update your password right now.",
         variant: "destructive",
       });
@@ -203,23 +209,24 @@ const FinanceSettingsSection = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold">Finance Account Settings</h2>
-        <p className="text-sm text-muted-foreground">Manage your account security and preferred display</p>
+        <h2 className="text-lg font-semibold">{translatePage("Finance Account Settings")}</h2>
+        <p className="text-sm text-muted-foreground">{translatePage("Manage your account security and preferred display")}</p>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             {theme === "dark" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
-            Appearance
+
+            {translatePage("Appearance")}
           </CardTitle>
-          <CardDescription>Choose how the finance portal looks on this device</CardDescription>
+          <CardDescription>{translatePage("Choose how the finance portal looks on this device")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between rounded-lg border p-4">
             <div>
-              <p className="font-medium">Dark mode</p>
-              <p className="text-sm text-muted-foreground">Enable dark mode for the finance dashboard</p>
+              <p className="font-medium">{translatePage("Dark mode")}</p>
+              <p className="text-sm text-muted-foreground">{translatePage("Enable dark mode for the finance dashboard")}</p>
             </div>
             <Switch
               id="finance-dark-mode"
@@ -236,30 +243,31 @@ const FinanceSettingsSection = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <KeyRound className="h-5 w-5" />
-            Change Password
+
+            {translatePage("Change Password")}
           </CardTitle>
-          <CardDescription>Update the password you use to sign in to the finance portal</CardDescription>
+          <CardDescription>{translatePage("Update the password you use to sign in to the finance portal")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="finance-password">New Password</Label>
+              <Label htmlFor="finance-password">{translatePage("New Password")}</Label>
               <Input
                 id="finance-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter new password"
+                placeholder={translatePage("Enter new password")}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="finance-confirm-password">Confirm Password</Label>
+              <Label htmlFor="finance-confirm-password">{translatePage("Confirm Password")}</Label>
               <Input
                 id="finance-confirm-password"
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Confirm new password"
+                placeholder={translatePage("Confirm new password")}
               />
             </div>
           </div>
@@ -267,7 +275,8 @@ const FinanceSettingsSection = () => {
             {savingPassword ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Updating...
+
+                {translatePage("Updating...")}
               </>
             ) : (
               "Update Password"
@@ -281,24 +290,26 @@ const FinanceSettingsSection = () => {
 
 // Users section component
 const UsersSection = () => {
+  const { t: translatePage } = useLanguage();
   const { canTeachersAddLearners, setTeachersCanAddLearners, isUpdating } = useSystemSettings();
   const teacherCanAdd = canTeachersAddLearners();
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold">User Settings</h2>
-        <p className="text-sm text-muted-foreground">Manage user-related settings</p>
+        <h2 className="text-lg font-semibold">{translatePage("User Settings")}</h2>
+        <p className="text-sm text-muted-foreground">{translatePage("Manage user-related settings")}</p>
       </div>
       
       <Card>
         <CardHeader>
-          <CardTitle>User Management</CardTitle>
-          <CardDescription>Configure user roles and permissions</CardDescription>
+          <CardTitle>{translatePage("User Management")}</CardTitle>
+          <CardDescription>{translatePage("Configure user roles and permissions")}</CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground">
-            Go to <a href="/users" className="text-foreground hover:underline font-medium">Users & Roles</a> to manage users and their permissions.
+
+            {translatePage("Go to")} <a href="/users" className="text-foreground hover:underline font-medium">{translatePage("Users & Roles")}</a>  {translatePage("to manage users and their permissions.")}
           </p>
         </CardContent>
       </Card>
@@ -307,16 +318,18 @@ const UsersSection = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <GraduationCap className="h-5 w-5 text-muted-foreground" />
-            Teacher Portal Permissions
+
+            {translatePage("Teacher Portal Permissions")}
           </CardTitle>
-          <CardDescription>Control what teachers can do in their portal</CardDescription>
+          <CardDescription>{translatePage("Control what teachers can do in their portal")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between p-4 border rounded-lg">
             <div>
-              <p className="font-medium">Allow Teachers to Add Learners</p>
+              <p className="font-medium">{translatePage("Allow Teachers to Add Learners")}</p>
               <p className="text-sm text-muted-foreground">
-                When enabled, teachers can register new learners from their portal
+
+                {translatePage("When enabled, teachers can register new learners from their portal")}
               </p>
             </div>
             <Switch
@@ -333,6 +346,7 @@ const UsersSection = () => {
 
 // Signatures Section Component
 const SignaturesSection = () => {
+  const { t: translatePage } = useLanguage();
   const { getSignature, uploadSignature, removeSignature } = useStaffSignatures();
   const [teachers, setTeachers] = useState<Array<{ id: string; first_name: string; last_name: string }>>([]);
   const [headTeacherId, setHeadTeacherId] = useState<string>("none");
@@ -362,9 +376,9 @@ const SignaturesSection = () => {
     setSavingHT(true);
     try {
       await updateSchoolInfo({ head_teacher_id: headTeacherId === "none" ? null : headTeacherId });
-      toast({ title: "Success", description: "Head teacher assigned successfully" });
+      toast({ title: translatePage("Success"), description: translatePage("Head teacher assigned successfully") });
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     } finally {
       setSavingHT(false);
     }
@@ -376,9 +390,10 @@ const SignaturesSection = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold">Electronic Signatures</h2>
+        <h2 className="text-lg font-semibold">{translatePage("Electronic Signatures")}</h2>
         <p className="text-sm text-muted-foreground">
-          Manage signatures that appear on printed report cards and documents.
+
+          {translatePage("Manage signatures that appear on printed report cards and documents.")}
         </p>
       </div>
 
@@ -389,26 +404,26 @@ const SignaturesSection = () => {
           await uploadSignature("director", null, blob, fileName);
         }}
         onRemove={directorSig ? () => removeSignature(directorSig.id) : undefined}
-        title="Director / Principal Signature"
-        description="This signature appears on all learner report cards"
+        title={translatePage("Director / Principal Signature")}
+        description={translatePage("This signature appears on all learner report cards")}
       />
 
       {/* Head Teacher Assignment + Signature */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Head Teacher</CardTitle>
-          <CardDescription>Assign a head teacher and manage their signature</CardDescription>
+          <CardTitle className="text-base">{translatePage("Head Teacher")}</CardTitle>
+          <CardDescription>{translatePage("Assign a head teacher and manage their signature")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-end gap-3">
             <div className="flex-1 space-y-2">
-              <Label>Head Teacher</Label>
+              <Label>{translatePage("Head Teacher")}</Label>
               <Select value={headTeacherId} onValueChange={setHeadTeacherId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select head teacher" />
+                  <SelectValue placeholder={translatePage("Select head teacher")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Not assigned</SelectItem>
+                  <SelectItem value="none">{translatePage("Not assigned")}</SelectItem>
                   {teachers.map((t) => (
                     <SelectItem key={t.id} value={t.id}>
                       {t.first_name} {t.last_name}
@@ -431,17 +446,18 @@ const SignaturesSection = () => {
             await uploadSignature("head_teacher", headTeacherId, blob, fileName);
           }}
           onRemove={headTeacherSig ? () => removeSignature(headTeacherSig.id) : undefined}
-          title="Head Teacher Signature"
-          description="This signature appears on learner report cards"
+          title={translatePage("Head Teacher Signature")}
+          description={translatePage("This signature appears on learner report cards")}
         />
       )}
 
       <Card>
         <CardContent className="pt-6">
           <div className="p-4 bg-muted rounded-lg">
-            <p className="text-sm font-medium mb-1">Class Teacher Signatures</p>
+            <p className="text-sm font-medium mb-1">{translatePage("Class Teacher Signatures")}</p>
             <p className="text-sm text-muted-foreground">
-              Class teachers are assigned per stream via the stream edit dialog. Each class teacher can upload their signature from the Teacher Portal → Settings → Signature section.
+
+              {translatePage("Class teachers are assigned per stream via the stream edit dialog. Each class teacher can upload their signature from the Teacher Portal → Settings → Signature section.")}
             </p>
           </div>
         </CardContent>
@@ -452,6 +468,7 @@ const SignaturesSection = () => {
 
 // Notifications Section with SMS phone number setting
 const NotificationsSection = () => {
+  const { t: translatePage } = useLanguage();
   const { settings, getSetting, updateSetting, isUpdating } = useSystemSettings();
   const { toast } = useToast();
   
@@ -484,7 +501,7 @@ const NotificationsSection = () => {
 
   const handleSaveSmsSettings = async () => {
     if (smsEnabled && phoneNumber.length !== 9) {
-      toast({ title: "Invalid Phone Number", description: "Please enter 9 digits after +254 (e.g., 712345678)", variant: "destructive" });
+      toast({ title: translatePage("Invalid Phone Number"), description: translatePage("Please enter 9 digits after +254 (e.g., 712345678)"), variant: "destructive" });
       return;
     }
     setSaving(true);
@@ -507,14 +524,14 @@ const NotificationsSection = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold">Notification Settings</h2>
-        <p className="text-sm text-muted-foreground">Configure how you receive notifications</p>
+        <h2 className="text-lg font-semibold">{translatePage("Notification Settings")}</h2>
+        <p className="text-sm text-muted-foreground">{translatePage("Configure how you receive notifications")}</p>
       </div>
       
       <Card>
         <CardHeader>
-          <CardTitle>Push Notifications</CardTitle>
-          <CardDescription>Manage browser push notification preferences</CardDescription>
+          <CardTitle>{translatePage("Push Notifications")}</CardTitle>
+          <CardDescription>{translatePage("Manage browser push notification preferences")}</CardDescription>
         </CardHeader>
         <CardContent>
           <PushNotificationToggle />
@@ -525,18 +542,21 @@ const NotificationsSection = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MessageSquare className="h-5 w-5" />
-            SMS Notifications
+
+            {translatePage("SMS Notifications")}
           </CardTitle>
           <CardDescription>
-            Set a phone number to receive real-time SMS alerts about important system events
+
+            {translatePage("Set a phone number to receive real-time SMS alerts about important system events")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center justify-between p-4 border rounded-lg">
             <div>
-              <p className="font-medium">Enable SMS Notifications</p>
+              <p className="font-medium">{translatePage("Enable SMS Notifications")}</p>
               <p className="text-sm text-muted-foreground">
-                Receive instant SMS alerts for system activities
+
+                {translatePage("Receive instant SMS alerts for system activities")}
               </p>
             </div>
             <Switch checked={smsEnabled} onCheckedChange={setSmsEnabled} />
@@ -547,7 +567,8 @@ const NotificationsSection = () => {
               <div className="space-y-2">
                 <Label className="flex items-center gap-2">
                   <Phone className="h-4 w-4" />
-                  Notification Phone Number
+
+                  {translatePage("Notification Phone Number")}
                 </Label>
                 <div className="flex items-center gap-2 max-w-sm">
                   <span className="text-sm font-medium bg-muted px-3 py-2 rounded-md border">+254</span>
@@ -565,7 +586,8 @@ const NotificationsSection = () => {
                   />
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Enter 9 digits after +254. This number will receive all enabled SMS alerts.
+
+                  {translatePage("Enter 9 digits after +254. This number will receive all enabled SMS alerts.")}
                 </p>
                 {phoneNumber && phoneNumber.length === 9 && (
                   <p className="text-xs text-emerald-600 font-medium">✓ +254{phoneNumber}</p>
@@ -575,33 +597,33 @@ const NotificationsSection = () => {
               <Separator />
 
               <div className="space-y-3">
-                <Label className="text-base font-medium">Events to Notify</Label>
+                <Label className="text-base font-medium">{translatePage("Events to Notify")}</Label>
                 <div className="space-y-3">
                   <div className="flex items-center justify-between p-3 border rounded-lg">
                     <div>
-                      <p className="text-sm font-medium">New Online Applications</p>
-                      <p className="text-xs text-muted-foreground">When a new application is submitted online</p>
+                      <p className="text-sm font-medium">{translatePage("New Online Applications")}</p>
+                      <p className="text-xs text-muted-foreground">{translatePage("When a new application is submitted online")}</p>
                     </div>
                     <Switch checked={notifyApplication} onCheckedChange={setNotifyApplication} />
                   </div>
                   <div className="flex items-center justify-between p-3 border rounded-lg">
                     <div>
-                      <p className="text-sm font-medium">New Learner Added</p>
-                      <p className="text-xs text-muted-foreground">When a new learner is registered in the system</p>
+                      <p className="text-sm font-medium">{translatePage("New Learner Added")}</p>
+                      <p className="text-xs text-muted-foreground">{translatePage("When a new learner is registered in the system")}</p>
                     </div>
                     <Switch checked={notifyLearner} onCheckedChange={setNotifyLearner} />
                   </div>
                   <div className="flex items-center justify-between p-3 border rounded-lg">
                     <div>
-                      <p className="text-sm font-medium">New Teacher Added</p>
-                      <p className="text-xs text-muted-foreground">When a new teacher is added to the system</p>
+                      <p className="text-sm font-medium">{translatePage("New Teacher Added")}</p>
+                      <p className="text-xs text-muted-foreground">{translatePage("When a new teacher is added to the system")}</p>
                     </div>
                     <Switch checked={notifyTeacher} onCheckedChange={setNotifyTeacher} />
                   </div>
                   <div className="flex items-center justify-between p-3 border rounded-lg">
                     <div>
-                      <p className="text-sm font-medium">Fee Payment Recorded</p>
-                      <p className="text-xs text-muted-foreground">When a fee payment is recorded with learner name and amount</p>
+                      <p className="text-sm font-medium">{translatePage("Fee Payment Recorded")}</p>
+                      <p className="text-xs text-muted-foreground">{translatePage("When a fee payment is recorded with learner name and amount")}</p>
                     </div>
                     <Switch checked={notifyPayment} onCheckedChange={setNotifyPayment} />
                   </div>
@@ -615,12 +637,14 @@ const NotificationsSection = () => {
               {saving ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+
+                  {translatePage("Saving...")}
                 </>
               ) : (
                 <>
                   <Save className="mr-2 h-4 w-4" />
-                  Save SMS Settings
+
+                  {translatePage("Save SMS Settings")}
                 </>
               )}
             </Button>
@@ -632,6 +656,7 @@ const NotificationsSection = () => {
 };
 
 const AccountCreationSection = () => {
+  const { t: translatePage } = useLanguage();
   const { getSetting, updateSetting, isUpdating } = useSystemSettings();
   const [enabled, setEnabled] = useState(true);
   const [initialized, setInitialized] = useState(false);
@@ -651,19 +676,19 @@ const AccountCreationSection = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold">Account Creation</h2>
-        <p className="text-sm text-muted-foreground">Control whether new users can create accounts from the authentication page.</p>
+        <h2 className="text-lg font-semibold">{translatePage("Account Creation")}</h2>
+        <p className="text-sm text-muted-foreground">{translatePage("Control whether new users can create accounts from the authentication page.")}</p>
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Public sign up</CardTitle>
-          <CardDescription>When disabled, the Create an account option disappears from the sign-in page and new signups are rejected.</CardDescription>
+          <CardTitle>{translatePage("Public sign up")}</CardTitle>
+          <CardDescription>{translatePage("When disabled, the Create an account option disappears from the sign-in page and new signups are rejected.")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between rounded-lg border p-4">
             <div>
-              <p className="font-medium">Allow account creation</p>
-              <p className="text-sm text-muted-foreground">The first account created is automatically assigned the admin role.</p>
+              <p className="font-medium">{translatePage("Allow account creation")}</p>
+              <p className="text-sm text-muted-foreground">{translatePage("The first account created is automatically assigned the admin role.")}</p>
             </div>
             <Switch checked={enabled} onCheckedChange={handleToggle} disabled={isUpdating} />
           </div>
@@ -673,6 +698,7 @@ const AccountCreationSection = () => {
   );
 };
 const Settings = () => {
+  const { t: translatePage } = useLanguage();
 
   const [activeSection, setActiveSection] = useState("school-info");
   const [discountDialogOpen, setDiscountDialogOpen] = useState(false);
@@ -897,12 +923,12 @@ const Settings = () => {
       setDirectorPhotoFile(null);
       
       toast({
-        title: "Success",
-        description: "School information updated successfully",
+        title: translatePage("Success"),
+        description: translatePage("School information updated successfully"),
       });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -916,8 +942,8 @@ const Settings = () => {
     
     if (heroBackgrounds.length >= 4) {
       toast({ 
-        title: "Maximum reached", 
-        description: "You can only have up to 4 hero background images. Delete one to add another.",
+        title: translatePage("Maximum reached"),
+        description: translatePage("You can only have up to 4 hero background images. Delete one to add another."),
         variant: "destructive" 
       });
       return;
@@ -951,9 +977,9 @@ const Settings = () => {
       if (insertError) throw insertError;
       
       setHeroBackgrounds([...heroBackgrounds, newBackground]);
-      toast({ title: "Success", description: "Hero background image added" });
+      toast({ title: translatePage("Success"), description: translatePage("Hero background image added") });
     } catch (error: any) {
-      toast({ title: "Upload failed", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Upload failed"), description: error.message, variant: "destructive" });
     } finally {
       setUploadingBackground(false);
     }
@@ -970,9 +996,9 @@ const Settings = () => {
       if (error) throw error;
       
       setHeroBackgrounds(heroBackgrounds.filter(bg => bg.id !== id));
-      toast({ title: "Deleted", description: "Hero background image removed" });
+      toast({ title: translatePage("Deleted"), description: translatePage("Hero background image removed") });
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     }
   };
 
@@ -983,7 +1009,7 @@ const Settings = () => {
       if (error) throw error;
       setHeroBackgrounds(heroBackgrounds.map((bg) => bg.id === id ? { ...bg, is_active: isActive } : bg));
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     }
   };
 
@@ -1000,7 +1026,7 @@ const Settings = () => {
     const success = await updateSettings(updates);
     if (success) {
       toast({
-        title: "Discount Updated",
+        title: translatePage("Discount Updated"),
         description: `${discountType.replace('_', ' ')} has been ${!currentEnabled ? 'enabled' : 'disabled'}`,
       });
     }
@@ -1017,66 +1043,66 @@ const Settings = () => {
         return (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold">School Information</h2>
-              <p className="text-sm text-muted-foreground">Update your school's basic details and branding</p>
+              <h2 className="text-lg font-semibold">{translatePage("School Information")}</h2>
+              <p className="text-sm text-muted-foreground">{translatePage("Update your school's basic details and branding")}</p>
             </div>
             
             <Card>
               <CardHeader>
-                <CardTitle>Basic Information</CardTitle>
-                <CardDescription>Update your school's basic details</CardDescription>
+                <CardTitle>{translatePage("Basic Information")}</CardTitle>
+                <CardDescription>{translatePage("Update your school's basic details")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="school_name">School Name *</Label>
+                  <Label htmlFor="school_name">{translatePage("School Name *")}</Label>
                   <Input
                     id="school_name"
                     value={schoolFormData.school_name}
                     onChange={(e) => setSchoolFormData({ ...schoolFormData, school_name: e.target.value })}
-                    placeholder="Enter school name"
+                    placeholder={translatePage("Enter school name")}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="motto">School Motto</Label>
+                  <Label htmlFor="motto">{translatePage("School Motto")}</Label>
                   <Input
                     id="motto"
                     value={schoolFormData.motto}
                     onChange={(e) => setSchoolFormData({ ...schoolFormData, motto: e.target.value })}
-                    placeholder="Enter school motto"
+                    placeholder={translatePage("Enter school motto")}
                   />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="email">{translatePage("Email")}</Label>
                     <Input
                       id="email"
                       type="email"
                       value={schoolFormData.email}
                       onChange={(e) => setSchoolFormData({ ...schoolFormData, email: e.target.value })}
-                      placeholder="school@example.com"
+                      placeholder={translatePage("school@example.com")}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="phone">Phone</Label>
+                    <Label htmlFor="phone">{translatePage("Phone")}</Label>
                     <Input
                       id="phone"
                       value={schoolFormData.phone}
                       onChange={(e) => setSchoolFormData({ ...schoolFormData, phone: e.target.value })}
-                      placeholder="+254 XXX XXX XXX"
+                      placeholder={translatePage("+254 XXX XXX XXX")}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="address">Address</Label>
+                  <Label htmlFor="address">{translatePage("Address")}</Label>
                   <Textarea
                     id="address"
                     value={schoolFormData.address}
                     onChange={(e) => setSchoolFormData({ ...schoolFormData, address: e.target.value })}
-                    placeholder="Enter school address"
+                    placeholder={translatePage("Enter school address")}
                     rows={3}
                   />
                 </div>
@@ -1085,15 +1111,15 @@ const Settings = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle>School Logo</CardTitle>
-                <CardDescription>Upload your school's logo (PNG, JPG, or JPEG - Max 5MB)</CardDescription>
+                <CardTitle>{translatePage("School Logo")}</CardTitle>
+                <CardDescription>{translatePage("Upload your school's logo (PNG, JPG, or JPEG - Max 5MB)")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-6">
                   <div className="flex-shrink-0">
                     <img 
                       src={logoPreview} 
-                      alt="School Logo" 
+                      alt={translatePage("School Logo")}
                       className="h-32 w-32 rounded-lg object-contain border border-border"
                     />
                   </div>
@@ -1101,7 +1127,7 @@ const Settings = () => {
                     <Label htmlFor="logo" className="cursor-pointer">
                       <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
                         <Upload className="h-4 w-4" />
-                        <span>Choose Logo</span>
+                        <span>{translatePage("Choose Logo")}</span>
                       </div>
                     </Label>
                     <Input
@@ -1112,7 +1138,8 @@ const Settings = () => {
                       className="hidden"
                     />
                     <p className="text-sm text-muted-foreground">
-                      Recommended size: 200x200px
+
+                      {translatePage("Recommended size: 200x200px")}
                     </p>
                   </div>
                 </div>
@@ -1121,39 +1148,39 @@ const Settings = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle>Mission, Vision & Values</CardTitle>
-                <CardDescription>Define your school's purpose and principles</CardDescription>
+                <CardTitle>{translatePage("Mission, Vision & Values")}</CardTitle>
+                <CardDescription>{translatePage("Define your school's purpose and principles")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="mission">Mission Statement</Label>
+                  <Label htmlFor="mission">{translatePage("Mission Statement")}</Label>
                   <Textarea
                     id="mission"
                     value={schoolFormData.mission}
                     onChange={(e) => setSchoolFormData({ ...schoolFormData, mission: e.target.value })}
-                    placeholder="Enter your school's mission statement"
+                    placeholder={translatePage("Enter your school's mission statement")}
                     rows={3}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="vision">Vision Statement</Label>
+                  <Label htmlFor="vision">{translatePage("Vision Statement")}</Label>
                   <Textarea
                     id="vision"
                     value={schoolFormData.vision}
                     onChange={(e) => setSchoolFormData({ ...schoolFormData, vision: e.target.value })}
-                    placeholder="Enter your school's vision statement"
+                    placeholder={translatePage("Enter your school's vision statement")}
                     rows={3}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="core_values">Core Values</Label>
+                  <Label htmlFor="core_values">{translatePage("Core Values")}</Label>
                   <Textarea
                     id="core_values"
                     value={schoolFormData.core_values}
                     onChange={(e) => setSchoolFormData({ ...schoolFormData, core_values: e.target.value })}
-                    placeholder="Enter your school's core values (comma-separated)"
+                    placeholder={translatePage("Enter your school's core values (comma-separated)")}
                     rows={3}
                   />
                 </div>
@@ -1165,12 +1192,14 @@ const Settings = () => {
                 {savingSchoolInfo ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
+
+                    {translatePage("Saving...")}
                   </>
                 ) : (
                   <>
                     <Save className="mr-2 h-4 w-4" />
-                    Save Changes
+
+                    {translatePage("Save Changes")}
                   </>
                 )}
               </Button>
@@ -1182,21 +1211,21 @@ const Settings = () => {
         return (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold">Director Information</h2>
-              <p className="text-sm text-muted-foreground">Manage director details and message</p>
+              <h2 className="text-lg font-semibold">{translatePage("Director Information")}</h2>
+              <p className="text-sm text-muted-foreground">{translatePage("Manage director details and message")}</p>
             </div>
             
             <Card>
               <CardHeader>
-                <CardTitle>Director Profile</CardTitle>
-                <CardDescription>Information about the school director</CardDescription>
+                <CardTitle>{translatePage("Director Profile")}</CardTitle>
+                <CardDescription>{translatePage("Information about the school director")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-6">
                   <div className="flex-shrink-0">
                     <img 
                       src={directorPhotoPreview} 
-                      alt="Director Photo" 
+                      alt={translatePage("Director Photo")}
                       className="h-32 w-32 rounded-lg object-cover border border-border"
                     />
                   </div>
@@ -1204,7 +1233,7 @@ const Settings = () => {
                     <Label htmlFor="director_photo" className="cursor-pointer">
                       <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
                         <Upload className="h-4 w-4" />
-                        <span>Choose Photo</span>
+                        <span>{translatePage("Choose Photo")}</span>
                       </div>
                     </Label>
                     <Input
@@ -1215,63 +1244,64 @@ const Settings = () => {
                       className="hidden"
                     />
                     <p className="text-sm text-muted-foreground">
-                      Recommended size: 400x400px
+
+                      {translatePage("Recommended size: 400x400px")}
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="director_name">Full Name</Label>
+                    <Label htmlFor="director_name">{translatePage("Full Name")}</Label>
                     <Input
                       id="director_name"
                       value={schoolFormData.director_name}
                       onChange={(e) => setSchoolFormData({ ...schoolFormData, director_name: e.target.value })}
-                      placeholder="Director's full name"
+                      placeholder={translatePage("Director's full name")}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="director_qualification">Qualification</Label>
+                    <Label htmlFor="director_qualification">{translatePage("Qualification")}</Label>
                     <Input
                       id="director_qualification"
                       value={schoolFormData.director_qualification}
                       onChange={(e) => setSchoolFormData({ ...schoolFormData, director_qualification: e.target.value })}
-                      placeholder="e.g., PhD in Education"
+                      placeholder={translatePage("e.g., PhD in Education")}
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="director_email">Email</Label>
+                    <Label htmlFor="director_email">{translatePage("Email")}</Label>
                     <Input
                       id="director_email"
                       type="email"
                       value={schoolFormData.director_email}
                       onChange={(e) => setSchoolFormData({ ...schoolFormData, director_email: e.target.value })}
-                      placeholder="director@school.com"
+                      placeholder={translatePage("director@school.com")}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="director_phone">Phone</Label>
+                    <Label htmlFor="director_phone">{translatePage("Phone")}</Label>
                     <Input
                       id="director_phone"
                       value={schoolFormData.director_phone}
                       onChange={(e) => setSchoolFormData({ ...schoolFormData, director_phone: e.target.value })}
-                      placeholder="+254 XXX XXX XXX"
+                      placeholder={translatePage("+254 XXX XXX XXX")}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="director_message">Welcome Message</Label>
+                  <Label htmlFor="director_message">{translatePage("Welcome Message")}</Label>
                   <Textarea
                     id="director_message"
                     value={schoolFormData.director_message}
                     onChange={(e) => setSchoolFormData({ ...schoolFormData, director_message: e.target.value })}
-                    placeholder="Enter a welcome message from the director"
+                    placeholder={translatePage("Enter a welcome message from the director")}
                     rows={5}
                   />
                 </div>
@@ -1283,12 +1313,14 @@ const Settings = () => {
                 {savingSchoolInfo ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
+
+                    {translatePage("Saving...")}
                   </>
                 ) : (
                   <>
                     <Save className="mr-2 h-4 w-4" />
-                    Save Changes
+
+                    {translatePage("Save Changes")}
                   </>
                 )}
               </Button>
@@ -1300,14 +1332,14 @@ const Settings = () => {
         return (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold">Hero Background Images</h2>
-              <p className="text-sm text-muted-foreground">Manage the images shown on the public website hero section (max 4)</p>
+              <h2 className="text-lg font-semibold">{translatePage("Hero Background Images")}</h2>
+              <p className="text-sm text-muted-foreground">{translatePage("Manage the images shown on the public website hero section (max 4)")}</p>
             </div>
             
             <Card>
               <CardHeader>
-                <CardTitle>Current Images</CardTitle>
-                <CardDescription>Toggle visibility or delete images</CardDescription>
+                <CardTitle>{translatePage("Current Images")}</CardTitle>
+                <CardDescription>{translatePage("Toggle visibility or delete images")}</CardDescription>
               </CardHeader>
               <CardContent>
                 {loadingBackgrounds ? (
@@ -1315,14 +1347,14 @@ const Settings = () => {
                     <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                   </div>
                 ) : heroBackgrounds.length === 0 ? (
-                  <p className="text-muted-foreground text-center py-8">No hero images uploaded yet</p>
+                  <p className="text-muted-foreground text-center py-8">{translatePage("No hero images uploaded yet")}</p>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {heroBackgrounds.map((bg) => (
                       <div key={bg.id} className="relative group">
                         <img 
                           src={bg.image_url} 
-                          alt="Hero background" 
+                          alt={translatePage("Hero background")}
                           className="w-full h-32 object-cover rounded-lg border border-border"
                         />
                         <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-2">
@@ -1340,7 +1372,8 @@ const Settings = () => {
                         </div>
                         {!bg.is_active && (
                           <div className="absolute top-2 left-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded">
-                            Hidden
+
+                            {translatePage("Hidden")}
                           </div>
                         )}
                       </div>
@@ -1357,7 +1390,7 @@ const Settings = () => {
                         ) : (
                           <>
                             <Plus className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                            <p className="text-sm text-muted-foreground">Click to upload a new hero image</p>
+                            <p className="text-sm text-muted-foreground">{translatePage("Click to upload a new hero image")}</p>
                           </>
                         )}
                       </div>
@@ -1380,56 +1413,56 @@ const Settings = () => {
         return (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold">Payment Settings</h2>
-              <p className="text-sm text-muted-foreground">Configure bank and M-Pesa payment details</p>
+              <h2 className="text-lg font-semibold">{translatePage("Payment Settings")}</h2>
+              <p className="text-sm text-muted-foreground">{translatePage("Configure bank and M-Pesa payment details")}</p>
             </div>
             
             <Card>
               <CardHeader>
-                <CardTitle>Bank Details</CardTitle>
-                <CardDescription>Bank account information for fee payments</CardDescription>
+                <CardTitle>{translatePage("Bank Details")}</CardTitle>
+                <CardDescription>{translatePage("Bank account information for fee payments")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="bank_name">Bank Name</Label>
+                    <Label htmlFor="bank_name">{translatePage("Bank Name")}</Label>
                     <Input
                       id="bank_name"
                       value={schoolFormData.bank_name}
                       onChange={(e) => setSchoolFormData({ ...schoolFormData, bank_name: e.target.value })}
-                      placeholder="Enter bank name"
+                      placeholder={translatePage("Enter bank name")}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="bank_branch">Branch</Label>
+                    <Label htmlFor="bank_branch">{translatePage("Branch")}</Label>
                     <Input
                       id="bank_branch"
                       value={schoolFormData.bank_branch}
                       onChange={(e) => setSchoolFormData({ ...schoolFormData, bank_branch: e.target.value })}
-                      placeholder="Enter branch name"
+                      placeholder={translatePage("Enter branch name")}
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="bank_account_name">Account Name</Label>
+                    <Label htmlFor="bank_account_name">{translatePage("Account Name")}</Label>
                     <Input
                       id="bank_account_name"
                       value={schoolFormData.bank_account_name}
                       onChange={(e) => setSchoolFormData({ ...schoolFormData, bank_account_name: e.target.value })}
-                      placeholder="Enter account name"
+                      placeholder={translatePage("Enter account name")}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="bank_account_number">Account Number</Label>
+                    <Label htmlFor="bank_account_number">{translatePage("Account Number")}</Label>
                     <Input
                       id="bank_account_number"
                       value={schoolFormData.bank_account_number}
                       onChange={(e) => setSchoolFormData({ ...schoolFormData, bank_account_number: e.target.value })}
-                      placeholder="Enter account number"
+                      placeholder={translatePage("Enter account number")}
                     />
                   </div>
                 </div>
@@ -1438,39 +1471,39 @@ const Settings = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle>M-Pesa Details</CardTitle>
-                <CardDescription>M-Pesa paybill information for fee payments</CardDescription>
+                <CardTitle>{translatePage("M-Pesa Details")}</CardTitle>
+                <CardDescription>{translatePage("M-Pesa paybill information for fee payments")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="mpesa_paybill">Paybill Number</Label>
+                    <Label htmlFor="mpesa_paybill">{translatePage("Paybill Number")}</Label>
                     <Input
                       id="mpesa_paybill"
                       value={schoolFormData.mpesa_paybill}
                       onChange={(e) => setSchoolFormData({ ...schoolFormData, mpesa_paybill: e.target.value })}
-                      placeholder="Enter paybill number"
+                      placeholder={translatePage("Enter paybill number")}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="mpesa_account_name">Account Name</Label>
+                    <Label htmlFor="mpesa_account_name">{translatePage("Account Name")}</Label>
                     <Input
                       id="mpesa_account_name"
                       value={schoolFormData.mpesa_account_name}
                       onChange={(e) => setSchoolFormData({ ...schoolFormData, mpesa_account_name: e.target.value })}
-                      placeholder="Enter account name"
+                      placeholder={translatePage("Enter account name")}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="payment_instructions">Payment Instructions</Label>
+                  <Label htmlFor="payment_instructions">{translatePage("Payment Instructions")}</Label>
                   <Textarea
                     id="payment_instructions"
                     value={schoolFormData.payment_instructions}
                     onChange={(e) => setSchoolFormData({ ...schoolFormData, payment_instructions: e.target.value })}
-                    placeholder="Enter payment instructions for parents"
+                    placeholder={translatePage("Enter payment instructions for parents")}
                     rows={4}
                   />
                 </div>
@@ -1482,12 +1515,14 @@ const Settings = () => {
                 {savingSchoolInfo ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
+
+                    {translatePage("Saving...")}
                   </>
                 ) : (
                   <>
                     <Save className="mr-2 h-4 w-4" />
-                    Save Changes
+
+                    {translatePage("Save Changes")}
                   </>
                 )}
               </Button>
@@ -1499,29 +1534,29 @@ const Settings = () => {
         return (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold">Admission Settings</h2>
-              <p className="text-sm text-muted-foreground">Configure admission number format</p>
+              <h2 className="text-lg font-semibold">{translatePage("Admission Settings")}</h2>
+              <p className="text-sm text-muted-foreground">{translatePage("Configure admission number format")}</p>
             </div>
             
             <Card>
               <CardHeader>
-                <CardTitle>Admission Number Format</CardTitle>
-                <CardDescription>Configure how admission numbers are generated</CardDescription>
+                <CardTitle>{translatePage("Admission Number Format")}</CardTitle>
+                <CardDescription>{translatePage("Configure how admission numbers are generated")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="admission_prefix">Prefix</Label>
+                    <Label htmlFor="admission_prefix">{translatePage("Prefix")}</Label>
                     <Input
                       id="admission_prefix"
                       value={admissionPrefix}
                       onChange={(e) => setAdmissionPrefix(e.target.value)}
-                      placeholder="e.g., ADM"
+                      placeholder={translatePage("e.g., ADM")}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="admission_number">Next Number</Label>
+                    <Label htmlFor="admission_number">{translatePage("Next Number")}</Label>
                     <Input
                       id="admission_number"
                       type="number"
@@ -1532,7 +1567,7 @@ const Settings = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="admission_padding">Padding (digits)</Label>
+                    <Label htmlFor="admission_padding">{translatePage("Padding (digits)")}</Label>
                     <Input
                       id="admission_padding"
                       type="number"
@@ -1546,7 +1581,7 @@ const Settings = () => {
                 </div>
 
                 <div className="p-4 bg-muted rounded-lg">
-                  <p className="text-sm font-medium">Preview</p>
+                  <p className="text-sm font-medium">{translatePage("Preview")}</p>
                   <p className="text-lg font-mono">
                     {admissionPrefix}{String(parseInt(admissionNumber) || 1).padStart(parseInt(admissionPadding) || 4, '0')}
                   </p>
@@ -1563,12 +1598,14 @@ const Settings = () => {
                   {admissionLoading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Saving...
+
+                      {translatePage("Saving...")}
                     </>
                   ) : (
                     <>
                       <Save className="mr-2 h-4 w-4" />
-                      Save Admission Settings
+
+                      {translatePage("Save Admission Settings")}
                     </>
                   )}
                 </Button>
@@ -1587,27 +1624,28 @@ const Settings = () => {
         return (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold">Fee Settings</h2>
-              <p className="text-sm text-muted-foreground">Configure fee structures and discounts</p>
+              <h2 className="text-lg font-semibold">{translatePage("Fee Settings")}</h2>
+              <p className="text-sm text-muted-foreground">{translatePage("Configure fee structures and discounts")}</p>
             </div>
             
             <Card>
               <CardHeader>
-                <CardTitle>Fee Structure</CardTitle>
-                <CardDescription>Set up fee structures for different grades</CardDescription>
+                <CardTitle>{translatePage("Fee Structure")}</CardTitle>
+                <CardDescription>{translatePage("Set up fee structures for different grades")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <Button onClick={() => setFeeStructureDialogOpen(true)}>
                   <DollarSign className="mr-2 h-4 w-4" />
-                  Manage Fee Structures
+
+                  {translatePage("Manage Fee Structures")}
                 </Button>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle>Discount Settings</CardTitle>
-                <CardDescription>Configure available discounts for learners</CardDescription>
+                <CardTitle>{translatePage("Discount Settings")}</CardTitle>
+                <CardDescription>{translatePage("Configure available discounts for learners")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {loading ? (
@@ -1619,8 +1657,8 @@ const Settings = () => {
                     {siblingDiscount && (
                       <div className="flex items-center justify-between p-4 border rounded-lg">
                         <div>
-                          <p className="font-medium">Sibling Discount</p>
-                          <p className="text-sm text-muted-foreground">{siblingDiscount.percentage}% off for siblings</p>
+                          <p className="font-medium">{translatePage("Sibling Discount")}</p>
+                          <p className="text-sm text-muted-foreground">{siblingDiscount.percentage}{translatePage("% off for siblings")}</p>
                         </div>
                         <Switch
                           checked={siblingDiscount.is_enabled}
@@ -1632,8 +1670,8 @@ const Settings = () => {
                     {earlyPaymentDiscount && (
                       <div className="flex items-center justify-between p-4 border rounded-lg">
                         <div>
-                          <p className="font-medium">Early Payment Discount</p>
-                          <p className="text-sm text-muted-foreground">{earlyPaymentDiscount.percentage}% off for early payments</p>
+                          <p className="font-medium">{translatePage("Early Payment Discount")}</p>
+                          <p className="text-sm text-muted-foreground">{earlyPaymentDiscount.percentage}{translatePage("% off for early payments")}</p>
                         </div>
                         <Switch
                           checked={earlyPaymentDiscount.is_enabled}
@@ -1643,7 +1681,8 @@ const Settings = () => {
                     )}
                     
                     <Button variant="outline" onClick={() => setDiscountDialogOpen(true)}>
-                      Manage Individual Learner Discounts
+
+                      {translatePage("Manage Individual Learner Discounts")}
                     </Button>
                   </div>
                 )}
@@ -1659,6 +1698,29 @@ const Settings = () => {
       case "notifications":
         return <NotificationsSection />;
 
+      case "language":
+        return (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-lg font-semibold">{translatePage("Language")}</h2>
+              <p className="text-sm text-muted-foreground">{translatePage("Choose your preferred language for this device")}</p>
+            </div>
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Languages className="h-5 w-5" />
+
+                  {translatePage("Preferred Language")}
+                </CardTitle>
+                <CardDescription>{translatePage("Your choice is saved on this device and used across the dashboard and portals.")}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <LanguageSelector inSettings />
+              </CardContent>
+            </Card>
+          </div>
+        );
+
       case "account-creation":
         return <AccountCreationSection />;
 
@@ -1667,8 +1729,8 @@ const Settings = () => {
         return (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold">Security Settings</h2>
-              <p className="text-sm text-muted-foreground">Manage security and access controls</p>
+              <h2 className="text-lg font-semibold">{translatePage("Security Settings")}</h2>
+              <p className="text-sm text-muted-foreground">{translatePage("Manage security and access controls")}</p>
             </div>
             
             <TwoFactorSettingsCard />
@@ -1676,17 +1738,18 @@ const Settings = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle>Session Management</CardTitle>
-                <CardDescription>Manage user sessions</CardDescription>
+                <CardTitle>{translatePage("Session Management")}</CardTitle>
+                <CardDescription>{translatePage("Manage user sessions")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between p-4 border rounded-lg">
                   <div>
-                    <p className="font-medium">Active Sessions</p>
-                    <p className="text-sm text-muted-foreground">View and manage active user sessions</p>
+                    <p className="font-medium">{translatePage("Active Sessions")}</p>
+                    <p className="text-sm text-muted-foreground">{translatePage("View and manage active user sessions")}</p>
                   </div>
                   <Button variant="outline" disabled>
-                    Coming Soon
+
+                    {translatePage("Coming Soon")}
                   </Button>
                 </div>
               </CardContent>
@@ -1707,8 +1770,8 @@ const Settings = () => {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-xl font-bold text-foreground">Settings</h1>
-          <p className="text-sm text-muted-foreground">Manage system configuration, school information, and preferences</p>
+          <h1 className="text-xl font-bold text-foreground">{translatePage("Settings")}</h1>
+          <p className="text-sm text-muted-foreground">{translatePage("Manage system configuration, school information, and preferences")}</p>
         </div>
 
         {/* Settings Layout - Left Nav + Right Content */}

@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { useLearnerJourney } from "@/hooks/useLearnerJourney";
 import { Loader2, TrendingUp, GraduationCap, ArrowRight, BookOpen, Award } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface LearnerJourneyDialogProps {
   open: boolean;
@@ -24,6 +25,7 @@ export function LearnerJourneyDialog({
   onOpenChange,
   learnerId,
 }: LearnerJourneyDialogProps) {
+  const { t } = useLanguage();
   const { journeyData, loading, fetchLearnerJourney } = useLearnerJourney();
 
   useEffect(() => {
@@ -49,10 +51,12 @@ export function LearnerJourneyDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <GraduationCap className="h-5 w-5" />
-            Academic Journey
+
+            {t("Academic Journey")}
           </DialogTitle>
           <DialogDescription>
-            Complete academic history and performance tracking
+
+            {t("Complete academic history and performance tracking")}
           </DialogDescription>
         </DialogHeader>
 
@@ -66,36 +70,36 @@ export function LearnerJourneyDialog({
               {/* Learner Info */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Learner Information</CardTitle>
+                  <CardTitle className="text-lg">{t("Learner Information")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-sm text-muted-foreground">Name</p>
+                      <p className="text-sm text-muted-foreground">{t("Name")}</p>
                       <p className="font-medium">
                         {journeyData.learner.first_name} {journeyData.learner.last_name}
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Admission Number</p>
+                      <p className="text-sm text-muted-foreground">{t("Admission Number")}</p>
                       <p className="font-medium">{journeyData.learner.admission_number}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Current Grade</p>
+                      <p className="text-sm text-muted-foreground">{t("Current Grade")}</p>
                       <p className="font-medium">{journeyData.learner.current_grade?.name || "N/A"}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Current Stream</p>
+                      <p className="text-sm text-muted-foreground">{t("Current Stream")}</p>
                       <p className="font-medium">{journeyData.learner.current_stream?.name || "N/A"}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Status</p>
+                      <p className="text-sm text-muted-foreground">{t("Status")}</p>
                       <Badge variant={journeyData.learner.status === "active" ? "default" : "secondary"}>
                         {journeyData.learner.status}
                       </Badge>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Enrollment Date</p>
+                      <p className="text-sm text-muted-foreground">{t("Enrollment Date")}</p>
                       <p className="font-medium">
                         {new Date(journeyData.learner.enrollment_date).toLocaleDateString()}
                       </p>
@@ -110,33 +114,34 @@ export function LearnerJourneyDialog({
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-lg">
                       <Award className="h-5 w-5 text-muted-foreground" />
-                      Alumni Status
+
+                      {t("Alumni Status")}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-sm text-muted-foreground">Graduation Year</p>
+                        <p className="text-sm text-muted-foreground">{t("Graduation Year")}</p>
                         <p className="font-medium">{journeyData.alumni.graduation_year}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Graduation Date</p>
+                        <p className="text-sm text-muted-foreground">{t("Graduation Date")}</p>
                         <p className="font-medium">
                           {new Date(journeyData.alumni.graduation_date).toLocaleDateString()}
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Final Grade</p>
+                        <p className="text-sm text-muted-foreground">{t("Final Grade")}</p>
                         <p className="font-medium">{journeyData.alumni.final_grade?.name || "N/A"}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Final Stream</p>
+                        <p className="text-sm text-muted-foreground">{t("Final Stream")}</p>
                         <p className="font-medium">{journeyData.alumni.final_stream?.name || "N/A"}</p>
                       </div>
                     </div>
                     {journeyData.alumni.notes && (
                       <div className="mt-4">
-                        <p className="text-sm text-muted-foreground">Notes</p>
+                        <p className="text-sm text-muted-foreground">{t("Notes")}</p>
                         <p className="text-sm mt-1">{journeyData.alumni.notes}</p>
                       </div>
                     )}
@@ -150,10 +155,11 @@ export function LearnerJourneyDialog({
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-lg">
                       <TrendingUp className="h-5 w-5" />
-                      Promotion History
+
+                      {t("Promotion History")}
                     </CardTitle>
                     <CardDescription>
-                      {journeyData.promotions.length} promotion(s) recorded
+                      {journeyData.promotions.length}  {t("promotion(s) recorded")}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -203,10 +209,12 @@ export function LearnerJourneyDialog({
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-lg">
                       <BookOpen className="h-5 w-5" />
-                      Performance Summary
+
+                      {t("Performance Summary")}
                     </CardTitle>
                     <CardDescription>
-                      Academic performance across all terms and grades
+
+                      {t("Academic performance across all terms and grades")}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -227,7 +235,7 @@ export function LearnerJourneyDialog({
                               </div>
                               <div className="flex items-center gap-4">
                                 <div>
-                                  <p className="text-xs text-muted-foreground">Average</p>
+                                  <p className="text-xs text-muted-foreground">{t("Average")}</p>
                                   <p
                                     className={`text-lg font-bold ${getGradeColor(
                                       period.average_marks
@@ -237,13 +245,13 @@ export function LearnerJourneyDialog({
                                   </p>
                                 </div>
                                 <div>
-                                  <p className="text-xs text-muted-foreground">Subjects</p>
+                                  <p className="text-xs text-muted-foreground">{t("Subjects")}</p>
                                   <p className="text-lg font-semibold">
                                     {period.subjects_count}
                                   </p>
                                 </div>
                                 <div>
-                                  <p className="text-xs text-muted-foreground">Total Marks</p>
+                                  <p className="text-xs text-muted-foreground">{t("Total Marks")}</p>
                                   <p className="text-lg font-semibold">{period.total_marks}</p>
                                 </div>
                               </div>
@@ -264,7 +272,8 @@ export function LearnerJourneyDialog({
                 <Card className="border-orange-200 dark:border-orange-900">
                   <CardHeader>
                     <CardTitle className="text-lg text-orange-600 dark:text-orange-400">
-                      Transfer Records
+
+                      {t("Transfer Records")}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -281,7 +290,8 @@ export function LearnerJourneyDialog({
                           </div>
                           {transfer.reason && (
                             <p className="mt-2 text-sm text-muted-foreground">
-                              Reason: {transfer.reason}
+
+                              {t("Reason:")} {transfer.reason}
                             </p>
                           )}
                         </div>
@@ -293,7 +303,8 @@ export function LearnerJourneyDialog({
             </div>
           ) : (
             <div className="text-center py-12 text-muted-foreground">
-              No journey data available
+
+              {t("No journey data available")}
             </div>
           )}
         </ScrollArea>

@@ -16,8 +16,10 @@ import { useGradingScales } from "@/hooks/useGradingScales";
 import { usePerformanceFormulas } from "@/hooks/usePerformanceFormulas";
 import { LEARNER_SESSION_KEY } from "@/constants/sessionKeys";
 import { readLearnerDashboardCache, readLearnerPreload, writeLearnerDashboardCache } from "@/utils/learnerPreload";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function LearnerDashboard() {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const { learnerDetails } = useOutletContext<any>();
   const { user } = useAuth();
@@ -700,7 +702,8 @@ export default function LearnerDashboard() {
                   <SelectContent>
                     {filterOptions.length === 0 && (
                       <SelectItem value="no-released-marks" disabled className="text-sm sm:text-base">
-                        No released combinations
+
+                        {translatePage("No released combinations")}
                       </SelectItem>
                     )}
                     {filterOptions.map((option) => (
@@ -722,10 +725,10 @@ export default function LearnerDashboard() {
                   <Users className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs sm:text-sm text-muted-foreground">Learner Position</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground">{translatePage("Learner Position")}</p>
                   <div className="flex flex-row items-center justify-between gap-2 sm:gap-4">
-                    <p className="text-sm sm:text-base font-semibold">Grade Pos: {gradePositionText}</p>
-                    <p className="text-sm sm:text-base font-semibold">Stream Pos: {streamPositionText}</p>
+                    <p className="text-sm sm:text-base font-semibold">{translatePage("Grade Pos:")} {gradePositionText}</p>
+                    <p className="text-sm sm:text-base font-semibold">{translatePage("Stream Pos:")} {streamPositionText}</p>
                   </div>
                 </div>
               </div>
@@ -744,7 +747,8 @@ export default function LearnerDashboard() {
             <CardHeader className="flex flex-row items-center gap-2 p-3 sm:py-3 md:p-6 min-w-0">
               <CardTitle className="min-w-0 shrink-0 text-sm sm:text-base md:text-lg flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
                 <BarChart3 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" />
-                Performance Overview
+
+                {translatePage("Performance Overview")}
               </CardTitle>
               <CardDescription className="min-w-0 truncate text-right text-xs sm:text-sm md:text-base">
                 {selectedGradeName && displayTerm && selectedAcademicYear
@@ -764,8 +768,8 @@ export default function LearnerDashboard() {
                     <TableRow className="border-b">
                       <TableHead className="h-7 py-1 px-1 text-xs md:text-base md:px-2 md:py-2 whitespace-nowrap sticky left-0 z-20 w-28 sm:w-32 md:w-40 border-r border-border bg-background">
                         <div className="flex flex-col leading-tight">
-                          <span>Learning</span>
-                          <span>Area</span>
+                          <span>{translatePage("Learning")}</span>
+                          <span>{translatePage("Area")}</span>
                         </div>
                       </TableHead>
                       {activeExamTypes.map(et => (
@@ -775,23 +779,24 @@ export default function LearnerDashboard() {
                               {et.name}
                             </span>
                             <span className="text-sm md:text-base text-muted-foreground">
-                              x/{et.max_marks || 100}
+
+                              {translatePage("x/")}{et.max_marks || 100}
                             </span>
                           </div>
                         </TableHead>
                       ))}
-                      <TableHead className="h-7 py-1 px-0 sm:px-0 text-xs md:text-base md:px-0 md:py-2 text-center whitespace-nowrap bg-muted/40 w-[54px] sm:w-14 md:w-16">Avg</TableHead>
-                      <TableHead className="h-7 py-1 px-0 sm:px-0 text-xs md:text-base md:px-0 md:py-2 text-center whitespace-nowrap bg-muted/40 w-[54px] sm:w-14 md:w-16">Grade</TableHead>
+                      <TableHead className="h-7 py-1 px-0 sm:px-0 text-xs md:text-base md:px-0 md:py-2 text-center whitespace-nowrap bg-muted/40 w-[54px] sm:w-14 md:w-16">{translatePage("Avg")}</TableHead>
+                      <TableHead className="h-7 py-1 px-0 sm:px-0 text-xs md:text-base md:px-0 md:py-2 text-center whitespace-nowrap bg-muted/40 w-[54px] sm:w-14 md:w-16">{translatePage("Grade")}</TableHead>
                       <TableHead className="h-7 py-1 px-0 text-xs md:text-base md:px-0 md:py-2 text-center whitespace-nowrap bg-muted/40 w-[72px] md:w-20">
                         <div className="flex flex-col items-center leading-tight">
-                          <span>Pos</span>
-                          <span className="text-muted-foreground">(Stream)</span>
+                          <span>{translatePage("Pos")}</span>
+                          <span className="text-muted-foreground">{translatePage("(Stream)")}</span>
                         </div>
                       </TableHead>
                       <TableHead className="h-7 py-1 px-0 text-xs md:text-base md:px-0 md:py-2 text-center whitespace-nowrap bg-muted/40 w-[72px] md:w-20">
                         <div className="flex flex-col items-center leading-tight">
-                          <span>Pos</span>
-                          <span className="text-muted-foreground">(Grade)</span>
+                          <span>{translatePage("Pos")}</span>
+                          <span className="text-muted-foreground">{translatePage("(Grade)")}</span>
                         </div>
                       </TableHead>
                     </TableRow>
@@ -888,7 +893,8 @@ export default function LearnerDashboard() {
               <CardHeader className="flex flex-row items-center gap-2 p-3 sm:p-6 pb-2 sm:pb-4 min-w-0">
                 <CardTitle className="min-w-0 shrink-0 flex items-center gap-2 text-sm sm:text-lg whitespace-nowrap">
                   <Award className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-600 dark:text-green-300" />
-                  Top Performing
+
+                  {translatePage("Top Performing")}
                 </CardTitle>
                 <CardDescription className="min-w-0 truncate text-right text-xs sm:text-base">
                   {selectedGradeName && displayTerm && selectedAcademicYear
@@ -916,7 +922,7 @@ export default function LearnerDashboard() {
                       </div>
                     </div>
                   )) : (
-                    <p className="text-xs sm:text-sm text-muted-foreground">No data available</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground">{translatePage("No data available")}</p>
                   )}
                 </div>
               </CardContent>
@@ -926,7 +932,8 @@ export default function LearnerDashboard() {
               <CardHeader className="flex flex-row items-center gap-2 p-3 sm:p-6 pb-2 sm:pb-4 min-w-0">
                 <CardTitle className="min-w-0 shrink-0 flex items-center gap-2 text-sm sm:text-lg whitespace-nowrap">
                   <AlertCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-destructive" />
-                  Needs Improvement
+
+                  {translatePage("Needs Improvement")}
                 </CardTitle>
                 <CardDescription className="min-w-0 truncate text-right text-xs sm:text-base">
                   {selectedGradeName && displayTerm && selectedAcademicYear
@@ -954,7 +961,7 @@ export default function LearnerDashboard() {
                       </div>
                     </div>
                   )) : (
-                    <p className="text-xs sm:text-sm text-muted-foreground">No data available</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground">{translatePage("No data available")}</p>
                   )}
                 </div>
               </CardContent>
@@ -967,7 +974,7 @@ export default function LearnerDashboard() {
               <CardHeader className="flex flex-row items-center justify-between gap-3 p-3 sm:p-6 pb-2 sm:pb-4">
                 <CardTitle className="flex min-w-0 items-center gap-1.5 sm:gap-2 text-sm sm:text-base md:text-lg">
                   <TrendingUp className="h-3.5 w-3.5 flex-shrink-0 sm:h-4 sm:w-4 md:h-5 md:w-5 text-muted-foreground" />
-                  <span>Graph Overview</span>
+                  <span>{translatePage("Graph Overview")}</span>
                 </CardTitle>
                 <CardDescription className="flex-shrink-0 text-right text-xs sm:text-sm md:text-base">
                   {selectedGradeName && displayTerm && selectedAcademicYear
@@ -978,7 +985,7 @@ export default function LearnerDashboard() {
 
               <CardContent className="p-0">
                 {filteredPerformance.length === 0 ? (
-                  <p className="text-center text-muted-foreground py-8 text-sm">No performance records for selected filters</p>
+                  <p className="text-center text-muted-foreground py-8 text-sm">{translatePage("No performance records for selected filters")}</p>
                 ) : (
                   <ResponsiveContainer width="100%" height={300}>
                     <ComposedChart data={chartData} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
@@ -1054,7 +1061,7 @@ export default function LearnerDashboard() {
               <CardHeader className="flex flex-row items-center justify-between gap-3">
                 <CardTitle className="flex min-w-0 items-center gap-2 text-base">
                   <TrendingUp className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
-                  <span>Performance Over Time</span>
+                  <span>{translatePage("Performance Over Time")}</span>
                 </CardTitle>
                 <CardDescription className="flex-shrink-0 text-right text-xs sm:text-sm">
                   {selectedGradeName && displayTerm && selectedAcademicYear
@@ -1065,7 +1072,7 @@ export default function LearnerDashboard() {
 
               <CardContent className="p-0">
                 {performanceOverTime.length === 0 ? (
-                  <p className="text-center text-muted-foreground py-8 text-sm">No performance data available</p>
+                  <p className="text-center text-muted-foreground py-8 text-sm">{translatePage("No performance data available")}</p>
                 ) : (
                   <ResponsiveContainer width="100%" height={300}>
                     <ComposedChart data={performanceOverTime} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
@@ -1096,7 +1103,7 @@ export default function LearnerDashboard() {
                                 <p className="font-semibold text-sm">{data.grade}</p>
                                 <p className="text-xs">{data.term.replace('term_', 'T')} · {data.exam_type}</p>
                                 <p className="text-xs">{data.academic_year}</p>
-                                <p className="text-xs font-semibold mt-1">Average: {data.average}%</p>
+                                <p className="text-xs font-semibold mt-1">{translatePage("Average:")} {data.average}%</p>
                                 {data.classAverage != null && (
                                   <p className="text-xs text-muted-foreground">{classLabel}: {data.classAverage}%</p>
                                 )}
@@ -1141,9 +1148,10 @@ export default function LearnerDashboard() {
           <Card className="w-full max-w-2xl border-dashed">
             <CardContent className="py-12 text-center">
               <BarChart3 className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
-              <p className="font-semibold">No marks found</p>
+              <p className="font-semibold">{translatePage("No marks found")}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                No marks are available for the selected grade, term, and exam.
+
+                {translatePage("No marks are available for the selected grade, term, and exam.")}
               </p>
             </CardContent>
           </Card>

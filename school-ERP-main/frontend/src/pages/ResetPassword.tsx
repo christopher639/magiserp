@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { School, Loader2, ArrowLeft, KeyRound, Eye, EyeOff, CheckCircle2, Phone, Mail, RefreshCw, Lock, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface LocationState {
   identifier: string;
@@ -23,6 +24,7 @@ interface LocationState {
 }
 
 export default function ResetPassword() {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const { schoolInfo, loading: schoolLoading } = usePublicSchoolInfo();
@@ -91,7 +93,7 @@ export default function ResetPassword() {
         setRemainingTime(300);
         setOtpValue("");
         toast({ 
-          title: "OTP Resent", 
+          title: translatePage("OTP Resent"),
           description: response.data.message || "New verification code sent" 
         });
       } else {
@@ -99,7 +101,7 @@ export default function ResetPassword() {
       }
     } catch (error: any) {
       toast({ 
-        title: "Error", 
+        title: translatePage("Error"),
         description: error.message || "Failed to resend OTP",
         variant: "destructive" 
       });
@@ -111,8 +113,8 @@ export default function ResetPassword() {
   const handleVerifyOtp = async () => {
     if (otpValue.length !== 6) {
       toast({ 
-        title: "Error", 
-        description: "Please enter the complete 6-digit code",
+        title: translatePage("Error"),
+        description: translatePage("Please enter the complete 6-digit code"),
         variant: "destructive" 
       });
       return;
@@ -120,15 +122,15 @@ export default function ResetPassword() {
     
     if (remainingTime <= 0) {
       toast({ 
-        title: "Code Expired", 
-        description: "Your verification code has expired. Please request a new one.",
+        title: translatePage("Code Expired"),
+        description: translatePage("Your verification code has expired. Please request a new one."),
         variant: "destructive" 
       });
       return;
     }
     
     setStep("password");
-    toast({ title: "Verified", description: "Please set your new password" });
+    toast({ title: translatePage("Verified"), description: translatePage("Please set your new password") });
   };
 
   const validatePassword = (password: string): { valid: boolean; message: string } => {
@@ -141,17 +143,17 @@ export default function ResetPassword() {
   const handleResetPassword = async () => {
     const validation = validatePassword(newPassword);
     if (!validation.valid) {
-      toast({ title: "Error", description: validation.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: validation.message, variant: "destructive" });
       return;
     }
     
     if (newPassword !== confirmPassword) {
-      toast({ title: "Error", description: "Passwords do not match", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Passwords do not match"), variant: "destructive" });
       return;
     }
     
     if (!pendingData?.userId || !pendingData?.userType) {
-      toast({ title: "Error", description: "Session expired. Please start over.", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Session expired. Please start over."), variant: "destructive" });
       navigate("/forgot-password", { replace: true });
       return;
     }
@@ -176,15 +178,15 @@ export default function ResetPassword() {
       if (response.data?.success) {
         setStep("success");
         toast({ 
-          title: "Password Reset Successful", 
-          description: "You can now log in with your new password" 
+          title: translatePage("Password Reset Successful"),
+          description: translatePage("You can now log in with your new password")
         });
       } else {
         throw new Error(response.data?.message || "Failed to reset password");
       }
     } catch (error: any) {
       toast({ 
-        title: "Error", 
+        title: translatePage("Error"),
         description: error.message || "Failed to reset password",
         variant: "destructive" 
       });
@@ -198,7 +200,7 @@ export default function ResetPassword() {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-muted-foreground">{translatePage("Loading...")}</p>
         </div>
       </div>
     );
@@ -214,7 +216,7 @@ export default function ResetPassword() {
               <div className="h-16 w-16 rounded-full overflow-hidden ring-2 ring-primary/20">
                 <img 
                   src={schoolInfo.logo_url} 
-                  alt="School Logo" 
+                  alt={translatePage("School Logo")}
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -236,9 +238,10 @@ export default function ResetPassword() {
                 <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
                   <ShieldCheck className="h-6 w-6 text-primary" />
                 </div>
-                <CardTitle className="text-xl">Verify Your Identity</CardTitle>
+                <CardTitle className="text-xl">{translatePage("Verify Your Identity")}</CardTitle>
                 <CardDescription className="text-sm">
-                  Enter the verification code sent to you
+
+                  {translatePage("Enter the verification code sent to you")}
                 </CardDescription>
                 
                 {/* Delivery Methods */}
@@ -278,13 +281,14 @@ export default function ResetPassword() {
                 <div className="text-center">
                   {remainingTime > 0 ? (
                     <p className="text-sm text-muted-foreground">
-                      Code expires in{" "}
+
+                      {translatePage("Code expires in")}{" "}
                       <span className={`font-mono font-semibold ${remainingTime <= 60 ? "text-destructive" : "text-foreground"}`}>
                         {formatTime(remainingTime)}
                       </span>
                     </p>
                   ) : (
-                    <p className="text-sm text-destructive font-medium">Code expired</p>
+                    <p className="text-sm text-destructive font-medium">{translatePage("Code expired")}</p>
                   )}
                 </div>
                 
@@ -293,7 +297,8 @@ export default function ResetPassword() {
                   className="w-full h-11 rounded-lg font-semibold"
                   disabled={otpValue.length !== 6 || remainingTime <= 0}
                 >
-                  Verify Code
+
+                  {translatePage("Verify Code")}
                 </Button>
                 
                 {/* Resend */}
@@ -308,12 +313,14 @@ export default function ResetPassword() {
                     {isResending ? (
                       <>
                         <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                        Resending...
+
+                        {translatePage("Resending...")}
                       </>
                     ) : (
                       <>
                         <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                        Resend Code
+
+                        {translatePage("Resend Code")}
                       </>
                     )}
                   </Button>
@@ -325,7 +332,8 @@ export default function ResetPassword() {
                     className="inline-flex items-center text-sm text-primary hover:underline"
                   >
                     <ArrowLeft className="mr-1.5 h-4 w-4" />
-                    Try different identifier
+
+                    {translatePage("Try different identifier")}
                   </Link>
                 </div>
               </CardContent>
@@ -338,16 +346,18 @@ export default function ResetPassword() {
                 <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
                   <Lock className="h-6 w-6 text-primary" />
                 </div>
-                <CardTitle className="text-xl">Set New Password</CardTitle>
+                <CardTitle className="text-xl">{translatePage("Set New Password")}</CardTitle>
                 <CardDescription className="text-sm">
-                  Create a strong password for your account
+
+                  {translatePage("Create a strong password for your account")}
                 </CardDescription>
               </CardHeader>
               
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="new-password" className="text-sm font-medium">
-                    New Password
+
+                    {translatePage("New Password")}
                   </Label>
                   <div className="relative">
                     <Input
@@ -356,7 +366,7 @@ export default function ResetPassword() {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       className="h-11 rounded-lg pr-10"
-                      placeholder="Enter new password"
+                      placeholder={translatePage("Enter new password")}
                       disabled={isSubmitting}
                     />
                     <button
@@ -371,7 +381,8 @@ export default function ResetPassword() {
                 
                 <div className="space-y-2">
                   <Label htmlFor="confirm-password" className="text-sm font-medium">
-                    Confirm Password
+
+                    {translatePage("Confirm Password")}
                   </Label>
                   <div className="relative">
                     <Input
@@ -380,7 +391,7 @@ export default function ResetPassword() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       className="h-11 rounded-lg pr-10"
-                      placeholder="Confirm new password"
+                      placeholder={translatePage("Confirm new password")}
                       disabled={isSubmitting}
                     />
                     <button
@@ -395,15 +406,17 @@ export default function ResetPassword() {
                 
                 {/* Password Requirements */}
                 <div className="bg-muted/50 rounded-lg p-3">
-                  <p className="text-xs font-medium text-muted-foreground mb-1.5">Password requirements:</p>
+                  <p className="text-xs font-medium text-muted-foreground mb-1.5">{translatePage("Password requirements:")}</p>
                   <ul className="text-xs text-muted-foreground space-y-0.5">
                     <li className={`flex items-center gap-1.5 ${newPassword.length >= 6 ? "text-green-600" : ""}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${newPassword.length >= 6 ? "bg-green-600" : "bg-muted-foreground/40"}`}></span>
-                      At least 6 characters
+
+                      {translatePage("At least 6 characters")}
                     </li>
                     <li className={`flex items-center gap-1.5 ${newPassword && newPassword === confirmPassword ? "text-green-600" : ""}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${newPassword && newPassword === confirmPassword ? "bg-green-600" : "bg-muted-foreground/40"}`}></span>
-                      Passwords match
+
+                      {translatePage("Passwords match")}
                     </li>
                   </ul>
                 </div>
@@ -416,12 +429,14 @@ export default function ResetPassword() {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Resetting Password...
+
+                      {translatePage("Resetting Password...")}
                     </>
                   ) : (
                     <>
                       <KeyRound className="mr-2 h-4 w-4" />
-                      Reset Password
+
+                      {translatePage("Reset Password")}
                     </>
                   )}
                 </Button>
@@ -435,15 +450,16 @@ export default function ResetPassword() {
                 <div className="mx-auto w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-4">
                   <CheckCircle2 className="h-8 w-8 text-green-600" />
                 </div>
-                <CardTitle className="text-xl text-green-600">Password Reset Successful!</CardTitle>
+                <CardTitle className="text-xl text-green-600">{translatePage("Password Reset Successful!")}</CardTitle>
                 <CardDescription className="text-sm">
-                  Your password has been successfully reset. You can now log in with your new password.
+
+                  {translatePage("Your password has been successfully reset. You can now log in with your new password.")}
                 </CardDescription>
               </CardHeader>
               
               <CardContent className="space-y-4">
                 <div className="bg-muted/50 rounded-lg p-4 text-center text-sm text-muted-foreground">
-                  <p>A confirmation has been sent to your registered phone number and email address.</p>
+                  <p>{translatePage("A confirmation has been sent to your registered phone number and email address.")}</p>
                 </div>
                 
                 <Button
@@ -451,7 +467,8 @@ export default function ResetPassword() {
                   className="w-full h-11 rounded-lg font-semibold"
                 >
                   <ArrowLeft className="mr-2 h-4 w-4" />
-                  Go to Sign In
+
+                  {translatePage("Go to Sign In")}
                 </Button>
               </CardContent>
             </>

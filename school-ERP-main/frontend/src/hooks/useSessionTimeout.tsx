@@ -2,6 +2,7 @@ import { useEffect, useRef, useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useOptionalAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const TIMEOUT_DURATION = 10 * 60 * 1000; // 10 minutes of inactivity
 const WARNING_BEFORE_TIMEOUT = 1 * 60 * 1000; // Show warning 1 minute before timeout
@@ -23,6 +24,7 @@ const writeLastActivity = (ts: number) => {
 };
 
 export function useSessionTimeout() {
+  const { t } = useLanguage();
   const auth = useOptionalAuth();
   const user = auth?.user ?? null;
   const logout = auth?.logout ?? (async () => {});
@@ -46,8 +48,8 @@ export function useSessionTimeout() {
     localStorage.removeItem(LAST_ACTIVITY_KEY);
     await logout();
     toast({
-      title: "Session Expired",
-      description: "You have been logged out due to inactivity.",
+      title: t("Session Expired"),
+      description: t("You have been logged out due to inactivity."),
       variant: "destructive",
     });
     navigate("/auth");

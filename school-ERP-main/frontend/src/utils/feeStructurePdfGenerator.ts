@@ -1,6 +1,12 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { format } from "date-fns";
+import { translate } from "@/i18n/translations";
+
+const utilityT = (text: string) =>
+  typeof window !== "undefined" && localStorage.getItem("preferred_language") === "ar"
+    ? translate(text, "ar")
+    : text;
 
 interface FeeStructureItem {
   id: string;
@@ -88,15 +94,15 @@ export async function generateFeeStructurePDF(
   yPos += 5;
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
-  doc.text("FEE STRUCTURE", pageWidth / 2, yPos, { align: "center" });
+  doc.text(utilityT("FEE STRUCTURE"), pageWidth / 2, yPos, { align: "center" });
   yPos += 7;
 
   // Subtitle with academic year and grade
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
-  let subtitle = `Academic Year: ${academicYear}`;
+  let subtitle = `${utilityT("Academic Year")}: ${academicYear}`;
   if (gradeName) {
-    subtitle += ` | Grade: ${gradeName}`;
+    subtitle += ` | ${utilityT("Grade")}: ${gradeName}`;
   }
   doc.text(subtitle, pageWidth / 2, yPos, { align: "center" });
   yPos += 10;
@@ -125,7 +131,7 @@ export async function generateFeeStructurePDF(
   doc.setFont("helvetica", "bold");
 
   const headerHeight = 8;
-  ["TERM 1", "TERM 2", "TERM 3"].forEach((term, idx) => {
+  [utilityT("TERM 1"), utilityT("TERM 2"), utilityT("TERM 3")].forEach((term, idx) => {
     doc.rect(colX[idx], yPos, colWidth, headerHeight, "F");
     doc.text(term, colX[idx] + colWidth / 2, yPos + 5.5, { align: "center" });
   });
@@ -143,7 +149,7 @@ export async function generateFeeStructurePDF(
         });
       } else {
         items.push({
-          name: s.category?.name || s.description || "Tuition Fee",
+          name: s.category?.name || s.description || utilityT("Tuition Fee"),
           amount: Number(s.amount),
         });
       }

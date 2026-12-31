@@ -6,10 +6,12 @@ import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Search } from "lucide-react";
 import { usePublicSchoolInfo } from "@/hooks/usePublicSchoolInfo";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 let feeStructuresCache: { structures: any[]; academicYear: string } | null = null;
 
 export default function LearnerFeeStructures() {
+  const { t: translatePage } = useLanguage();
   const { toast } = useToast();
   const { schoolInfo } = usePublicSchoolInfo();
   const { learnerDetails } = useOutletContext<any>();
@@ -76,7 +78,7 @@ export default function LearnerFeeStructures() {
       feeStructuresCache = { structures: structuresData || [], academicYear: periodData?.academic_year || "" };
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -162,7 +164,7 @@ export default function LearnerFeeStructures() {
             {/* Document header */}
             <div className="flex items-center gap-2 border-b border-border pb-3 mb-4">
               {schoolInfo?.logo_url && (
-                <img src={schoolInfo.logo_url} alt="School logo" className="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0" />
+                <img src={schoolInfo.logo_url} alt={translatePage("School logo")} className="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0" />
               )}
               <div className="min-w-0 text-left">
                 <h2 className="text-base sm:text-lg md:text-xl font-bold uppercase tracking-wide truncate">{schoolInfo?.school_name || "School"}</h2>
@@ -171,7 +173,7 @@ export default function LearnerFeeStructures() {
                     {[schoolInfo?.address, schoolInfo?.phone, schoolInfo?.email].filter(Boolean).join(" | ")}
                   </p>
                 )}
-                <h3 className="text-sm sm:text-base font-bold uppercase tracking-wide mt-1">Fee Structure</h3>
+                <h3 className="text-sm sm:text-base font-bold uppercase tracking-wide mt-1">{translatePage("Fee Structure")}</h3>
               </div>
             </div>
 
@@ -180,11 +182,11 @@ export default function LearnerFeeStructures() {
               <table className="w-full border-collapse text-xs md:text-sm min-w-[520px]">
                 <thead>
                   <tr className="bg-muted">
-                    <th className="border border-border px-2 py-2 text-left font-semibold">Fee Item</th>
-                    <th className="border border-border px-2 py-2 text-right font-semibold">Term 1</th>
-                    <th className="border border-border px-2 py-2 text-right font-semibold">Term 2</th>
-                    <th className="border border-border px-2 py-2 text-right font-semibold">Term 3</th>
-                    <th className="border border-border px-2 py-2 text-right font-semibold">Total</th>
+                    <th className="border border-border px-2 py-2 text-left font-semibold">{translatePage("Fee Item")}</th>
+                    <th className="border border-border px-2 py-2 text-right font-semibold">{translatePage("Term 1")}</th>
+                    <th className="border border-border px-2 py-2 text-right font-semibold">{translatePage("Term 2")}</th>
+                    <th className="border border-border px-2 py-2 text-right font-semibold">{translatePage("Term 3")}</th>
+                    <th className="border border-border px-2 py-2 text-right font-semibold">{translatePage("Total")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -197,24 +199,27 @@ export default function LearnerFeeStructures() {
                         </td>
                       ))}
                       <td className="border border-border px-2 py-1.5 text-right font-medium whitespace-nowrap">
-                        KES {row.total.toLocaleString()}
+
+                        {translatePage("KES")} {row.total.toLocaleString()}
                       </td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
                   <tr className="bg-muted font-semibold">
-                    <td className="border border-border px-2 py-2">Total</td>
+                    <td className="border border-border px-2 py-2">{translatePage("Total")}</td>
                     {(["term_1", "term_2", "term_3"] as const).map((term) => {
                       const termTotal = documentRows.reduce((sum, row) => sum + (row.terms[term] || 0), 0);
                       return (
                         <td key={term} className="border border-border px-2 py-2 text-right whitespace-nowrap">
-                          KES {termTotal.toLocaleString()}
+
+                          {translatePage("KES")} {termTotal.toLocaleString()}
                         </td>
                       );
                     })}
                     <td className="border border-border px-2 py-2 text-right whitespace-nowrap">
-                      KES {grandTotal.toLocaleString()}
+
+                      {translatePage("KES")} {grandTotal.toLocaleString()}
                     </td>
                   </tr>
                 </tfoot>
@@ -222,7 +227,8 @@ export default function LearnerFeeStructures() {
             </div>
 
             <p className="text-xs text-muted-foreground mt-4 italic">
-              All amounts are in Kenyan Shillings (KES).
+
+              {translatePage("All amounts are in Kenyan Shillings (KES).")}
             </p>
             </div>
           </CardContent>
@@ -232,9 +238,10 @@ export default function LearnerFeeStructures() {
           <CardContent className="py-12">
             <div className="text-center">
               <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No fee structures found</h3>
+              <h3 className="text-lg font-semibold mb-2">{translatePage("No fee structures found")}</h3>
               <p className="text-muted-foreground">
-                Try adjusting your filters to see more results
+
+                {translatePage("Try adjusting your filters to see more results")}
               </p>
             </div>
           </CardContent>

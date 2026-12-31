@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface OtherPaymentCategory {
   id: string;
@@ -34,6 +35,7 @@ export interface LearnerOtherPayment {
 }
 
 export function useOtherPaymentCategories() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -75,11 +77,11 @@ export function useOtherPaymentCategories() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["otherPaymentCategories"] });
-      toast({ title: "Success", description: "Payment category created successfully" });
+      toast({ title: t("Success"), description: t("Payment category created successfully") });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message.includes("duplicate")
           ? "A category with this name already exists"
           : error.message,
@@ -111,10 +113,10 @@ export function useOtherPaymentCategories() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["otherPaymentCategories"] });
-      toast({ title: "Success", description: "Payment category updated successfully" });
+      toast({ title: t("Success"), description: t("Payment category updated successfully") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -125,10 +127,10 @@ export function useOtherPaymentCategories() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["otherPaymentCategories"] });
-      toast({ title: "Success", description: "Payment category deleted successfully" });
+      toast({ title: t("Success"), description: t("Payment category deleted successfully") });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -165,7 +167,7 @@ export function useOtherPaymentCategories() {
       queryClient.invalidateQueries({ queryKey: ["otherPaymentCategories"] });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -252,7 +254,7 @@ export function useLearnerOtherPayments(learnerId?: string, academicYear?: strin
     },
     onError: (error: any) => {
       if (!error.message.includes("duplicate")) {
-        toast({ title: "Error", description: error.message, variant: "destructive" });
+        toast({ title: t("Error"), description: error.message, variant: "destructive" });
       }
     },
   });
@@ -279,7 +281,7 @@ export function useLearnerOtherPayments(learnerId?: string, academicYear?: strin
       queryClient.invalidateQueries({ queryKey: ["learnerOtherPayments"] });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     },
   });
 

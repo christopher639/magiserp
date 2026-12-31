@@ -20,8 +20,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Send, Mail, MessageSquare, Clock, CheckCircle2, XCircle, Inbox, Eye, Phone, User, BarChart3, Timer, Play, RefreshCw, Reply, EyeOff, FileText, Search, Loader2 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Communication() {
+  const { t: translatePage } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { grades } = useGrades();
@@ -210,8 +212,8 @@ export default function Communication() {
   const handleSendReply = async () => {
     if (!selectedContactMessage || !replyMessage.trim()) {
       toast({
-        title: "Error",
-        description: "Please enter a reply message",
+        title: translatePage("Error"),
+        description: translatePage("Please enter a reply message"),
         variant: "destructive",
       });
       return;
@@ -238,7 +240,7 @@ export default function Communication() {
           .eq("id", selectedContactMessage.id);
         
         toast({
-          title: "Success",
+          title: translatePage("Success"),
           description: result.message,
         });
         setReplyDialogOpen(false);
@@ -247,7 +249,7 @@ export default function Communication() {
         queryClient.invalidateQueries({ queryKey: ["contact-messages"] });
       } else {
         toast({
-          title: "Error",
+          title: translatePage("Error"),
           description: result.error || "Failed to send reply",
           variant: "destructive",
         });
@@ -255,7 +257,7 @@ export default function Communication() {
     } catch (error: any) {
       console.error("Error sending reply:", error);
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message || "Failed to send reply",
         variant: "destructive",
       });
@@ -302,13 +304,13 @@ export default function Communication() {
 
       await refetchAutomation();
       toast({
-        title: "Success",
-        description: "Automation settings saved successfully",
+        title: translatePage("Success"),
+        description: translatePage("Automation settings saved successfully"),
       });
     } catch (error: any) {
       console.error("Error saving automation settings:", error);
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message || "Failed to save automation settings",
         variant: "destructive",
       });
@@ -331,19 +333,19 @@ export default function Communication() {
 
       if (result.success) {
         toast({
-          title: "Success",
+          title: translatePage("Success"),
           description: result.message,
         });
       } else {
         toast({
-          title: "Notice",
+          title: translatePage("Notice"),
           description: result.message || "No reminders sent",
         });
       }
     } catch (error: any) {
       console.error("Error running automation:", error);
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message || "Failed to run automation",
         variant: "destructive",
       });
@@ -392,13 +394,13 @@ export default function Communication() {
     e.preventDefault();
     
     if (!formData.message.trim()) {
-      toast({ title: "Error", description: "Please enter a message", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please enter a message"), variant: "destructive" });
       return;
     }
 
     const parsedPhones = specificPhone.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
     if (formData.recipientType === "specific_number" && parsedPhones.length === 0) {
-      toast({ title: "Error", description: "Please enter at least one phone number", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please enter at least one phone number"), variant: "destructive" });
       return;
     }
 
@@ -406,37 +408,37 @@ export default function Communication() {
     const parsedEmails = specificEmail.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
     if (formData.recipientType === "specific_email") {
       if (parsedEmails.length === 0) {
-        toast({ title: "Error", description: "Please enter at least one email address", variant: "destructive" });
+        toast({ title: translatePage("Error"), description: translatePage("Please enter at least one email address"), variant: "destructive" });
         return;
       }
       const invalid = parsedEmails.filter(e => !emailRegex.test(e));
       if (invalid.length > 0) {
-        toast({ title: "Error", description: `Invalid email: ${invalid.join(", ")}`, variant: "destructive" });
+        toast({ title: translatePage("Error"), description: `Invalid email: ${invalid.join(", ")}`, variant: "destructive" });
         return;
       }
       if (formData.messageType === "sms") {
-        toast({ title: "Error", description: "Specific Email recipients require Email or Both message type", variant: "destructive" });
+        toast({ title: translatePage("Error"), description: translatePage("Specific Email recipients require Email or Both message type"), variant: "destructive" });
         return;
       }
     }
 
     if (formData.recipientType === "specific_parent" && !selectedParent) {
-      toast({ title: "Error", description: "Please select a parent/learner", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please select a parent/learner"), variant: "destructive" });
       return;
     }
 
     if (formData.recipientType === "specific_teacher" && !selectedTeacher) {
-      toast({ title: "Error", description: "Please select a teacher", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please select a teacher"), variant: "destructive" });
       return;
     }
 
     if ((formData.recipientType === "grade" || formData.recipientType === "stream") && !formData.gradeId) {
-      toast({ title: "Error", description: "Please select a grade", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please select a grade"), variant: "destructive" });
       return;
     }
 
     if (formData.recipientType === "stream" && !formData.streamId) {
-      toast({ title: "Error", description: "Please select a stream", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please select a stream"), variant: "destructive" });
       return;
     }
 
@@ -535,7 +537,7 @@ export default function Communication() {
       if (formData.messageType === "sms" || formData.messageType === "both") messageTypes.push("SMS");
       
       toast({
-        title: "Success",
+        title: translatePage("Success"),
         description: `${messageTypes.join(" and ")} sent to ${recipientLabel}.`,
       });
 
@@ -549,7 +551,7 @@ export default function Communication() {
       setTeacherSearchTerm("");
       setTeacherSearchResults([]);
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -622,8 +624,8 @@ export default function Communication() {
     } catch (error: any) {
       console.error("Search error:", error);
       toast({
-        title: "Error",
-        description: "Failed to search learners",
+        title: translatePage("Error"),
+        description: translatePage("Failed to search learners"),
         variant: "destructive",
       });
     } finally {
@@ -658,8 +660,8 @@ export default function Communication() {
   const handleSendReportCard = async () => {
     if (!selectedLearner) {
       toast({
-        title: "Error",
-        description: "Please select a learner",
+        title: translatePage("Error"),
+        description: translatePage("Please select a learner"),
         variant: "destructive",
       });
       return;
@@ -667,8 +669,8 @@ export default function Communication() {
 
     if (!reportCardForm.academicYear) {
       toast({
-        title: "Error",
-        description: "Please select an academic year",
+        title: translatePage("Error"),
+        description: translatePage("Please select an academic year"),
         variant: "destructive",
       });
       return;
@@ -676,8 +678,8 @@ export default function Communication() {
 
     if (!reportCardForm.recipientEmail) {
       toast({
-        title: "Error",
-        description: "Please enter a recipient email address",
+        title: translatePage("Error"),
+        description: translatePage("Please enter a recipient email address"),
         variant: "destructive",
       });
       return;
@@ -701,7 +703,7 @@ export default function Communication() {
 
       if (result.success) {
         toast({
-          title: "Success",
+          title: translatePage("Success"),
           description: result.message,
         });
         // Reset form
@@ -714,7 +716,7 @@ export default function Communication() {
         });
       } else {
         toast({
-          title: "Error",
+          title: translatePage("Error"),
           description: result.message || "Failed to send report card",
           variant: "destructive",
         });
@@ -722,7 +724,7 @@ export default function Communication() {
     } catch (error: any) {
       console.error("Error sending report card:", error);
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message || "Failed to send report card email",
         variant: "destructive",
       });
@@ -763,16 +765,16 @@ export default function Communication() {
     <DashboardLayout>
       <div className="space-y-4 sm:space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-foreground">Communication</h1>
-          <p className="text-sm text-muted-foreground">Manage messages and send bulk communications</p>
+          <h1 className="text-xl font-bold text-foreground">{translatePage("Communication")}</h1>
+          <p className="text-sm text-muted-foreground">{translatePage("Manage messages and send bulk communications")}</p>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 lg:h-[calc(100vh-12rem)]">
             <Card className="lg:w-52 xl:w-56 shrink-0 lg:sticky lg:top-2 lg:self-start">
               <CardHeader className="p-4 pb-2">
-                <CardTitle className="text-base">Communication</CardTitle>
-                <CardDescription className="text-xs">Quick navigation</CardDescription>
+                <CardTitle className="text-base">{translatePage("Communication")}</CardTitle>
+                <CardDescription className="text-xs">{translatePage("Quick navigation")}</CardDescription>
               </CardHeader>
               <CardContent className="p-3 pt-0 space-y-3">
                 <div className="relative">
@@ -780,7 +782,7 @@ export default function Communication() {
                   <Input
                     value={sectionSearch}
                     onChange={(e) => setSectionSearch(e.target.value)}
-                    placeholder="Search section..."
+                    placeholder={translatePage("Search section...")}
                     className="pl-9 h-9"
                   />
                 </div>
@@ -816,7 +818,7 @@ export default function Communication() {
                     </button>
                   ))}
                   {filteredNav.length === 0 && (
-                    <p className="text-xs text-muted-foreground px-2 py-1">No sections found</p>
+                    <p className="text-xs text-muted-foreground px-2 py-1">{translatePage("No sections found")}</p>
                   )}
                 </nav>
               </CardContent>
@@ -826,8 +828,8 @@ export default function Communication() {
           <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto whitespace-nowrap lg:hidden">
             <TabsTrigger value="inbox" className="gap-2">
               <Inbox className="h-4 w-4" />
-              <span className="hidden sm:inline">Visitor Inquiries</span>
-              <span className="sm:hidden">Inquiries</span>
+              <span className="hidden sm:inline">{translatePage("Visitor Inquiries")}</span>
+              <span className="sm:hidden">{translatePage("Inquiries")}</span>
               {unreadCount > 0 && (
                 <Badge variant="destructive" className="ml-1 h-5 min-w-5 text-xs">
                   {unreadCount}
@@ -836,28 +838,29 @@ export default function Communication() {
             </TabsTrigger>
             <TabsTrigger value="send" className="gap-2">
               <Send className="h-4 w-4" />
-              <span className="hidden sm:inline">Send Bulk Message</span>
-              <span className="sm:hidden">Bulk SMS</span>
+              <span className="hidden sm:inline">{translatePage("Send Bulk Message")}</span>
+              <span className="sm:hidden">{translatePage("Bulk SMS")}</span>
             </TabsTrigger>
             <TabsTrigger value="sent-messages" className="gap-2">
               <Clock className="h-4 w-4" />
-              <span className="hidden sm:inline">Sent Messages</span>
-              <span className="sm:hidden">Sent</span>
+              <span className="hidden sm:inline">{translatePage("Sent Messages")}</span>
+              <span className="sm:hidden">{translatePage("Sent")}</span>
             </TabsTrigger>
             <TabsTrigger value="automation" className="gap-2">
               <Timer className="h-4 w-4" />
-              <span className="hidden sm:inline">Fee Automation</span>
-              <span className="sm:hidden">Auto</span>
+              <span className="hidden sm:inline">{translatePage("Fee Automation")}</span>
+              <span className="sm:hidden">{translatePage("Auto")}</span>
               {automationSettings?.is_enabled && (
                 <Badge className="ml-1 h-5 min-w-5 text-xs bg-primary">
-                  On
+
+                  {translatePage("On")}
                 </Badge>
               )}
             </TabsTrigger>
             <TabsTrigger value="report-card" className="gap-2">
               <FileText className="h-4 w-4" />
-              <span className="hidden sm:inline">Report Card Email</span>
-              <span className="sm:hidden">Report</span>
+              <span className="hidden sm:inline">{translatePage("Report Card Email")}</span>
+              <span className="sm:hidden">{translatePage("Report")}</span>
             </TabsTrigger>
           </TabsList>
 
@@ -869,10 +872,12 @@ export default function Communication() {
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       <Inbox className="h-5 w-5" />
-                      Messages from Website Visitors
+
+                      {translatePage("Messages from Website Visitors")}
                     </CardTitle>
                     <CardDescription>
-                      Contact form submissions from your public website
+
+                      {translatePage("Contact form submissions from your public website")}
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
@@ -885,12 +890,14 @@ export default function Communication() {
                       {showRepliedMessages ? (
                         <>
                           <EyeOff className="h-4 w-4" />
-                          Hide Replied
+
+                          {translatePage("Hide Replied")}
                         </>
                       ) : (
                         <>
                           <Eye className="h-4 w-4" />
-                          Show Replied
+
+                          {translatePage("Show Replied")}
                         </>
                       )}
                     </Button>
@@ -899,14 +906,16 @@ export default function Communication() {
               </CardHeader>
               <CardContent>
                 {contactLoading ? (
-                  <div className="text-sm text-muted-foreground py-8 text-center">Loading messages...</div>
+                  <div className="text-sm text-muted-foreground py-8 text-center">{translatePage("Loading messages...")}</div>
                 ) : !contactMessages || contactMessages.length === 0 ? (
                   <div className="text-sm text-muted-foreground py-8 text-center">
-                    No messages yet. Visitor inquiries from the website will appear here.
+
+                    {translatePage("No messages yet. Visitor inquiries from the website will appear here.")}
                   </div>
                 ) : filteredContactMessages.length === 0 ? (
                   <div className="text-sm text-muted-foreground py-8 text-center">
-                    All messages have been replied. Click "Show Replied" to view them.
+
+                    {translatePage("All messages have been replied. Click \"Show Replied\" to view them.")}
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -923,9 +932,9 @@ export default function Communication() {
                               <User className="h-4 w-4 text-muted-foreground" />
                               <span className="font-semibold text-foreground">{msg.name}</span>
                               {!msg.is_read ? (
-                                <Badge variant="default" className="text-xs">New</Badge>
+                                <Badge variant="default" className="text-xs">{translatePage("New")}</Badge>
                               ) : (
-                                <Badge variant="secondary" className="text-xs">Replied</Badge>
+                                <Badge variant="secondary" className="text-xs">{translatePage("Replied")}</Badge>
                               )}
                             </div>
                             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground mb-2">
@@ -955,7 +964,8 @@ export default function Communication() {
                           </div>
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          Received: {format(new Date(msg.created_at), "PPpp")}
+
+                          {translatePage("Received:")} {format(new Date(msg.created_at), "PPpp")}
                         </div>
                       </div>
                     ))}
@@ -976,24 +986,26 @@ export default function Communication() {
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2">
                     <Reply className="h-5 w-5" />
-                    Reply to {selectedContactMessage?.name}
+
+                    {translatePage("Reply to")} {selectedContactMessage?.name}
                   </DialogTitle>
                   <DialogDescription>
-                    Your reply will be sent via {selectedContactMessage?.phone ? "SMS" : ""}{selectedContactMessage?.phone && selectedContactMessage?.email ? " and " : ""}{selectedContactMessage?.email ? "email" : ""}
+
+                    {translatePage("Your reply will be sent via")} {selectedContactMessage?.phone ? "SMS" : ""}{selectedContactMessage?.phone && selectedContactMessage?.email ? " and " : ""}{selectedContactMessage?.email ? "email" : ""}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 pt-2">
                   <div className="p-3 bg-muted rounded-lg">
-                    <p className="text-sm text-muted-foreground mb-1">Original message:</p>
+                    <p className="text-sm text-muted-foreground mb-1">{translatePage("Original message:")}</p>
                     <p className="text-sm">{selectedContactMessage?.message}</p>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="reply">Your Reply *</Label>
+                    <Label htmlFor="reply">{translatePage("Your Reply *")}</Label>
                     <Textarea
                       id="reply"
                       value={replyMessage}
                       onChange={(e) => setReplyMessage(e.target.value)}
-                      placeholder="Type your reply here..."
+                      placeholder={translatePage("Type your reply here...")}
                       rows={4}
                     />
                   </div>
@@ -1008,7 +1020,8 @@ export default function Communication() {
                       ) : (
                         <Send className="h-4 w-4" />
                       )}
-                      Send Reply
+
+                      {translatePage("Send Reply")}
                     </Button>
                     <Button
                       variant="outline"
@@ -1018,7 +1031,8 @@ export default function Communication() {
                         setReplyMessage("");
                       }}
                     >
-                      Cancel
+
+                      {translatePage("Cancel")}
                     </Button>
                   </div>
                 </div>
@@ -1032,32 +1046,33 @@ export default function Communication() {
               <div className="lg:col-span-3">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Send Bulk Message</CardTitle>
+                    <CardTitle>{translatePage("Send Bulk Message")}</CardTitle>
                     <CardDescription>
-                      Send messages via SMS, email, or both to parents, guardians, or teachers
+
+                      {translatePage("Send messages via SMS, email, or both to parents, guardians, or teachers")}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <form onSubmit={handleSend} className="space-y-6">
                       <div className="space-y-3">
-                        <Label>Message Type *</Label>
+                        <Label>{translatePage("Message Type *")}</Label>
                         <Select
                           value={formData.messageType}
                           onValueChange={(value) => setFormData({ ...formData, messageType: value })}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Select message type" />
+                            <SelectValue placeholder={translatePage("Select message type")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="sms">SMS Only</SelectItem>
-                            <SelectItem value="both">Both SMS & Email</SelectItem>
-                            <SelectItem value="email">Email Only</SelectItem>
+                            <SelectItem value="sms">{translatePage("SMS Only")}</SelectItem>
+                            <SelectItem value="both">{translatePage("Both SMS & Email")}</SelectItem>
+                            <SelectItem value="email">{translatePage("Email Only")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
 
                       <div className="space-y-3">
-                        <Label>Send To *</Label>
+                        <Label>{translatePage("Send To *")}</Label>
                         <Select
                           value={formData.recipientType}
                           onValueChange={(value) => {
@@ -1065,26 +1080,26 @@ export default function Communication() {
                           }}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Select recipients" />
+                            <SelectValue placeholder={translatePage("Select recipients")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="all_parents">All Parents (Whole School)</SelectItem>
-                            <SelectItem value="grade">Parents of Specific Grade</SelectItem>
-                            <SelectItem value="stream">Parents of Specific Stream</SelectItem>
-                            <SelectItem value="all_teachers">All Teachers</SelectItem>
+                            <SelectItem value="all_parents">{translatePage("All Parents (Whole School)")}</SelectItem>
+                            <SelectItem value="grade">{translatePage("Parents of Specific Grade")}</SelectItem>
+                            <SelectItem value="stream">{translatePage("Parents of Specific Stream")}</SelectItem>
+                            <SelectItem value="all_teachers">{translatePage("All Teachers")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
 
                       {(formData.recipientType === "grade" || formData.recipientType === "stream") && (
                         <div className="space-y-2">
-                          <Label htmlFor="grade">Select Grade *</Label>
+                          <Label htmlFor="grade">{translatePage("Select Grade *")}</Label>
                           <Select 
                             value={formData.gradeId} 
                             onValueChange={(value) => setFormData({ ...formData, gradeId: value, streamId: "" })}
                           >
                             <SelectTrigger id="grade">
-                              <SelectValue placeholder="Choose a grade" />
+                              <SelectValue placeholder={translatePage("Choose a grade")} />
                             </SelectTrigger>
                             <SelectContent>
                               {grades.map((grade) => (
@@ -1099,13 +1114,13 @@ export default function Communication() {
 
                       {formData.recipientType === "stream" && formData.gradeId && (
                         <div className="space-y-2">
-                          <Label htmlFor="stream">Select Stream *</Label>
+                          <Label htmlFor="stream">{translatePage("Select Stream *")}</Label>
                           <Select 
                             value={formData.streamId} 
                             onValueChange={(value) => setFormData({ ...formData, streamId: value })}
                           >
                             <SelectTrigger id="stream">
-                              <SelectValue placeholder="Choose a stream" />
+                              <SelectValue placeholder={translatePage("Choose a stream")} />
                             </SelectTrigger>
                             <SelectContent>
                               {filteredStreams.map((stream) => (
@@ -1120,10 +1135,10 @@ export default function Communication() {
 
                       {(formData.messageType === "email" || formData.messageType === "both") && (
                         <div className="space-y-2">
-                          <Label htmlFor="subject">Email Subject</Label>
+                          <Label htmlFor="subject">{translatePage("Email Subject")}</Label>
                           <Input
                             id="subject"
-                            placeholder="e.g., School Fee Reminder, Important Notice"
+                            placeholder={translatePage("e.g., School Fee Reminder, Important Notice")}
                             value={formData.subject}
                             onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                             required
@@ -1132,17 +1147,17 @@ export default function Communication() {
                       )}
 
                       <div className="space-y-2">
-                        <Label htmlFor="message">Message *</Label>
+                        <Label htmlFor="message">{translatePage("Message *")}</Label>
                         <Textarea
                           id="message"
-                          placeholder="Type your message here..."
+                          placeholder={translatePage("Type your message here...")}
                           value={formData.message}
                           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                           rows={6}
                           required
                         />
                         <p className="text-sm text-muted-foreground">
-                          {formData.message.length} characters
+                          {formData.message.length}  {translatePage("characters")}
                         </p>
                       </div>
 
@@ -1158,14 +1173,14 @@ export default function Communication() {
               <div className="lg:col-span-1 hidden">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-lg sm:text-xl">Recent Messages</CardTitle>
-                    <CardDescription>Recently sent communications</CardDescription>
+                    <CardTitle className="text-lg sm:text-xl">{translatePage("Recent Messages")}</CardTitle>
+                    <CardDescription>{translatePage("Recently sent communications")}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     {messagesLoading ? (
-                      <div className="text-sm text-muted-foreground">Loading...</div>
+                      <div className="text-sm text-muted-foreground">{translatePage("Loading...")}</div>
                     ) : !recentMessages || recentMessages.length === 0 ? (
-                      <div className="text-sm text-muted-foreground">No messages sent yet</div>
+                      <div className="text-sm text-muted-foreground">{translatePage("No messages sent yet")}</div>
                     ) : (
                       <div className="space-y-3">
                         {recentMessages.map((msg: any) => (
@@ -1207,7 +1222,8 @@ export default function Communication() {
                               </span>
                               {msg.sent_count !== null && (
                                 <span className="text-emerald-600">
-                                  Sent: {msg.sent_count}
+
+                                  {translatePage("Sent:")} {msg.sent_count}
                                 </span>
                               )}
                             </div>
@@ -1226,20 +1242,21 @@ export default function Communication() {
               <CardHeader>
                 <div className="flex items-center justify-between flex-wrap gap-3">
                   <div>
-                    <CardTitle className="text-lg sm:text-xl">Sent Messages</CardTitle>
-                    <CardDescription>Click on a message to view full details and delivery analytics</CardDescription>
+                    <CardTitle className="text-lg sm:text-xl">{translatePage("Sent Messages")}</CardTitle>
+                    <CardDescription>{translatePage("Click on a message to view full details and delivery analytics")}</CardDescription>
                   </div>
                   <Button onClick={() => setSendMessageDialogOpen(true)} className="gap-2">
                     <Send className="h-4 w-4" />
-                    Send Message
+
+                    {translatePage("Send Message")}
                   </Button>
                 </div>
               </CardHeader>
               <CardContent>
                 {messagesLoading ? (
-                  <div className="text-sm text-muted-foreground">Loading...</div>
+                  <div className="text-sm text-muted-foreground">{translatePage("Loading...")}</div>
                 ) : !recentMessages || recentMessages.length === 0 ? (
-                  <div className="text-sm text-muted-foreground">No messages sent yet</div>
+                  <div className="text-sm text-muted-foreground">{translatePage("No messages sent yet")}</div>
                 ) : (
                   <div className="space-y-2 max-h-[65vh] lg:max-h-[calc(100vh-20rem)] overflow-y-auto pr-1">
                     {recentMessages.map((msg: any) => (
@@ -1293,10 +1310,12 @@ export default function Communication() {
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2">
                     <BarChart3 className="h-5 w-5" />
-                    Message Details
+
+                    {translatePage("Message Details")}
                   </DialogTitle>
                   <DialogDescription>
-                    Delivery analytics and full message content
+
+                    {translatePage("Delivery analytics and full message content")}
                   </DialogDescription>
                 </DialogHeader>
                 {selectedSentMessage && (
@@ -1304,13 +1323,13 @@ export default function Communication() {
                     {/* Analytics Cards */}
                     <div className="grid grid-cols-3 gap-3">
                       <div className="p-3 border rounded-lg text-center bg-muted/30">
-                        <p className="text-xs text-muted-foreground">Total</p>
+                        <p className="text-xs text-muted-foreground">{translatePage("Total")}</p>
                         <p className="text-lg font-bold text-foreground">
                           {(selectedSentMessage.sent_count || 0) + (selectedSentMessage.failed_count || 0)}
                         </p>
                       </div>
                       <div className="p-3 border rounded-lg text-center bg-emerald-50 border-emerald-200">
-                        <p className="text-xs text-muted-foreground">Sent</p>
+                        <p className="text-xs text-muted-foreground">{translatePage("Sent")}</p>
                         <p className="text-lg font-bold text-emerald-600">
                           {selectedSentMessage.sent_count || 0}
                         </p>
@@ -1326,12 +1345,12 @@ export default function Communication() {
                           }
                         }}
                       >
-                        <p className="text-xs text-muted-foreground">Failed</p>
+                        <p className="text-xs text-muted-foreground">{translatePage("Failed")}</p>
                         <p className="text-lg font-bold text-destructive">
                           {selectedSentMessage.failed_count || 0}
                         </p>
                         {selectedSentMessage.failed_count > 0 && (
-                          <p className="text-[10px] text-destructive mt-1">Click to view</p>
+                          <p className="text-[10px] text-destructive mt-1">{translatePage("Click to view")}</p>
                         )}
                       </div>
                     </div>
@@ -1339,34 +1358,34 @@ export default function Communication() {
                     {/* Message Meta */}
                     <div className="space-y-2 text-sm">
                       <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">Type</span>
+                        <span className="text-muted-foreground">{translatePage("Type")}</span>
                         <Badge variant="outline" className="capitalize">{selectedSentMessage.message_type}</Badge>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">Recipients</span>
+                        <span className="text-muted-foreground">{translatePage("Recipients")}</span>
                         <span className="font-medium">{getRecipientLabel(selectedSentMessage.recipient_type)}</span>
                       </div>
                       {selectedSentMessage.grades && (
                         <div className="flex items-center justify-between">
-                          <span className="text-muted-foreground">Grade</span>
+                          <span className="text-muted-foreground">{translatePage("Grade")}</span>
                           <span className="font-medium">{selectedSentMessage.grades.name}</span>
                         </div>
                       )}
                       {selectedSentMessage.streams && (
                         <div className="flex items-center justify-between">
-                          <span className="text-muted-foreground">Stream</span>
+                          <span className="text-muted-foreground">{translatePage("Stream")}</span>
                           <span className="font-medium">{selectedSentMessage.streams.name}</span>
                         </div>
                       )}
                       <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">Status</span>
+                        <span className="text-muted-foreground">{translatePage("Status")}</span>
                         <div className="flex items-center gap-1.5">
                           {getStatusIcon(selectedSentMessage.status)}
                           <span className="capitalize font-medium">{selectedSentMessage.status}</span>
                         </div>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">Sent at</span>
+                        <span className="text-muted-foreground">{translatePage("Sent at")}</span>
                         <span className="font-medium">{format(new Date(selectedSentMessage.created_at), "PPpp")}</span>
                       </div>
                     </div>
@@ -1374,14 +1393,14 @@ export default function Communication() {
                     {/* Subject */}
                     {selectedSentMessage.subject && (
                       <div className="space-y-1">
-                        <p className="text-xs font-medium text-muted-foreground">Subject</p>
+                        <p className="text-xs font-medium text-muted-foreground">{translatePage("Subject")}</p>
                         <p className="text-sm font-medium text-foreground">{selectedSentMessage.subject}</p>
                       </div>
                     )}
 
                     {/* Full Message */}
                     <div className="space-y-1">
-                      <p className="text-xs font-medium text-muted-foreground">Message</p>
+                      <p className="text-xs font-medium text-muted-foreground">{translatePage("Message")}</p>
                       <div className="p-3 bg-muted rounded-lg max-h-48 overflow-y-auto">
                         <p className="text-sm whitespace-pre-wrap text-foreground">{selectedSentMessage.message}</p>
                       </div>
@@ -1397,10 +1416,12 @@ export default function Communication() {
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2 text-destructive">
                     <XCircle className="h-5 w-5" />
-                    Failed Deliveries
+
+                    {translatePage("Failed Deliveries")}
                   </DialogTitle>
                   <DialogDescription>
-                    Phone numbers that failed to receive the message
+
+                    {translatePage("Phone numbers that failed to receive the message")}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="max-h-[60vh] overflow-y-auto space-y-2 pt-2">
@@ -1448,7 +1469,8 @@ export default function Communication() {
                     })
                   ) : (
                     <p className="text-sm text-muted-foreground text-center py-4">
-                      No detailed failure information available for this message. Failure details are recorded for new messages going forward.
+
+                      {translatePage("No detailed failure information available for this message. Failure details are recorded for new messages going forward.")}
                     </p>
                   )}
                 </div>
@@ -1462,10 +1484,12 @@ export default function Communication() {
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2">
                     <Send className="h-5 w-5" />
-                    Send Bulk Message
+
+                    {translatePage("Send Bulk Message")}
                   </DialogTitle>
                   <DialogDescription>
-                    Send messages via SMS, email, or both to parents, guardians, or teachers
+
+                    {translatePage("Send messages via SMS, email, or both to parents, guardians, or teachers")}
                   </DialogDescription>
                 </DialogHeader>
                 {/* SMS Credits Banner */}
@@ -1484,13 +1508,13 @@ export default function Communication() {
                   )}>
                     <div className="flex items-center gap-2">
                       <MessageSquare className="h-4 w-4" />
-                      <span className="font-medium">SMS Credits:</span>
+                      <span className="font-medium">{translatePage("SMS Credits:")}</span>
                       {smsBalanceLoading ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : smsBalance?.balance !== null && smsBalance?.balance !== undefined ? (
-                        <span className="font-bold">{Number(smsBalance.balance).toLocaleString()} units remaining</span>
+                        <span className="font-bold">{Number(smsBalance.balance).toLocaleString()}  {translatePage("units remaining")}</span>
                       ) : (
-                        <span>Unable to fetch balance</span>
+                        <span>{translatePage("Unable to fetch balance")}</span>
                       )}
                     </div>
                     <Button
@@ -1507,24 +1531,24 @@ export default function Communication() {
                 <form onSubmit={async (e) => { e.preventDefault(); await handleSend(e); if (!loading) setSendMessageDialogOpen(false); }} className="space-y-4 pt-1">
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                     <div className="space-y-2">
-                      <Label>Message Type *</Label>
+                      <Label>{translatePage("Message Type *")}</Label>
                       <Select
                         value={formData.messageType}
                         onValueChange={(value) => setFormData({ ...formData, messageType: value })}
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Select message type" />
+                          <SelectValue placeholder={translatePage("Select message type")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="sms">SMS Only</SelectItem>
-                          <SelectItem value="both">Both SMS & Email</SelectItem>
-                          <SelectItem value="email">Email Only</SelectItem>
+                          <SelectItem value="sms">{translatePage("SMS Only")}</SelectItem>
+                          <SelectItem value="both">{translatePage("Both SMS & Email")}</SelectItem>
+                          <SelectItem value="email">{translatePage("Email Only")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div className="lg:col-span-2 space-y-2">
-                      <Label>Send To *</Label>
+                      <Label>{translatePage("Send To *")}</Label>
                       <Select
                         value={formData.recipientType}
                         onValueChange={(value) => {
@@ -1540,17 +1564,17 @@ export default function Communication() {
                         }}
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Select recipients" />
+                          <SelectValue placeholder={translatePage("Select recipients")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all_parents">All Parents (Whole School)</SelectItem>
-                          <SelectItem value="grade">Parents of Specific Grade</SelectItem>
-                          <SelectItem value="stream">Parents of Specific Stream</SelectItem>
-                          <SelectItem value="all_teachers">All Teachers</SelectItem>
-                          <SelectItem value="specific_number">Specific Phone Number</SelectItem>
-                          <SelectItem value="specific_email">Specific Email Address</SelectItem>
-                          <SelectItem value="specific_parent">Specific Parent (by Learner)</SelectItem>
-                          <SelectItem value="specific_teacher">Specific Teacher</SelectItem>
+                          <SelectItem value="all_parents">{translatePage("All Parents (Whole School)")}</SelectItem>
+                          <SelectItem value="grade">{translatePage("Parents of Specific Grade")}</SelectItem>
+                          <SelectItem value="stream">{translatePage("Parents of Specific Stream")}</SelectItem>
+                          <SelectItem value="all_teachers">{translatePage("All Teachers")}</SelectItem>
+                          <SelectItem value="specific_number">{translatePage("Specific Phone Number")}</SelectItem>
+                          <SelectItem value="specific_email">{translatePage("Specific Email Address")}</SelectItem>
+                          <SelectItem value="specific_parent">{translatePage("Specific Parent (by Learner)")}</SelectItem>
+                          <SelectItem value="specific_teacher">{translatePage("Specific Teacher")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -1559,15 +1583,16 @@ export default function Communication() {
                   {/* Specific Phone Number(s) */}
                   {formData.recipientType === "specific_number" && (
                     <div className="space-y-2">
-                      <Label>Phone Number(s) *</Label>
+                      <Label>{translatePage("Phone Number(s) *")}</Label>
                       <Textarea
-                        placeholder="e.g., 0712345678, 254700111222, 0733000111"
+                        placeholder={translatePage("e.g., 0712345678, 254700111222, 0733000111")}
                         value={specificPhone}
                         onChange={(e) => setSpecificPhone(e.target.value)}
                         className="min-h-[70px] text-sm"
                       />
                       <p className="text-xs text-muted-foreground">
-                        Enter one or more phone numbers separated by comma, space, or new line. The message will be sent to all of them.
+
+                        {translatePage("Enter one or more phone numbers separated by comma, space, or new line. The message will be sent to all of them.")}
                         {specificPhone.trim() && (() => {
                           const count = specificPhone.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean).length;
                           return ` • ${count} number${count !== 1 ? "s" : ""} detected`;
@@ -1579,22 +1604,23 @@ export default function Communication() {
                   {/* Specific Email Address(es) */}
                   {formData.recipientType === "specific_email" && (
                     <div className="space-y-2">
-                      <Label>Email Address(es) *</Label>
+                      <Label>{translatePage("Email Address(es) *")}</Label>
                       <Textarea
-                        placeholder="e.g., parent@example.com, teacher@school.com"
+                        placeholder={translatePage("e.g., parent@example.com, teacher@school.com")}
                         value={specificEmail}
                         onChange={(e) => setSpecificEmail(e.target.value)}
                         className="min-h-[70px] text-sm"
                       />
                       <p className="text-xs text-muted-foreground">
-                        Enter one or more email addresses separated by comma, space, or new line. The school-branded message will be sent to all of them.
+
+                        {translatePage("Enter one or more email addresses separated by comma, space, or new line. The school-branded message will be sent to all of them.")}
                         {specificEmail.trim() && (() => {
                           const count = specificEmail.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean).length;
                           return ` • ${count} email${count !== 1 ? "s" : ""} detected`;
                         })()}
                       </p>
                       {formData.messageType === "sms" && (
-                        <p className="text-xs text-destructive">Select "Email Only" or "Both SMS & Email" message type to send to email recipients.</p>
+                        <p className="text-xs text-destructive">{translatePage("Select \"Email Only\" or \"Both SMS & Email\" message type to send to email recipients.")}</p>
                       )}
                     </div>
                   )}
@@ -1603,13 +1629,14 @@ export default function Communication() {
                   {/* Specific Parent Search */}
                   {formData.recipientType === "specific_parent" && (
                     <div className="space-y-2">
-                      <Label>Search Learner (by name or admission number) *</Label>
+                      <Label>{translatePage("Search Learner (by name or admission number) *")}</Label>
                       {selectedParent ? (
                         <div className="flex items-center justify-between gap-2 p-3 rounded-lg border border-primary/30 bg-primary/5">
                           <div>
                             <p className="text-sm font-medium">{selectedParent.first_name} {selectedParent.last_name} <span className="text-muted-foreground">({selectedParent.admission_number})</span></p>
                             <p className="text-xs text-muted-foreground">
-                              Parent: {selectedParent.parents?.first_name} {selectedParent.parents?.last_name}
+
+                              {translatePage("Parent:")} {selectedParent.parents?.first_name} {selectedParent.parents?.last_name}
                               {selectedParent.parents?.phone && ` • ${selectedParent.parents.phone}`}
                             </p>
                           </div>
@@ -1622,13 +1649,13 @@ export default function Communication() {
                           <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
-                              placeholder="Type admission number or learner name..."
+                              placeholder={translatePage("Type admission number or learner name...")}
                               value={parentSearch}
                               onChange={(e) => handleParentSearch(e.target.value)}
                               className="pl-9"
                             />
                           </div>
-                          {parentSearchLoading && <p className="text-xs text-muted-foreground flex items-center gap-1"><Loader2 className="h-3 w-3 animate-spin" /> Searching...</p>}
+                          {parentSearchLoading && <p className="text-xs text-muted-foreground flex items-center gap-1"><Loader2 className="h-3 w-3 animate-spin" />  {translatePage("Searching...")}</p>}
                           {parentSearchResults.length > 0 && (
                             <div className="border rounded-md divide-y max-h-40 overflow-y-auto">
                               {parentSearchResults.map((l: any) => (
@@ -1651,7 +1678,7 @@ export default function Communication() {
                             </div>
                           )}
                           {parentSearch.length >= 2 && !parentSearchLoading && parentSearchResults.length === 0 && (
-                            <p className="text-xs text-muted-foreground text-center py-2">No learners found with parent contact info</p>
+                            <p className="text-xs text-muted-foreground text-center py-2">{translatePage("No learners found with parent contact info")}</p>
                           )}
                         </>
                       )}
@@ -1661,7 +1688,7 @@ export default function Communication() {
                   {/* Specific Teacher Search */}
                   {formData.recipientType === "specific_teacher" && (
                     <div className="space-y-2">
-                      <Label>Search Teacher *</Label>
+                      <Label>{translatePage("Search Teacher *")}</Label>
                       {selectedTeacher ? (
                         <div className="flex items-center justify-between gap-2 p-3 rounded-lg border border-primary/30 bg-primary/5">
                           <div>
@@ -1681,13 +1708,13 @@ export default function Communication() {
                           <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
-                              placeholder="Type teacher name..."
+                              placeholder={translatePage("Type teacher name...")}
                               value={teacherSearchTerm}
                               onChange={(e) => handleTeacherSearch(e.target.value)}
                               className="pl-9"
                             />
                           </div>
-                          {teacherSearchLoading && <p className="text-xs text-muted-foreground flex items-center gap-1"><Loader2 className="h-3 w-3 animate-spin" /> Searching...</p>}
+                          {teacherSearchLoading && <p className="text-xs text-muted-foreground flex items-center gap-1"><Loader2 className="h-3 w-3 animate-spin" />  {translatePage("Searching...")}</p>}
                           {teacherSearchResults.length > 0 && (
                             <div className="border rounded-md divide-y max-h-40 overflow-y-auto">
                               {teacherSearchResults.map((t: any) => (
@@ -1704,7 +1731,7 @@ export default function Communication() {
                             </div>
                           )}
                           {teacherSearchTerm.length >= 2 && !teacherSearchLoading && teacherSearchResults.length === 0 && (
-                            <p className="text-xs text-muted-foreground text-center py-2">No teachers found</p>
+                            <p className="text-xs text-muted-foreground text-center py-2">{translatePage("No teachers found")}</p>
                           )}
                         </>
                       )}
@@ -1713,12 +1740,12 @@ export default function Communication() {
 
                   {(formData.recipientType === "grade" || formData.recipientType === "stream") && (
                     <div className="space-y-2">
-                      <Label>Select Grade *</Label>
+                      <Label>{translatePage("Select Grade *")}</Label>
                       <Select 
                         value={formData.gradeId} 
                         onValueChange={(value) => setFormData({ ...formData, gradeId: value, streamId: "" })}
                       >
-                        <SelectTrigger><SelectValue placeholder="Choose a grade" /></SelectTrigger>
+                        <SelectTrigger><SelectValue placeholder={translatePage("Choose a grade")} /></SelectTrigger>
                         <SelectContent>
                           {grades.map((grade) => (
                             <SelectItem key={grade.id} value={grade.id}>{grade.name}</SelectItem>
@@ -1730,12 +1757,12 @@ export default function Communication() {
 
                   {formData.recipientType === "stream" && formData.gradeId && (
                     <div className="space-y-2">
-                      <Label>Select Stream *</Label>
+                      <Label>{translatePage("Select Stream *")}</Label>
                       <Select 
                         value={formData.streamId} 
                         onValueChange={(value) => setFormData({ ...formData, streamId: value })}
                       >
-                        <SelectTrigger><SelectValue placeholder="Choose a stream" /></SelectTrigger>
+                        <SelectTrigger><SelectValue placeholder={translatePage("Choose a stream")} /></SelectTrigger>
                         <SelectContent>
                           {filteredStreams.map((stream) => (
                             <SelectItem key={stream.id} value={stream.id}>{stream.name}</SelectItem>
@@ -1748,9 +1775,9 @@ export default function Communication() {
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                     {(formData.messageType === "email" || formData.messageType === "both") && (
                       <div className="space-y-2">
-                        <Label>Email Subject</Label>
+                        <Label>{translatePage("Email Subject")}</Label>
                         <Input
-                          placeholder="e.g., School Fee Reminder, Important Notice"
+                          placeholder={translatePage("e.g., School Fee Reminder, Important Notice")}
                           value={formData.subject}
                           onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                           required
@@ -1759,15 +1786,15 @@ export default function Communication() {
                     )}
 
                     <div className={`space-y-2 ${(formData.messageType === "sms") ? "lg:col-span-2" : ""}`}>
-                      <Label>Message *</Label>
+                      <Label>{translatePage("Message *")}</Label>
                       <Textarea
-                        placeholder="Type your message here..."
+                        placeholder={translatePage("Type your message here...")}
                         value={formData.message}
                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                         rows={5}
                         required
                       />
-                      <p className="text-xs text-muted-foreground">{formData.message.length} characters</p>
+                      <p className="text-xs text-muted-foreground">{formData.message.length}  {translatePage("characters")}</p>
                     </div>
                   </div>
 
@@ -1785,37 +1812,39 @@ export default function Communication() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Timer className="h-5 w-5" />
-                  Automated Fee Reminders
+
+                  {translatePage("Automated Fee Reminders")}
                 </CardTitle>
                 <CardDescription>
-                  Configure automatic SMS reminders to parents about outstanding fee balances
+
+                  {translatePage("Configure automatic SMS reminders to parents about outstanding fee balances")}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {automationSettingsLoading ? (
-                  <div className="text-center py-8 text-muted-foreground">Loading settings...</div>
+                  <div className="text-center py-8 text-muted-foreground">{translatePage("Loading settings...")}</div>
                 ) : (
                   <>
                     {/* Status Card */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="p-4 border rounded-lg bg-muted/30">
-                        <div className="text-sm text-muted-foreground">Status</div>
+                        <div className="text-sm text-muted-foreground">{translatePage("Status")}</div>
                         <div className="flex items-center gap-2 mt-1">
                           {automationSettings?.is_enabled ? (
                             <>
                               <CheckCircle2 className="h-5 w-5 text-primary" />
-                              <span className="font-semibold text-primary">Active</span>
+                              <span className="font-semibold text-primary">{translatePage("Active")}</span>
                             </>
                           ) : (
                             <>
                               <XCircle className="h-5 w-5 text-muted-foreground" />
-                              <span className="font-semibold text-muted-foreground">Disabled</span>
+                              <span className="font-semibold text-muted-foreground">{translatePage("Disabled")}</span>
                             </>
                           )}
                         </div>
                       </div>
                       <div className="p-4 border rounded-lg bg-muted/30">
-                        <div className="text-sm text-muted-foreground">Last Run</div>
+                        <div className="text-sm text-muted-foreground">{translatePage("Last Run")}</div>
                         <div className="font-semibold mt-1">
                           {automationSettings?.last_run_at
                             ? formatDistanceToNow(new Date(automationSettings.last_run_at), { addSuffix: true })
@@ -1823,7 +1852,7 @@ export default function Communication() {
                         </div>
                       </div>
                       <div className="p-4 border rounded-lg bg-muted/30">
-                        <div className="text-sm text-muted-foreground">Next Run</div>
+                        <div className="text-sm text-muted-foreground">{translatePage("Next Run")}</div>
                         <div className="font-semibold mt-1">
                           {automationSettings?.is_enabled && automationSettings?.next_run_at
                             ? format(new Date(automationSettings.next_run_at), "PPp")
@@ -1835,9 +1864,10 @@ export default function Communication() {
                     {/* Enable Toggle */}
                     <div className="flex items-center justify-between p-4 border rounded-lg">
                       <div>
-                        <div className="font-medium">Enable Automated Reminders</div>
+                        <div className="font-medium">{translatePage("Enable Automated Reminders")}</div>
                         <div className="text-sm text-muted-foreground">
-                          Automatically send fee reminders to parents at the specified interval
+
+                          {translatePage("Automatically send fee reminders to parents at the specified interval")}
                         </div>
                       </div>
                       <Switch
@@ -1850,7 +1880,7 @@ export default function Communication() {
                     <div className="space-y-4">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="interval">Reminder Interval (Days)</Label>
+                          <Label htmlFor="interval">{translatePage("Reminder Interval (Days)")}</Label>
                           <Select
                             value={automationForm.intervalDays.toString()}
                             onValueChange={(value) => setAutomationForm({ ...automationForm, intervalDays: parseInt(value) })}
@@ -1859,17 +1889,17 @@ export default function Communication() {
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="1">Every day</SelectItem>
-                              <SelectItem value="3">Every 3 days</SelectItem>
-                              <SelectItem value="7">Every week</SelectItem>
-                              <SelectItem value="14">Every 2 weeks</SelectItem>
-                              <SelectItem value="30">Every month</SelectItem>
+                              <SelectItem value="1">{translatePage("Every day")}</SelectItem>
+                              <SelectItem value="3">{translatePage("Every 3 days")}</SelectItem>
+                              <SelectItem value="7">{translatePage("Every week")}</SelectItem>
+                              <SelectItem value="14">{translatePage("Every 2 weeks")}</SelectItem>
+                              <SelectItem value="30">{translatePage("Every month")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
 
                         <div className="space-y-2">
-                          <Label htmlFor="scope">Send To</Label>
+                          <Label htmlFor="scope">{translatePage("Send To")}</Label>
                           <Select
                             value={automationForm.scope}
                             onValueChange={(value: "school" | "grade") => setAutomationForm({ ...automationForm, scope: value, gradeId: "" })}
@@ -1878,8 +1908,8 @@ export default function Communication() {
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="school">Whole School</SelectItem>
-                              <SelectItem value="grade">Specific Grade</SelectItem>
+                              <SelectItem value="school">{translatePage("Whole School")}</SelectItem>
+                              <SelectItem value="grade">{translatePage("Specific Grade")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -1887,13 +1917,13 @@ export default function Communication() {
 
                       {automationForm.scope === "grade" && (
                         <div className="space-y-2">
-                          <Label htmlFor="automationGrade">Select Grade</Label>
+                          <Label htmlFor="automationGrade">{translatePage("Select Grade")}</Label>
                           <Select
                             value={automationForm.gradeId}
                             onValueChange={(value) => setAutomationForm({ ...automationForm, gradeId: value })}
                           >
                             <SelectTrigger id="automationGrade">
-                              <SelectValue placeholder="Choose a grade" />
+                              <SelectValue placeholder={translatePage("Choose a grade")} />
                             </SelectTrigger>
                             <SelectContent>
                               {grades.map((grade) => (
@@ -1909,8 +1939,8 @@ export default function Communication() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="flex items-center justify-between p-4 border rounded-lg">
                           <div>
-                            <div className="font-medium text-sm">Include Current Term Fees</div>
-                            <div className="text-xs text-muted-foreground">Remind about current term balance</div>
+                            <div className="font-medium text-sm">{translatePage("Include Current Term Fees")}</div>
+                            <div className="text-xs text-muted-foreground">{translatePage("Remind about current term balance")}</div>
                           </div>
                           <Switch
                             checked={automationForm.includeCurrentTerm}
@@ -1919,8 +1949,8 @@ export default function Communication() {
                         </div>
                         <div className="flex items-center justify-between p-4 border rounded-lg">
                           <div>
-                            <div className="font-medium text-sm">Include Previous Balance</div>
-                            <div className="text-xs text-muted-foreground">Remind about arrears from past terms</div>
+                            <div className="font-medium text-sm">{translatePage("Include Previous Balance")}</div>
+                            <div className="text-xs text-muted-foreground">{translatePage("Remind about arrears from past terms")}</div>
                           </div>
                           <Switch
                             checked={automationForm.includePreviousBalance}
@@ -1932,7 +1962,7 @@ export default function Communication() {
 
                     <div className="bg-muted/50 p-4 rounded-lg">
                       <p className="text-sm text-muted-foreground">
-                        <strong>SMS Preview:</strong> Parents will receive a message with their learner's fee balance and payment instructions (Paybill number and account reference).
+                        <strong>{translatePage("SMS Preview:")}</strong>  {translatePage("Parents will receive a message with their learner's fee balance and payment instructions (Paybill number and account reference).")}
                       </p>
                     </div>
 
@@ -1945,12 +1975,14 @@ export default function Communication() {
                         {automationLoading ? (
                           <>
                             <RefreshCw className="h-4 w-4 animate-spin" />
-                            Saving...
+
+                            {translatePage("Saving...")}
                           </>
                         ) : (
                           <>
                             <CheckCircle2 className="h-4 w-4" />
-                            Save Settings
+
+                            {translatePage("Save Settings")}
                           </>
                         )}
                       </Button>
@@ -1963,12 +1995,14 @@ export default function Communication() {
                         {runNowLoading ? (
                           <>
                             <RefreshCw className="h-4 w-4 animate-spin" />
-                            Sending...
+
+                            {translatePage("Sending...")}
                           </>
                         ) : (
                           <>
                             <Play className="h-4 w-4" />
-                            Run Now
+
+                            {translatePage("Run Now")}
                           </>
                         )}
                       </Button>
@@ -1985,20 +2019,22 @@ export default function Communication() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <FileText className="h-5 w-5" />
-                  Email Report Card
+
+                  {translatePage("Email Report Card")}
                 </CardTitle>
                 <CardDescription>
-                  Send a learner's performance report card via email as a beautifully formatted document
+
+                  {translatePage("Send a learner's performance report card via email as a beautifully formatted document")}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Learner Search */}
                 <div className="space-y-3">
-                  <Label>Search Learner *</Label>
+                  <Label>{translatePage("Search Learner *")}</Label>
                     <div className="flex gap-2">
                       <div className="relative flex-1">
                         <Input
-                          placeholder="Search by name or admission number..."
+                          placeholder={translatePage("Search by name or admission number...")}
                           value={learnerSearch}
                           onChange={(e) => setLearnerSearch(e.target.value)}
                           onKeyDown={(e) => e.key === "Enter" && handleSearchLearners()}
@@ -2078,7 +2114,8 @@ export default function Communication() {
                         </p>
                         {selectedLearner.parent && (
                           <p className="text-xs text-muted-foreground mt-1">
-                            Parent: {selectedLearner.parent.first_name} {selectedLearner.parent.last_name}
+
+                            {translatePage("Parent:")} {selectedLearner.parent.first_name} {selectedLearner.parent.last_name}
                           </p>
                         )}
                       </div>
@@ -2099,13 +2136,13 @@ export default function Communication() {
                 {/* Academic Filters */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <Label>Academic Year *</Label>
+                    <Label>{translatePage("Academic Year *")}</Label>
                     <Select
                       value={reportCardForm.academicYear}
                       onValueChange={(value) => setReportCardForm({ ...reportCardForm, academicYear: value })}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select year" />
+                        <SelectValue placeholder={translatePage("Select year")} />
                       </SelectTrigger>
                       <SelectContent>
                         {academicYears.map((year) => (
@@ -2118,36 +2155,36 @@ export default function Communication() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Term *</Label>
+                    <Label>{translatePage("Term *")}</Label>
                     <Select
                       value={reportCardForm.term}
                       onValueChange={(value) => setReportCardForm({ ...reportCardForm, term: value })}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select term" />
+                        <SelectValue placeholder={translatePage("Select term")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="term_1">Term 1</SelectItem>
-                        <SelectItem value="term_2">Term 2</SelectItem>
-                        <SelectItem value="term_3">Term 3</SelectItem>
+                        <SelectItem value="term_1">{translatePage("Term 1")}</SelectItem>
+                        <SelectItem value="term_2">{translatePage("Term 2")}</SelectItem>
+                        <SelectItem value="term_3">{translatePage("Term 3")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Exam Type</Label>
+                    <Label>{translatePage("Exam Type")}</Label>
                     <Select
                       value={reportCardForm.examType}
                       onValueChange={(value) => setReportCardForm({ ...reportCardForm, examType: value })}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select exam type" />
+                        <SelectValue placeholder={translatePage("Select exam type")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="combined">All Exams (Combined)</SelectItem>
-                        <SelectItem value="opener">Opener</SelectItem>
-                        <SelectItem value="mid_term">Mid-Term</SelectItem>
-                        <SelectItem value="final">Final/End-Term</SelectItem>
+                        <SelectItem value="combined">{translatePage("All Exams (Combined)")}</SelectItem>
+                        <SelectItem value="opener">{translatePage("Opener")}</SelectItem>
+                        <SelectItem value="mid_term">{translatePage("Mid-Term")}</SelectItem>
+                        <SelectItem value="final">{translatePage("Final/End-Term")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -2155,22 +2192,23 @@ export default function Communication() {
 
                 {/* Recipient Email */}
                 <div className="space-y-2">
-                  <Label htmlFor="recipientEmail">Recipient Email *</Label>
+                  <Label htmlFor="recipientEmail">{translatePage("Recipient Email *")}</Label>
                   <Input
                     id="recipientEmail"
                     type="email"
-                    placeholder="Enter email address to send report card..."
+                    placeholder={translatePage("Enter email address to send report card...")}
                     value={reportCardForm.recipientEmail}
                     onChange={(e) => setReportCardForm({ ...reportCardForm, recipientEmail: e.target.value })}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Parent's email is auto-filled if available. You can also enter a different email address.
+
+                    {translatePage("Parent's email is auto-filled if available. You can also enter a different email address.")}
                   </p>
                 </div>
 
                 <div className="bg-muted/50 p-4 rounded-lg">
                   <p className="text-sm text-muted-foreground">
-                    <strong>Email Preview:</strong> The report card will include school information, learner details, subject-wise performance with marks for each exam type, overall average, and grading key.
+                    <strong>{translatePage("Email Preview:")}</strong>  {translatePage("The report card will include school information, learner details, subject-wise performance with marks for each exam type, overall average, and grading key.")}
                   </p>
                 </div>
 
@@ -2182,12 +2220,14 @@ export default function Communication() {
                   {reportCardLoading ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Sending...
+
+                      {translatePage("Sending...")}
                     </>
                   ) : (
                     <>
                       <Mail className="h-4 w-4" />
-                      Send Report Card
+
+                      {translatePage("Send Report Card")}
                     </>
                   )}
                 </Button>

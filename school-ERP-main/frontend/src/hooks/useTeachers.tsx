@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { sendAdminNotificationSms } from "@/utils/adminNotificationSms";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const fetchTeachersData = async () => {
   const [teachersResult, streamsResult] = await Promise.all([
@@ -26,6 +27,7 @@ const fetchTeachersData = async () => {
 };
 
 export function useTeachers() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -60,8 +62,8 @@ export function useTeachers() {
       }
       
       toast({
-        title: "Success",
-        description: "Teacher added successfully",
+        title: t("Success"),
+        description: t("Teacher added successfully"),
       });
 
       // Send admin notification SMS
@@ -77,7 +79,7 @@ export function useTeachers() {
       return data;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -95,14 +97,14 @@ export function useTeachers() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Teacher updated successfully",
+        title: t("Success"),
+        description: t("Teacher updated successfully"),
       });
       
       queryClient.invalidateQueries({ queryKey: ['teachers'] });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -120,15 +122,15 @@ export function useTeachers() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Teacher deleted successfully",
+        title: t("Success"),
+        description: t("Teacher deleted successfully"),
       });
       
       queryClient.invalidateQueries({ queryKey: ['teachers'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

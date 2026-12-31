@@ -35,6 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface OutletContext {
   teacher: any;
@@ -61,6 +62,7 @@ const getGradeColor = (grade: string): string => {
 };
 
 export default function TeacherAssessment() {
+  const { t: translatePage } = useLanguage();
   const { toast } = useToast();
   const context = useOutletContext<OutletContext>();
   const teacher = context?.teacher;
@@ -237,8 +239,8 @@ export default function TeacherAssessment() {
     } catch (error: any) {
       console.error("Error fetching data:", error);
       toast({
-        title: "Error",
-        description: "Failed to load assessment data",
+        title: translatePage("Error"),
+        description: translatePage("Failed to load assessment data"),
         variant: "destructive",
       });
     } finally {
@@ -249,8 +251,8 @@ export default function TeacherAssessment() {
   const handleQuery = async () => {
     if (!selectedLearningArea || !selectedAcademicYear || !selectedTerm) {
       toast({
-        title: "Missing filters",
-        description: "Please select learning area, academic year, and term",
+        title: translatePage("Missing filters"),
+        description: translatePage("Please select learning area, academic year, and term"),
         variant: "destructive",
       });
       return;
@@ -332,8 +334,8 @@ export default function TeacherAssessment() {
     } catch (error: any) {
       console.error("Query error:", error);
       toast({
-        title: "Error",
-        description: "Failed to query performance data",
+        title: translatePage("Error"),
+        description: translatePage("Failed to query performance data"),
         variant: "destructive",
       });
     } finally {
@@ -367,9 +369,10 @@ export default function TeacherAssessment() {
           <CardContent className="p-6">
             <div className="text-center py-8">
               <BarChart3 className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-              <h2 className="text-lg font-medium mb-2">Teacher Data Not Available</h2>
+              <h2 className="text-lg font-medium mb-2">{translatePage("Teacher Data Not Available")}</h2>
               <p className="text-sm text-muted-foreground">
-                Unable to load teacher information. Please try refreshing the page.
+
+                {translatePage("Unable to load teacher information. Please try refreshing the page.")}
               </p>
             </div>
           </CardContent>
@@ -384,9 +387,10 @@ export default function TeacherAssessment() {
     <div className="w-full min-w-0 overflow-x-hidden px-1 sm:px-2 md:px-4 py-3 md:py-6 space-y-4 md:space-y-6">
       {/* Page Header */}
       <div className="space-y-1">
-        <h1 className="text-lg sm:text-xl font-bold">Assessment Analytics</h1>
+        <h1 className="text-lg sm:text-xl font-bold">{translatePage("Assessment Analytics")}</h1>
         <p className="text-sm text-muted-foreground">
-          View analytics and query performance for your learning areas
+
+          {translatePage("View analytics and query performance for your learning areas")}
         </p>
       </div>
 
@@ -396,7 +400,7 @@ export default function TeacherAssessment() {
           <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Learning Areas</p>
+                <p className="text-xs text-muted-foreground">{translatePage("Learning Areas")}</p>
                 <p className="text-lg sm:text-2xl font-bold">{learningAreas.length}</p>
               </div>
               <BookOpen className="h-6 w-6 sm:h-8 sm:w-8 text-muted-foreground/30" />
@@ -408,7 +412,7 @@ export default function TeacherAssessment() {
           <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Avg Performance</p>
+                <p className="text-xs text-muted-foreground">{translatePage("Avg Performance")}</p>
                 <p className="text-lg sm:text-2xl font-bold">
                   {overviewData.length > 0 
                     ? Math.round(overviewData.reduce((sum, o) => sum + o.average, 0) / overviewData.length)
@@ -424,7 +428,7 @@ export default function TeacherAssessment() {
           <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Total Records</p>
+                <p className="text-xs text-muted-foreground">{translatePage("Total Records")}</p>
                 <p className="text-lg sm:text-2xl font-bold">
                   {overviewData.reduce((sum, o) => sum + o.totalRecords, 0)}
                 </p>
@@ -438,7 +442,7 @@ export default function TeacherAssessment() {
           <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Best Subject</p>
+                <p className="text-xs text-muted-foreground">{translatePage("Best Subject")}</p>
                 <p className="text-sm sm:text-lg font-bold truncate">
                   {overviewData[0]?.code || "N/A"}
                 </p>
@@ -453,7 +457,7 @@ export default function TeacherAssessment() {
       {/* Learning Areas Performance Overview */}
       <Card>
         <CardHeader className="p-4">
-          <CardTitle className="text-sm">Learning Areas Performance</CardTitle>
+          <CardTitle className="text-sm">{translatePage("Learning Areas Performance")}</CardTitle>
         </CardHeader>
         <CardContent className="p-4 pt-0">
           {overviewData.length > 0 ? (
@@ -472,9 +476,9 @@ export default function TeacherAssessment() {
                       return (
                         <div className="bg-card border border-border rounded-md p-2 shadow-md text-xs">
                           <p className="font-medium">{data.name}</p>
-                          <p>Average: {data.average}%</p>
+                          <p>{translatePage("Average:")} {data.average}%</p>
                           <p className={getGradeColor(data.grade)}>{data.grade}</p>
-                          <p className="text-muted-foreground">{data.totalRecords} records</p>
+                          <p className="text-muted-foreground">{data.totalRecords}  {translatePage("records")}</p>
                         </div>
                       );
                     }
@@ -485,7 +489,7 @@ export default function TeacherAssessment() {
               </BarChart>
             </ChartContainer>
           ) : (
-            <p className="text-center text-muted-foreground py-8">No performance data available</p>
+            <p className="text-center text-muted-foreground py-8">{translatePage("No performance data available")}</p>
           )}
         </CardContent>
       </Card>
@@ -495,7 +499,7 @@ export default function TeacherAssessment() {
         {/* Grade Distribution */}
         <Card className="min-w-0">
           <CardHeader className="p-4">
-            <CardTitle className="text-sm">Grade Distribution</CardTitle>
+            <CardTitle className="text-sm">{translatePage("Grade Distribution")}</CardTitle>
           </CardHeader>
           <CardContent className="p-4 pt-0">
             {gradeDistribution.some(d => d.value > 0) ? (
@@ -524,7 +528,7 @@ export default function TeacherAssessment() {
                         return (
                           <div className="bg-card border border-border rounded-md p-2 shadow-md text-xs">
                             <p className="font-medium">{data.name}</p>
-                            <p>{data.value} learners ({data.percentage}%)</p>
+                            <p>{data.value}  {translatePage("learners (")}{data.percentage}%)</p>
                           </div>
                         );
                       }
@@ -534,7 +538,7 @@ export default function TeacherAssessment() {
                 </PieChart>
               </ChartContainer>
             ) : (
-              <p className="text-center text-muted-foreground py-8">No data</p>
+              <p className="text-center text-muted-foreground py-8">{translatePage("No data")}</p>
             )}
             <div className="flex flex-wrap justify-center gap-2 sm:gap-4 mt-2">
               {gradeDistribution.map((d, i) => (
@@ -550,7 +554,7 @@ export default function TeacherAssessment() {
         {/* Term Trends */}
         <Card className="min-w-0">
           <CardHeader className="p-4">
-            <CardTitle className="text-sm">Performance Trends</CardTitle>
+            <CardTitle className="text-sm">{translatePage("Performance Trends")}</CardTitle>
           </CardHeader>
           <CardContent className="p-4 pt-0">
             {termTrends.length > 0 ? (
@@ -579,7 +583,7 @@ export default function TeacherAssessment() {
                 </LineChart>
               </ChartContainer>
             ) : (
-              <p className="text-center text-muted-foreground py-8">No trend data</p>
+              <p className="text-center text-muted-foreground py-8">{translatePage("No trend data")}</p>
             )}
           </CardContent>
         </Card>
@@ -590,17 +594,18 @@ export default function TeacherAssessment() {
         <CardHeader className="p-4">
           <CardTitle className="flex items-center gap-2 text-sm">
             <Search className="h-4 w-4" />
-            Query Performance
+
+            {translatePage("Query Performance")}
           </CardTitle>
         </CardHeader>
         <CardContent className="p-4 pt-0 space-y-4">
           {/* Filters */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs">Learning Area*</Label>
+              <Label className="text-xs">{translatePage("Learning Area*")}</Label>
               <Select value={selectedLearningArea} onValueChange={setSelectedLearningArea}>
                 <SelectTrigger className="h-9">
-                  <SelectValue placeholder="Select..." />
+                  <SelectValue placeholder={translatePage("Select...")} />
                 </SelectTrigger>
                 <SelectContent>
                   {learningAreas.map((la) => (
@@ -613,10 +618,10 @@ export default function TeacherAssessment() {
             </div>
             
             <div className="space-y-1.5">
-              <Label className="text-xs">Academic Year*</Label>
+              <Label className="text-xs">{translatePage("Academic Year*")}</Label>
               <Select value={selectedAcademicYear} onValueChange={setSelectedAcademicYear}>
                 <SelectTrigger className="h-9">
-                  <SelectValue placeholder="Select..." />
+                  <SelectValue placeholder={translatePage("Select...")} />
                 </SelectTrigger>
                 <SelectContent>
                   {academicYears.map((year) => (
@@ -629,27 +634,27 @@ export default function TeacherAssessment() {
             </div>
             
             <div className="space-y-1.5">
-              <Label className="text-xs">Term*</Label>
+              <Label className="text-xs">{translatePage("Term*")}</Label>
               <Select value={selectedTerm} onValueChange={setSelectedTerm}>
                 <SelectTrigger className="h-9">
-                  <SelectValue placeholder="Select..." />
+                  <SelectValue placeholder={translatePage("Select...")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="term_1">Term 1</SelectItem>
-                  <SelectItem value="term_2">Term 2</SelectItem>
-                  <SelectItem value="term_3">Term 3</SelectItem>
+                  <SelectItem value="term_1">{translatePage("Term 1")}</SelectItem>
+                  <SelectItem value="term_2">{translatePage("Term 2")}</SelectItem>
+                  <SelectItem value="term_3">{translatePage("Term 3")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             
             <div className="space-y-1.5">
-              <Label className="text-xs">Grade (Optional)</Label>
+              <Label className="text-xs">{translatePage("Grade (Optional)")}</Label>
               <Select value={selectedGrade || "all"} onValueChange={(val) => setSelectedGrade(val === "all" ? "" : val)}>
                 <SelectTrigger className="h-9">
-                  <SelectValue placeholder="All grades" />
+                  <SelectValue placeholder={translatePage("All grades")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Grades</SelectItem>
+                  <SelectItem value="all">{translatePage("All Grades")}</SelectItem>
                   {grades.map((grade) => (
                     <SelectItem key={grade.id} value={grade.id}>
                       {grade.name}
@@ -662,7 +667,8 @@ export default function TeacherAssessment() {
             <div className="flex items-end">
               <Button onClick={handleQuery} disabled={queryLoading} className="w-full sm:w-auto h-9">
                 {queryLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4 mr-1" />}
-                Query
+
+                {translatePage("Query")}
               </Button>
             </div>
           </div>
@@ -672,9 +678,10 @@ export default function TeacherAssessment() {
             <div className="space-y-2">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <p className="text-sm font-medium break-words">
-                  Results for {selectedAreaName} - {selectedAcademicYear} {selectedTerm.replace('_', ' ')}
+
+                  {translatePage("Results for")} {selectedAreaName} - {selectedAcademicYear} {selectedTerm.replace('_', ' ')}
                 </p>
-                <Badge variant="secondary">{queryResults.length} learners</Badge>
+                <Badge variant="secondary">{queryResults.length}  {translatePage("learners")}</Badge>
               </div>
               
               {isMobile ? (
@@ -691,10 +698,12 @@ export default function TeacherAssessment() {
                         <div>
                           <div className="text-sm font-semibold">{learner.name}</div>
                           <div className="text-xs text-muted-foreground">
-                            Adm No: <span className="font-mono">{learner.admissionNumber}</span>
+
+                            {translatePage("Adm No:")} <span className="font-mono">{learner.admissionNumber}</span>
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            Class: {learner.grade || "N/A"}
+
+                            {translatePage("Class:")} {learner.grade || "N/A"}
                           </div>
                         </div>
                         <div className="flex flex-col items-end gap-1">
@@ -710,7 +719,8 @@ export default function TeacherAssessment() {
                                     : ""
                             }
                           >
-                            Rank {learner.rank}
+
+                            {translatePage("Rank")} {learner.rank}
                           </Badge>
                           <div className="text-xs font-semibold">{learner.average}%</div>
                           <div className={`text-xs font-semibold ${getGradeColor(learner.gradeCategory)}`}>
@@ -737,17 +747,17 @@ export default function TeacherAssessment() {
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-muted/50">
-                        <TableHead className="text-xs font-semibold w-12">Rank</TableHead>
-                        <TableHead className="text-xs font-semibold">Adm No</TableHead>
-                        <TableHead className="text-xs font-semibold">Learner Name</TableHead>
-                        <TableHead className="text-xs font-semibold">Grade/Class</TableHead>
+                        <TableHead className="text-xs font-semibold w-12">{translatePage("Rank")}</TableHead>
+                        <TableHead className="text-xs font-semibold">{translatePage("Adm No")}</TableHead>
+                        <TableHead className="text-xs font-semibold">{translatePage("Learner Name")}</TableHead>
+                        <TableHead className="text-xs font-semibold">{translatePage("Grade/Class")}</TableHead>
                         {examTypes.filter(et => 
                           queryResults.some(r => r.examScores[et.name] !== undefined)
                         ).map((et) => (
                           <TableHead key={et.id} className="text-xs text-center font-semibold">{et.name}</TableHead>
                         ))}
-                        <TableHead className="text-xs text-center font-semibold">Average</TableHead>
-                        <TableHead className="text-xs text-center font-semibold">Grade</TableHead>
+                        <TableHead className="text-xs text-center font-semibold">{translatePage("Average")}</TableHead>
+                        <TableHead className="text-xs text-center font-semibold">{translatePage("Grade")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -796,17 +806,17 @@ export default function TeacherAssessment() {
               {/* Summary Stats */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="border rounded-md px-3 py-2">
-                  <span className="text-muted-foreground">Class Avg:</span>{" "}
+                  <span className="text-muted-foreground">{translatePage("Class Avg:")}</span>{" "}
                   <span className="font-semibold">
                     {Math.round(queryResults.reduce((sum: number, r: any) => sum + r.average, 0) / queryResults.length)}%
                   </span>
                 </div>
                 <div className="border rounded-md px-3 py-2">
-                  <span className="text-muted-foreground">Highest:</span>{" "}
+                  <span className="text-muted-foreground">{translatePage("Highest:")}</span>{" "}
                   <span className="font-semibold text-green-600">{queryResults[0]?.average}%</span>
                 </div>
                 <div className="border rounded-md px-3 py-2">
-                  <span className="text-muted-foreground">Lowest:</span>{" "}
+                  <span className="text-muted-foreground">{translatePage("Lowest:")}</span>{" "}
                   <span className="font-semibold text-red-600">{queryResults[queryResults.length - 1]?.average}%</span>
                 </div>
               </div>
@@ -815,7 +825,8 @@ export default function TeacherAssessment() {
 
           {queryResults.length === 0 && selectedLearningArea && selectedAcademicYear && selectedTerm && !queryLoading && (
             <p className="text-center text-muted-foreground py-4">
-              No records found. Click "Query" to search.
+
+              {translatePage("No records found. Click \"Query\" to search.")}
             </p>
           )}
         </CardContent>

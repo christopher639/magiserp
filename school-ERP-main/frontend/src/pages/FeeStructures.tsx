@@ -23,8 +23,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { formatCurrency } from "@/lib/currency";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function FeeStructures() {
+  const { t: translatePage } = useLanguage();
   const { structures, loading, fetchStructures } = useFeeStructures();
   const { academicYears } = useAcademicYears();
   const { grades } = useGrades();
@@ -52,8 +54,8 @@ export default function FeeStructures() {
       if (error) throw error;
       
       toast({
-        title: "Success",
-        description: "Fee structure deleted successfully",
+        title: translatePage("Success"),
+        description: translatePage("Fee structure deleted successfully"),
       });
       
       fetchStructures();
@@ -61,7 +63,7 @@ export default function FeeStructures() {
       setStructureToDelete(null);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -94,32 +96,34 @@ export default function FeeStructures() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold">Fee Structures</h1>
+            <h1 className="text-xl font-bold">{translatePage("Fee Structures")}</h1>
             <p className="text-sm text-muted-foreground">
-              View and manage fee structures by grade and academic year
+
+              {translatePage("View and manage fee structures by grade and academic year")}
             </p>
           </div>
           <Button onClick={() => setDialogOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
-            Add Fee Structure
+
+            {translatePage("Add Fee Structure")}
           </Button>
         </div>
 
         {/* Filters */}
         <Card>
           <CardHeader>
-            <CardTitle>Filter Fee Structures</CardTitle>
+            <CardTitle>{translatePage("Filter Fee Structures")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <label className="text-sm font-medium">Academic Year</label>
+                <label className="text-sm font-medium">{translatePage("Academic Year")}</label>
                 <Select value={selectedYear} onValueChange={setSelectedYear}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select academic year" />
+                    <SelectValue placeholder={translatePage("Select academic year")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value=" ">All Years</SelectItem>
+                    <SelectItem value=" ">{translatePage("All Years")}</SelectItem>
                     {academicYears.map((year) => (
                       <SelectItem key={year.id} value={year.year}>
                         {year.year}
@@ -129,13 +133,13 @@ export default function FeeStructures() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Grade</label>
+                <label className="text-sm font-medium">{translatePage("Grade")}</label>
                 <Select value={selectedGrade} onValueChange={setSelectedGrade}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select grade" />
+                    <SelectValue placeholder={translatePage("Select grade")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value=" ">All Grades</SelectItem>
+                    <SelectItem value=" ">{translatePage("All Grades")}</SelectItem>
                     {grades.map((grade) => (
                       <SelectItem key={grade.id} value={grade.id}>
                         {grade.name}
@@ -151,13 +155,15 @@ export default function FeeStructures() {
         {/* Fee Structure Document */}
         {loading ? (
           <div className="text-center py-8 text-muted-foreground">
-            Loading fee structures...
+
+            {translatePage("Loading fee structures...")}
           </div>
         ) : !selectedYear || !selectedGrade ? (
           <Card>
             <CardContent className="text-center py-12">
               <p className="text-muted-foreground">
-                Please select an academic year and grade to view fee structure
+
+                {translatePage("Please select an academic year and grade to view fee structure")}
               </p>
             </CardContent>
           </Card>
@@ -165,11 +171,13 @@ export default function FeeStructures() {
           <Card>
             <CardContent className="text-center py-12">
               <p className="text-muted-foreground mb-4">
-                No fee structure found for the selected criteria
+
+                {translatePage("No fee structure found for the selected criteria")}
               </p>
               <Button onClick={() => setDialogOpen(true)}>
                 <Plus className="mr-2 h-4 w-4" />
-                Create Fee Structure
+
+                {translatePage("Create Fee Structure")}
               </Button>
             </CardContent>
           </Card>
@@ -178,7 +186,8 @@ export default function FeeStructures() {
             <div className="flex justify-end mb-4 print:hidden">
               <Button onClick={handleDownload} variant="outline">
                 <Download className="mr-2 h-4 w-4" />
-                Download / Print
+
+                {translatePage("Download / Print")}
               </Button>
             </div>
             
@@ -228,8 +237,8 @@ export default function FeeStructures() {
                   {/* Grade and Year Info */}
                   <div className="mb-3 flex justify-between items-center">
                     <div>
-                      <h3 className="text-base font-semibold">Fee Structure Document</h3>
-                      <p className="text-xs">Grade: {gradeStructure.grade?.name} | Academic Year: {selectedYear}</p>
+                      <h3 className="text-base font-semibold">{translatePage("Fee Structure Document")}</h3>
+                      <p className="text-xs">{translatePage("Grade:")} {gradeStructure.grade?.name}  {translatePage("| Academic Year:")} {selectedYear}</p>
                     </div>
                     <div className="flex gap-2 print:hidden">
                       <Button
@@ -238,7 +247,8 @@ export default function FeeStructures() {
                         onClick={() => setDialogOpen(true)}
                       >
                         <Edit className="h-3 w-3 mr-1" />
-                        Edit
+
+                        {translatePage("Edit")}
                       </Button>
                       <Button
                         size="sm"
@@ -249,7 +259,8 @@ export default function FeeStructures() {
                         }}
                       >
                         <Trash2 className="h-3 w-3 mr-1" />
-                        Delete
+
+                        {translatePage("Delete")}
                       </Button>
                     </div>
                   </div>
@@ -268,8 +279,8 @@ export default function FeeStructures() {
                               <thead>
                                 <tr className="border-b">
                                   <th className="text-left py-1">#</th>
-                                  <th className="text-left py-1">Item</th>
-                                  <th className="text-right py-1">Amount</th>
+                                  <th className="text-left py-1">{translatePage("Item")}</th>
+                                  <th className="text-right py-1">{translatePage("Amount")}</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -288,13 +299,13 @@ export default function FeeStructures() {
                                   </tr>
                                 ))}
                                 <tr className="font-bold">
-                                  <td colSpan={2} className="text-right py-1">Total:</td>
+                                  <td colSpan={2} className="text-right py-1">{translatePage("Total:")}</td>
                                   <td className="text-right py-1">{formatCurrency(Number(termStructure.amount))}</td>
                                 </tr>
                               </tbody>
                             </table>
                           ) : (
-                            <p className="text-xs text-muted-foreground">Not configured</p>
+                            <p className="text-xs text-muted-foreground">{translatePage("Not configured")}</p>
                           )}
                         </div>
                       );
@@ -304,7 +315,7 @@ export default function FeeStructures() {
                   {/* Grand Total */}
                   <hr className="my-2" />
                   <div className="flex justify-between items-center pt-1 text-sm">
-                    <span className="font-bold">Annual Total:</span>
+                    <span className="font-bold">{translatePage("Annual Total:")}</span>
                     <span className="text-lg font-bold">{formatCurrency(
                         (gradeStructure.term_1?.amount || 0) +
                         (gradeStructure.term_2?.amount || 0) +
@@ -330,15 +341,17 @@ export default function FeeStructures() {
         <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete Fee Structure</AlertDialogTitle>
+              <AlertDialogTitle>{translatePage("Delete Fee Structure")}</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you sure you want to delete this fee structure? This action cannot be undone.
+
+                {translatePage("Are you sure you want to delete this fee structure? This action cannot be undone.")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{translatePage("Cancel")}</AlertDialogCancel>
               <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                Delete
+
+                {translatePage("Delete")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

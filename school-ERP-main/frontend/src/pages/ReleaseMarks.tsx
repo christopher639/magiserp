@@ -23,6 +23,7 @@ import { format } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type Scope = "school" | "grade" | "stream";
 
@@ -59,6 +60,7 @@ const defaultLockForm = (): LockFormState => ({
 });
 
 export default function ReleaseMarks() {
+  const { t: translatePage } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { grades } = useGrades();
@@ -117,15 +119,15 @@ export default function ReleaseMarks() {
 
   const handleReleaseMarks = async () => {
     if (!releaseForm.academicYear || !releaseForm.examType) {
-      toast({ title: "Error", description: "Please select academic year and exam type", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please select academic year and exam type"), variant: "destructive" });
       return;
     }
     if (releaseForm.scope === "grade" && !releaseForm.gradeId) {
-      toast({ title: "Error", description: "Please select a grade", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please select a grade"), variant: "destructive" });
       return;
     }
     if (releaseForm.scope === "stream" && (!releaseForm.gradeId || !releaseForm.streamId)) {
-      toast({ title: "Error", description: "Please select both grade and stream", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please select both grade and stream"), variant: "destructive" });
       return;
     }
 
@@ -151,7 +153,7 @@ export default function ReleaseMarks() {
 
       const { data: existing } = await query.maybeSingle();
       if (existing) {
-        toast({ title: "Already Released", description: "These marks have already been released" });
+        toast({ title: translatePage("Already Released"), description: translatePage("These marks have already been released") });
         setReleaseLoading(false);
         return;
       }
@@ -168,10 +170,10 @@ export default function ReleaseMarks() {
       if (error) throw error;
 
       queryClient.invalidateQueries({ queryKey: ["performance-releases"] });
-      toast({ title: "Success", description: "Marks have been released to the learner portal" });
+      toast({ title: translatePage("Success"), description: translatePage("Marks have been released to the learner portal") });
       setReleaseOpen(false);
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     } finally {
       setReleaseLoading(false);
     }
@@ -179,15 +181,15 @@ export default function ReleaseMarks() {
 
   const handleSendPerformanceSms = async () => {
     if (!smsForm.academicYear || !smsForm.examType) {
-      toast({ title: "Error", description: "Please select academic year and exam type", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please select academic year and exam type"), variant: "destructive" });
       return;
     }
     if (smsForm.scope === "grade" && !smsForm.gradeId) {
-      toast({ title: "Error", description: "Please select a grade", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please select a grade"), variant: "destructive" });
       return;
     }
     if (smsForm.scope === "stream" && (!smsForm.gradeId || !smsForm.streamId)) {
-      toast({ title: "Error", description: "Please select both grade and stream", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please select both grade and stream"), variant: "destructive" });
       return;
     }
 
@@ -208,13 +210,13 @@ export default function ReleaseMarks() {
 
       const result = response.data;
       if (result.success) {
-        toast({ title: "Success", description: result.message });
+        toast({ title: translatePage("Success"), description: result.message });
         setSmsOpen(false);
       } else {
-        toast({ title: "Notice", description: result.message || "No messages sent", variant: "destructive" });
+        toast({ title: translatePage("Notice"), description: result.message || "No messages sent", variant: "destructive" });
       }
     } catch (error: any) {
-      toast({ title: "Error", description: error.message || "Failed to send performance SMS", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message || "Failed to send performance SMS", variant: "destructive" });
     } finally {
       setSmsLoading(false);
     }
@@ -222,7 +224,7 @@ export default function ReleaseMarks() {
 
   const handleLockExam = async () => {
     if (!lockForm.academicYear || !lockForm.term || !lockForm.examType) {
-      toast({ title: "Error", description: "Please select academic year, term, and exam type", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please select academic year, term, and exam type"), variant: "destructive" });
       return;
     }
 
@@ -241,7 +243,7 @@ export default function ReleaseMarks() {
 
       if (error) {
         if (error.code === "23505") {
-          toast({ title: "Already Locked", description: "This exam is already locked", variant: "destructive" });
+          toast({ title: translatePage("Already Locked"), description: translatePage("This exam is already locked"), variant: "destructive" });
         } else {
           throw error;
         }
@@ -249,11 +251,11 @@ export default function ReleaseMarks() {
       }
 
       invalidateLocks();
-      toast({ title: "Exam Locked", description: `${lockForm.examType} (${lockForm.academicYear} - ${getTermLabel(lockForm.term)}) has been locked. No further edits are allowed.` });
+      toast({ title: translatePage("Exam Locked"), description: `${lockForm.examType} (${lockForm.academicYear} - ${getTermLabel(lockForm.term)}) has been locked. No further edits are allowed.` });
       setLockOpen(false);
       setLockForm(prev => ({ ...prev, examType: "", notes: "" }));
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     } finally {
       setLockLoading(false);
     }
@@ -285,7 +287,7 @@ export default function ReleaseMarks() {
   }) => (
     <>
       <div className="space-y-3">
-        <Label>Scope *</Label>
+        <Label>{translatePage("Scope *")}</Label>
         <RadioGroup
           value={form.scope}
           onValueChange={(value: Scope) => setForm({ ...form, scope: value, gradeId: "", streamId: "" })}
@@ -305,9 +307,9 @@ export default function ReleaseMarks() {
       {(form.scope === "grade" || form.scope === "stream") && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label>Select Grade *</Label>
+            <Label>{translatePage("Select Grade *")}</Label>
             <Select value={form.gradeId} onValueChange={(v) => setForm({ ...form, gradeId: v, streamId: "" })}>
-              <SelectTrigger><SelectValue placeholder="Choose a grade" /></SelectTrigger>
+              <SelectTrigger><SelectValue placeholder={translatePage("Choose a grade")} /></SelectTrigger>
               <SelectContent>
                 {grades.map((g) => <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>)}
               </SelectContent>
@@ -315,9 +317,9 @@ export default function ReleaseMarks() {
           </div>
           {form.scope === "stream" && form.gradeId && (
             <div className="space-y-2">
-              <Label>Select Stream *</Label>
+              <Label>{translatePage("Select Stream *")}</Label>
               <Select value={form.streamId} onValueChange={(v) => setForm({ ...form, streamId: v })}>
-                <SelectTrigger><SelectValue placeholder="Choose a stream" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={translatePage("Choose a stream")} /></SelectTrigger>
                 <SelectContent>
                   {filteredStreams.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                 </SelectContent>
@@ -335,21 +337,24 @@ export default function ReleaseMarks() {
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-xl font-bold">Release Marks</h1>
-            <p className="text-sm text-muted-foreground">Release performance marks to the learner portal, send SMS notifications, and lock exams</p>
+            <h1 className="text-xl font-bold">{translatePage("Release Marks")}</h1>
+            <p className="text-sm text-muted-foreground">{translatePage("Release performance marks to the learner portal, send SMS notifications, and lock exams")}</p>
           </div>
           <div className="flex flex-row gap-2 flex-shrink-0 flex-wrap">
             <Button onClick={() => setReleaseOpen(true)} className="gap-2 whitespace-nowrap">
               <Unlock className="h-4 w-4" />
-              Release Marks
+
+              {translatePage("Release Marks")}
             </Button>
             <Button onClick={() => setSmsOpen(true)} variant="outline" className="gap-2 whitespace-nowrap">
               <Send className="h-4 w-4" />
-              Send SMS
+
+              {translatePage("Send SMS")}
             </Button>
             <Button onClick={() => setLockOpen(true)} variant="outline" className="gap-2 whitespace-nowrap border-destructive/50 text-destructive hover:bg-destructive/10">
               <Lock className="h-4 w-4" />
-              Lock Exam
+
+              {translatePage("Lock Exam")}
             </Button>
           </div>
         </div>
@@ -358,11 +363,13 @@ export default function ReleaseMarks() {
           <TabsList>
             <TabsTrigger value="releases" className="gap-2">
               <FileText className="h-4 w-4" />
-              Release History
+
+              {translatePage("Release History")}
             </TabsTrigger>
             <TabsTrigger value="locks" className="gap-2">
               <Lock className="h-4 w-4" />
-              Locked Exams
+
+              {translatePage("Locked Exams")}
               {locks.length > 0 && (
                 <Badge variant="destructive" className="ml-1 text-xs px-1.5 py-0">{locks.length}</Badge>
               )}
@@ -374,20 +381,21 @@ export default function ReleaseMarks() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <FileText className="h-5 w-5" />
-                  Release History
+
+                  {translatePage("Release History")}
                 </CardTitle>
-                <CardDescription>All performance releases made to the learner portal</CardDescription>
+                <CardDescription>{translatePage("All performance releases made to the learner portal")}</CardDescription>
               </CardHeader>
               <CardContent>
                 {releasesLoading ? (
-                  <div className="text-center py-8 text-muted-foreground">Loading...</div>
+                  <div className="text-center py-8 text-muted-foreground">{translatePage("Loading...")}</div>
                 ) : releases.length === 0 ? (
                   <div className="text-center py-12">
                     <Unlock className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-                    <h3 className="text-lg font-medium mb-2">No Marks Released Yet</h3>
-                    <p className="text-sm text-muted-foreground mb-4">Click "Release Marks" to make performance marks visible to learners.</p>
+                    <h3 className="text-lg font-medium mb-2">{translatePage("No Marks Released Yet")}</h3>
+                    <p className="text-sm text-muted-foreground mb-4">{translatePage("Click \"Release Marks\" to make performance marks visible to learners.")}</p>
                     <Button onClick={() => setReleaseOpen(true)} variant="outline" className="gap-2">
-                      <Unlock className="h-4 w-4" /> Release Marks
+                      <Unlock className="h-4 w-4" />  {translatePage("Release Marks")}
                     </Button>
                   </div>
                 ) : (
@@ -395,11 +403,11 @@ export default function ReleaseMarks() {
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Academic Year</TableHead>
-                          <TableHead>Term</TableHead>
-                          <TableHead>Exam Type</TableHead>
-                          <TableHead>Scope</TableHead>
-                          <TableHead>Released At</TableHead>
+                          <TableHead>{translatePage("Academic Year")}</TableHead>
+                          <TableHead>{translatePage("Term")}</TableHead>
+                          <TableHead>{translatePage("Exam Type")}</TableHead>
+                          <TableHead>{translatePage("Scope")}</TableHead>
+                          <TableHead>{translatePage("Released At")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -427,24 +435,27 @@ export default function ReleaseMarks() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <Lock className="h-5 w-5 text-destructive" />
-                  Locked Exams
+
+                  {translatePage("Locked Exams")}
                 </CardTitle>
                 <CardDescription>
-                  Exam locks are <strong>permanent and irreversible</strong>. Once locked, no teacher or admin can add, edit, or delete marks for that exam.
+
+                  {translatePage("Exam locks are")} <strong>{translatePage("permanent and irreversible")}</strong>{translatePage(". Once locked, no teacher or admin can add, edit, or delete marks for that exam.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 {locksLoading ? (
-                  <div className="text-center py-8 text-muted-foreground">Loading...</div>
+                  <div className="text-center py-8 text-muted-foreground">{translatePage("Loading...")}</div>
                 ) : locks.length === 0 ? (
                   <div className="text-center py-12">
                     <LockOpen className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-                    <h3 className="text-lg font-medium mb-2">No Exams Locked</h3>
+                    <h3 className="text-lg font-medium mb-2">{translatePage("No Exams Locked")}</h3>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Lock an exam to permanently freeze marks after finalisation. This action cannot be undone.
+
+                      {translatePage("Lock an exam to permanently freeze marks after finalisation. This action cannot be undone.")}
                     </p>
                     <Button onClick={handleOpenLockDialog} variant="outline" className="gap-2 border-destructive/50 text-destructive hover:bg-destructive/10">
-                      <Lock className="h-4 w-4" /> Lock an Exam
+                      <Lock className="h-4 w-4" />  {translatePage("Lock an Exam")}
                     </Button>
                   </div>
                 ) : (
@@ -452,17 +463,18 @@ export default function ReleaseMarks() {
                     <Alert className="mb-4 border-destructive/30 bg-destructive/5">
                       <ShieldAlert className="h-4 w-4 text-destructive" />
                       <AlertDescription className="text-sm text-destructive">
-                        These exam locks are <strong>permanent</strong>. No one — including administrators — can edit, add, or delete marks for a locked exam.
+
+                        {translatePage("These exam locks are")} <strong>{translatePage("permanent")}</strong>{translatePage(". No one — including administrators — can edit, add, or delete marks for a locked exam.")}
                       </AlertDescription>
                     </Alert>
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Academic Year</TableHead>
-                          <TableHead>Term</TableHead>
-                          <TableHead>Exam Type</TableHead>
-                          <TableHead>Locked At</TableHead>
-                          <TableHead>Notes</TableHead>
+                          <TableHead>{translatePage("Academic Year")}</TableHead>
+                          <TableHead>{translatePage("Term")}</TableHead>
+                          <TableHead>{translatePage("Exam Type")}</TableHead>
+                          <TableHead>{translatePage("Locked At")}</TableHead>
+                          <TableHead>{translatePage("Notes")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -499,40 +511,41 @@ export default function ReleaseMarks() {
         <DialogContent className="w-[95vw] max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Unlock className="h-5 w-5" /> Release Marks to Portal
+              <Unlock className="h-5 w-5" />  {translatePage("Release Marks to Portal")}
             </DialogTitle>
             <DialogDescription>
-              Make performance marks visible to learners on their portal.
+
+              {translatePage("Make performance marks visible to learners on their portal.")}
             </DialogDescription>
           </DialogHeader>
           <ScrollArea className="max-h-[65vh] pr-2">
             <div className="space-y-4 py-1">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Academic Year *</Label>
+                  <Label>{translatePage("Academic Year *")}</Label>
                   <Select value={releaseForm.academicYear} onValueChange={(v) => setReleaseForm({ ...releaseForm, academicYear: v })}>
-                    <SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={translatePage("Select year")} /></SelectTrigger>
                     <SelectContent>
                       {academicYears.map((y) => <SelectItem key={y.id} value={y.year}>{y.year}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Term *</Label>
+                  <Label>{translatePage("Term *")}</Label>
                   <Select value={releaseForm.term} onValueChange={(v) => setReleaseForm({ ...releaseForm, term: v })}>
-                    <SelectTrigger><SelectValue placeholder="Select term" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={translatePage("Select term")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="term_1">Term 1</SelectItem>
-                      <SelectItem value="term_2">Term 2</SelectItem>
-                      <SelectItem value="term_3">Term 3</SelectItem>
+                      <SelectItem value="term_1">{translatePage("Term 1")}</SelectItem>
+                      <SelectItem value="term_2">{translatePage("Term 2")}</SelectItem>
+                      <SelectItem value="term_3">{translatePage("Term 3")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Exam Type *</Label>
+                <Label>{translatePage("Exam Type *")}</Label>
                 <Select value={releaseForm.examType} onValueChange={(v) => setReleaseForm({ ...releaseForm, examType: v })}>
-                  <SelectTrigger><SelectValue placeholder="Select exam type" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={translatePage("Select exam type")} /></SelectTrigger>
                   <SelectContent>
                     {activeExamTypes.map((et) => (
                       <SelectItem key={et.id} value={et.name.toLowerCase()}>{et.name}</SelectItem>
@@ -549,7 +562,7 @@ export default function ReleaseMarks() {
             </div>
           </ScrollArea>
           <DialogFooter className="flex-col sm:flex-row gap-2">
-            <Button variant="outline" onClick={() => setReleaseOpen(false)} className="w-full sm:w-auto">Cancel</Button>
+            <Button variant="outline" onClick={() => setReleaseOpen(false)} className="w-full sm:w-auto">{translatePage("Cancel")}</Button>
             <Button onClick={handleReleaseMarks} disabled={releaseLoading} className="w-full sm:w-auto gap-2">
               {releaseLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Unlock className="h-4 w-4" />}
               {releaseLoading ? "Releasing..." : "Release Marks"}
@@ -563,45 +576,46 @@ export default function ReleaseMarks() {
         <DialogContent className="w-[95vw] max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Send className="h-5 w-5" /> Send Performance SMS
+              <Send className="h-5 w-5" />  {translatePage("Send Performance SMS")}
             </DialogTitle>
             <DialogDescription>
-              Send performance results to parents via SMS.
+
+              {translatePage("Send performance results to parents via SMS.")}
             </DialogDescription>
           </DialogHeader>
           <ScrollArea className="max-h-[65vh] pr-2">
             <div className="space-y-4 py-1">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Academic Year *</Label>
+                  <Label>{translatePage("Academic Year *")}</Label>
                   <Select value={smsForm.academicYear} onValueChange={(v) => setSmsForm({ ...smsForm, academicYear: v })}>
-                    <SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={translatePage("Select year")} /></SelectTrigger>
                     <SelectContent>
                       {academicYears.map((y) => <SelectItem key={y.id} value={y.year}>{y.year}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Term *</Label>
+                  <Label>{translatePage("Term *")}</Label>
                   <Select value={smsForm.term} onValueChange={(v) => setSmsForm({ ...smsForm, term: v })}>
-                    <SelectTrigger><SelectValue placeholder="Select term" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={translatePage("Select term")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="term_1">Term 1</SelectItem>
-                      <SelectItem value="term_2">Term 2</SelectItem>
-                      <SelectItem value="term_3">Term 3</SelectItem>
+                      <SelectItem value="term_1">{translatePage("Term 1")}</SelectItem>
+                      <SelectItem value="term_2">{translatePage("Term 2")}</SelectItem>
+                      <SelectItem value="term_3">{translatePage("Term 3")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Exam Type *</Label>
+                <Label>{translatePage("Exam Type *")}</Label>
                 <Select value={smsForm.examType} onValueChange={(v) => setSmsForm({ ...smsForm, examType: v })}>
-                  <SelectTrigger><SelectValue placeholder="Select exam type" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={translatePage("Select exam type")} /></SelectTrigger>
                   <SelectContent>
                     {activeExamTypes.map((et) => (
                       <SelectItem key={et.id} value={et.name.toLowerCase()}>{et.name}</SelectItem>
                     ))}
-                    <SelectItem value="combined">Combined (All Exams)</SelectItem>
+                    <SelectItem value="combined">{translatePage("Combined (All Exams)")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -613,13 +627,13 @@ export default function ReleaseMarks() {
               />
               <div className="bg-muted/50 p-3 rounded-lg">
                 <p className="text-sm text-muted-foreground">
-                  <strong>SMS Preview:</strong> Parents will receive a message with their learner's average score, grade, and top 3 subjects.
+                  <strong>{translatePage("SMS Preview:")}</strong>  {translatePage("Parents will receive a message with their learner's average score, grade, and top 3 subjects.")}
                 </p>
               </div>
             </div>
           </ScrollArea>
           <DialogFooter className="flex-col sm:flex-row gap-2">
-            <Button variant="outline" onClick={() => setSmsOpen(false)} className="w-full sm:w-auto">Cancel</Button>
+            <Button variant="outline" onClick={() => setSmsOpen(false)} className="w-full sm:w-auto">{translatePage("Cancel")}</Button>
             <Button onClick={handleSendPerformanceSms} disabled={smsLoading} className="w-full sm:w-auto gap-2">
               {smsLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               {smsLoading ? "Sending..." : "Send Performance SMS"}
@@ -648,30 +662,30 @@ export default function ReleaseMarks() {
               <div className="space-y-5 py-2 pr-2">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Academic Year *</Label>
+                    <Label>{translatePage("Academic Year *")}</Label>
                     <Select value={lockForm.academicYear} onValueChange={(v) => setLockForm({ ...lockForm, academicYear: v })}>
-                      <SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder={translatePage("Select year")} /></SelectTrigger>
                       <SelectContent>
                         {academicYears.map((y) => <SelectItem key={y.id} value={y.year}>{y.year}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Term *</Label>
+                    <Label>{translatePage("Term *")}</Label>
                     <Select value={lockForm.term} onValueChange={(v) => setLockForm({ ...lockForm, term: v })}>
-                      <SelectTrigger><SelectValue placeholder="Select term" /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder={translatePage("Select term")} /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="term_1">Term 1</SelectItem>
-                        <SelectItem value="term_2">Term 2</SelectItem>
-                        <SelectItem value="term_3">Term 3</SelectItem>
+                        <SelectItem value="term_1">{translatePage("Term 1")}</SelectItem>
+                        <SelectItem value="term_2">{translatePage("Term 2")}</SelectItem>
+                        <SelectItem value="term_3">{translatePage("Term 3")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Exam Type *</Label>
+                  <Label>{translatePage("Exam Type *")}</Label>
                   <Select value={lockForm.examType} onValueChange={(v) => setLockForm({ ...lockForm, examType: v })}>
-                    <SelectTrigger><SelectValue placeholder="Select exam type to lock" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={translatePage("Select exam type to lock")} /></SelectTrigger>
                     <SelectContent>
                       {activeExamTypes.map((et) => (
                         <SelectItem key={et.id} value={et.name}>{et.name}</SelectItem>
@@ -680,9 +694,9 @@ export default function ReleaseMarks() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Reason / Notes (optional)</Label>
+                  <Label>{translatePage("Reason / Notes (optional)")}</Label>
                   <Textarea
-                    placeholder="e.g. Marking completed and verified"
+                    placeholder={translatePage("e.g. Marking completed and verified")}
                     value={lockForm.notes}
                     onChange={(e) => setLockForm({ ...lockForm, notes: e.target.value })}
                     rows={4}
@@ -691,7 +705,8 @@ export default function ReleaseMarks() {
                 <Alert className="border-border bg-muted/60">
                   <AlertTriangle className="h-4 w-4 text-foreground" />
                   <AlertDescription className="text-sm text-muted-foreground">
-                    Proceed only when you are certain all marks for this exam are final and verified.
+
+                    {translatePage("Proceed only when you are certain all marks for this exam are final and verified.")}
                   </AlertDescription>
                 </Alert>
               </div>
@@ -699,17 +714,17 @@ export default function ReleaseMarks() {
               <div className="space-y-5 py-2 pr-2">
                 {/* Summary */}
                 <div className="rounded-lg border border-border bg-muted/40 p-4 space-y-2 text-sm">
-                  <p className="font-semibold text-foreground">You are about to permanently lock:</p>
+                  <p className="font-semibold text-foreground">{translatePage("You are about to permanently lock:")}</p>
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-muted-foreground">
-                    <span className="font-medium text-foreground">Exam Type</span>
+                    <span className="font-medium text-foreground">{translatePage("Exam Type")}</span>
                     <span>{lockForm.examType}</span>
-                    <span className="font-medium text-foreground">Academic Year</span>
+                    <span className="font-medium text-foreground">{translatePage("Academic Year")}</span>
                     <span>{lockForm.academicYear}</span>
-                    <span className="font-medium text-foreground">Term</span>
+                    <span className="font-medium text-foreground">{translatePage("Term")}</span>
                     <span>{getTermLabel(lockForm.term)}</span>
                     {lockForm.notes && (
                       <>
-                        <span className="font-medium text-foreground">Notes</span>
+                        <span className="font-medium text-foreground">{translatePage("Notes")}</span>
                         <span>{lockForm.notes}</span>
                       </>
                     )}
@@ -719,14 +734,14 @@ export default function ReleaseMarks() {
                 <Alert className="border-destructive/40 bg-destructive/5">
                   <ShieldAlert className="h-5 w-5 text-destructive" />
                   <AlertDescription className="text-sm text-destructive space-y-2">
-                    <p className="font-bold text-base">⚠ This action is permanent and cannot be undone.</p>
+                    <p className="font-bold text-base">{translatePage("⚠ This action is permanent and cannot be undone.")}</p>
                     <ul className="list-disc list-inside space-y-1">
-                      <li>No teacher will be able to enter, edit, or delete marks for this exam.</li>
-                      <li>No administrator will be able to edit or delete marks for this exam.</li>
-                      <li>This lock <strong>cannot be removed</strong> by anyone after confirmation.</li>
-                      <li>Only the historical record will remain, exactly as it is now.</li>
+                      <li>{translatePage("No teacher will be able to enter, edit, or delete marks for this exam.")}</li>
+                      <li>{translatePage("No administrator will be able to edit or delete marks for this exam.")}</li>
+                      <li>{translatePage("This lock")} <strong>{translatePage("cannot be removed")}</strong>  {translatePage("by anyone after confirmation.")}</li>
+                      <li>{translatePage("Only the historical record will remain, exactly as it is now.")}</li>
                     </ul>
-                    <p className="pt-1 font-semibold">Are you absolutely sure you want to proceed?</p>
+                    <p className="pt-1 font-semibold">{translatePage("Are you absolutely sure you want to proceed?")}</p>
                   </AlertDescription>
                 </Alert>
               </div>
@@ -756,7 +771,8 @@ export default function ReleaseMarks() {
                 className="w-full sm:w-auto gap-2 border-destructive text-destructive hover:bg-destructive/10"
               >
                 <AlertTriangle className="h-4 w-4" />
-                Continue to Confirmation
+
+                {translatePage("Continue to Confirmation")}
               </Button>
             ) : (
               <Button

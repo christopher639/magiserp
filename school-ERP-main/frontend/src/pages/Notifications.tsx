@@ -7,8 +7,10 @@ import { formatDistanceToNow } from "date-fns";
 import { DollarSign, UserPlus, Users, AlertTriangle, Bell, Check, CheckCheck, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Notifications() {
+  const { t: translatePage } = useLanguage();
   const { notifications, loading, unreadCount, markAsRead, markAllAsRead, deleteNotification } = useNotifications();
   const navigate = useNavigate();
 
@@ -49,7 +51,7 @@ export default function Notifications() {
       {notificationList.length === 0 ? (
         <div className="text-center py-12">
           <Bell className="h-16 w-16 mx-auto mb-4 text-muted-foreground opacity-50" />
-          <p className="text-muted-foreground">No notifications</p>
+          <p className="text-muted-foreground">{translatePage("No notifications")}</p>
         </div>
       ) : (
         notificationList.map((notification) => (
@@ -70,7 +72,7 @@ export default function Notifications() {
                       <p className="text-sm text-muted-foreground mt-1">{notification.message}</p>
                     </div>
                     {!notification.is_read && (
-                      <Badge variant="default" className="flex-shrink-0">New</Badge>
+                      <Badge variant="default" className="flex-shrink-0">{translatePage("New")}</Badge>
                     )}
                   </div>
                   <div className="flex items-center justify-between mt-3">
@@ -88,7 +90,8 @@ export default function Notifications() {
                           }}
                         >
                           <Check className="h-4 w-4 mr-1" />
-                          Mark as read
+
+                          {translatePage("Mark as read")}
                         </Button>
                       )}
                       <Button
@@ -118,15 +121,17 @@ export default function Notifications() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold">Notifications</h1>
+            <h1 className="text-xl font-bold">{translatePage("Notifications")}</h1>
             <p className="text-sm text-muted-foreground">
-              Stay updated with payments, enrollments, and important events
+
+              {translatePage("Stay updated with payments, enrollments, and important events")}
             </p>
           </div>
           {unreadCount > 0 && (
             <Button onClick={markAllAsRead} variant="outline">
               <CheckCheck className="h-4 w-4 mr-2" />
-              Mark all as read
+
+              {translatePage("Mark all as read")}
             </Button>
           )}
         </div>
@@ -134,13 +139,16 @@ export default function Notifications() {
         <Tabs defaultValue="all" className="w-full">
           <TabsList>
             <TabsTrigger value="all">
-              All {notifications.length > 0 && `(${notifications.length})`}
+
+              {translatePage("All")} {notifications.length > 0 && `(${notifications.length})`}
             </TabsTrigger>
             <TabsTrigger value="unread">
-              Unread {unreadCount > 0 && `(${unreadCount})`}
+
+              {translatePage("Unread")} {unreadCount > 0 && `(${unreadCount})`}
             </TabsTrigger>
             <TabsTrigger value="read">
-              Read {readNotifications.length > 0 && `(${readNotifications.length})`}
+
+              {translatePage("Read")} {readNotifications.length > 0 && `(${readNotifications.length})`}
             </TabsTrigger>
           </TabsList>
 

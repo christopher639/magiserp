@@ -1,4 +1,5 @@
 import { GraduationCap, Phone, Mail, MapPin } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PortalFooterProps {
   schoolInfo?: {
@@ -11,6 +12,7 @@ interface PortalFooterProps {
 }
 
 export function PortalFooter({ schoolInfo }: PortalFooterProps) {
+  const { t } = useLanguage();
   return (
     <footer className="bg-card border-t border-border py-6 md:py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -20,7 +22,7 @@ export function PortalFooter({ schoolInfo }: PortalFooterProps) {
             <div className="flex items-center gap-2">
               {schoolInfo?.logo_url ? (
                 <div className="h-10 w-10 overflow-hidden rounded-md">
-                  <img src={schoolInfo.logo_url} alt="Logo" className="h-full w-full object-contain" />
+                  <img src={schoolInfo.logo_url} alt={t("Logo")} className="h-full w-full object-contain" />
                 </div>
               ) : (
                 <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center">
@@ -37,7 +39,7 @@ export function PortalFooter({ schoolInfo }: PortalFooterProps) {
 
           {/* Contact Info */}
           <div className="flex flex-col items-center md:items-start gap-2">
-            <h3 className="font-semibold text-sm text-foreground">Contact Us</h3>
+            <h3 className="font-semibold text-sm text-foreground">{t("Contact Us")}</h3>
             <div className="space-y-1.5 text-center md:text-left">
               {schoolInfo?.phone && (
                 <div className="flex items-center gap-2 justify-center md:justify-start">
@@ -66,7 +68,8 @@ export function PortalFooter({ schoolInfo }: PortalFooterProps) {
               © {new Date().getFullYear()} {schoolInfo?.school_name || "School"}
             </p>
             <p className="text-xs text-muted-foreground text-center md:text-right">
-              All rights reserved.
+
+              {t("All rights reserved.")}
             </p>
           </div>
         </div>

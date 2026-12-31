@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface AppearanceSettings {
   id: string;
@@ -21,6 +22,7 @@ const COLOR_PRESETS = [
 ];
 
 export function useAppearanceSettings() {
+  const { t } = useLanguage();
   const [settings, setSettings] = useState<AppearanceSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -78,14 +80,14 @@ export function useAppearanceSettings() {
       applyPrimaryColor(primaryColor);
       
       toast({
-        title: "Success",
-        description: "Appearance settings updated successfully",
+        title: t("Success"),
+        description: t("Appearance settings updated successfully"),
       });
       
       return true;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

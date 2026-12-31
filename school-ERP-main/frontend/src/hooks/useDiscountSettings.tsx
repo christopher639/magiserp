@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface DiscountSetting {
   id: string;
@@ -10,6 +11,7 @@ export interface DiscountSetting {
 }
 
 export function useDiscountSettings() {
+  const { t } = useLanguage();
   const [settings, setSettings] = useState<DiscountSetting[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -26,7 +28,7 @@ export function useDiscountSettings() {
       setSettings(data || []);
     } catch (error: any) {
       toast({
-        title: "Error loading discount settings",
+        title: t("Error loading discount settings"),
         description: error.message,
         variant: "destructive",
       });
@@ -46,15 +48,15 @@ export function useDiscountSettings() {
       if (error) throw error;
 
       toast({
-        title: "Discount Settings Saved",
-        description: "Fee discount policies have been updated successfully",
+        title: t("Discount Settings Saved"),
+        description: t("Fee discount policies have been updated successfully"),
       });
 
       await fetchSettings();
       return true;
     } catch (error: any) {
       toast({
-        title: "Error saving settings",
+        title: t("Error saving settings"),
         description: error.message,
         variant: "destructive",
       });

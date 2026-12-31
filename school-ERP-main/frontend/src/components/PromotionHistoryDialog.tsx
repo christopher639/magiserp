@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Calendar } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PromotionHistoryDialogProps {
   open: boolean;
@@ -11,19 +12,21 @@ interface PromotionHistoryDialogProps {
 }
 
 export function PromotionHistoryDialog({ open, onOpenChange, learnerName, promotionHistory = [] }: PromotionHistoryDialogProps) {
+  const { t } = useLanguage();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
-          <DialogTitle>Promotion History</DialogTitle>
+          <DialogTitle>{t("Promotion History")}</DialogTitle>
           <DialogDescription>
-            Complete promotion history for {learnerName}
+
+            {t("Complete promotion history for")} {learnerName}
           </DialogDescription>
         </DialogHeader>
 
         <ScrollArea className="max-h-[500px] pr-4">
           {promotionHistory.length === 0 ? (
-            <p className="text-center text-muted-foreground py-8">No promotion history found</p>
+            <p className="text-center text-muted-foreground py-8">{t("No promotion history found")}</p>
           ) : (
             <div className="space-y-4">
               {promotionHistory.map((promotion: any, index: number) => (
@@ -39,7 +42,7 @@ export function PromotionHistoryDialog({ open, onOpenChange, learnerName, promot
                       </span>
                     </div>
                     {index === 0 && (
-                      <Badge variant="default">Most Recent</Badge>
+                      <Badge variant="default">{t("Most Recent")}</Badge>
                     )}
                   </div>
 
@@ -67,12 +70,12 @@ export function PromotionHistoryDialog({ open, onOpenChange, learnerName, promot
 
                   <div className="space-y-1 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Academic Year:</span>
+                      <span className="text-muted-foreground">{t("Academic Year:")}</span>
                       <span className="font-medium">{promotion.academic_year}</span>
                     </div>
                     {promotion.notes && (
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Notes:</span>
+                        <span className="text-muted-foreground">{t("Notes:")}</span>
                         <span className="font-medium">{promotion.notes}</span>
                       </div>
                     )}

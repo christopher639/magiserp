@@ -23,6 +23,7 @@ import {
   CartesianGrid,
   ResponsiveContainer,
 } from "recharts";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface LearningAreaSummary {
   id: string;
@@ -213,6 +214,7 @@ interface OutletContext {
 }
 
 export default function TeacherDashboard() {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { teacher } = useOutletContext<OutletContext>();
@@ -419,8 +421,8 @@ export default function TeacherDashboard() {
     } catch (error: any) {
       console.error("Dashboard error:", error);
       toast({
-        title: "Error",
-        description: "Failed to load dashboard data",
+        title: translatePage("Error"),
+        description: translatePage("Failed to load dashboard data"),
         variant: "destructive",
       });
     } finally {
@@ -498,10 +500,12 @@ export default function TeacherDashboard() {
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-1 min-w-0">
           <h1 className="text-xl font-bold truncate">
-            Welcome, {teacher?.first_name}!
+
+            {translatePage("Welcome,")} {teacher?.first_name}!
           </h1>
           <p className="text-sm text-muted-foreground">
-            Overview of your teaching activities
+
+            {translatePage("Overview of your teaching activities")}
           </p>
         </div>
         <Button
@@ -511,7 +515,8 @@ export default function TeacherDashboard() {
           onClick={() => navigate("/teacher-portal/marks")}
         >
           <Upload className="h-4 w-4" />
-          Upload Results
+
+          {translatePage("Upload Results")}
         </Button>
       </div>
 
@@ -520,7 +525,7 @@ export default function TeacherDashboard() {
         <CardHeader className="p-3 sm:p-4 pb-2">
           <CardTitle className="flex items-center gap-2 text-sm sm:text-base">
             <BarChart3 className="h-4 w-4 text-[#22c55e] flex-shrink-0" />
-            <span>Class Performance Over Time</span>
+            <span>{translatePage("Class Performance Over Time")}</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="p-3 sm:p-4 pt-0">
@@ -555,7 +560,7 @@ export default function TeacherDashboard() {
                         return (
                           <div className="bg-card border border-border rounded-md p-2 shadow-md text-xs">
                             <p className="font-medium">{label}</p>
-                            <p className="text-[#22c55e] font-semibold">Avg: {point.value}%</p>
+                            <p className="text-[#22c55e] font-semibold">{translatePage("Avg:")} {point.value}%</p>
                           </div>
                         );
                       }}
@@ -573,7 +578,7 @@ export default function TeacherDashboard() {
                 </ResponsiveContainer>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground text-center py-6">No performance data</p>
+            <p className="text-xs text-muted-foreground text-center py-6">{translatePage("No performance data")}</p>
           )}
         </CardContent>
       </Card>
@@ -584,7 +589,8 @@ export default function TeacherDashboard() {
             <CardTitle className="flex flex-col gap-1 text-sm sm:text-base">
               <span className="flex items-center gap-2">
                 <BarChart3 className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                Learning Area Trends
+
+                {translatePage("Learning Area Trends")}
               </span>
             </CardTitle>
           </CardHeader>
@@ -608,7 +614,7 @@ export default function TeacherDashboard() {
                   <div>
                     <p className="text-sm font-semibold text-foreground">{trend.label}</p>
                     <p className="text-xs text-muted-foreground">
-                      {trend.data.length} record{trend.data.length === 1 ? "" : "s"}
+                      {trend.data.length}  {translatePage("record")}{trend.data.length === 1 ? "" : "s"}
                     </p>
                   </div>
                   {latestPeriod?.period && (
@@ -645,14 +651,16 @@ export default function TeacherDashboard() {
                               <p className="font-semibold">{trend.label}</p>
                               <p className="text-muted-foreground">{label}</p>
                               <p>
-                                Score:{" "}
+
+                                {translatePage("Score:")}{" "}
                                 {point.value !== null && point.value !== undefined
                                   ? `${point.value}%`
                                   : "—"}
                               </p>
                               {point.payload?.examType && (
                                 <p className="text-muted-foreground text-[10px]">
-                                  Exam: {point.payload.examType}
+
+                                  {translatePage("Exam:")} {point.payload.examType}
                                 </p>
                               )}
                             </div>

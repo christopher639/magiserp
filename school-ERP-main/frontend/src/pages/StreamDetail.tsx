@@ -18,10 +18,12 @@ import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Database } from "@/integrations/azure/types";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type Term = Database["public"]["Enums"]["term"];
 
 const StreamDetail = () => {
+  const { t: translatePage } = useLanguage();
   const { grade, stream } = useParams();
   const [gradeId, setGradeId] = useState("");
   const [streamId, setStreamId] = useState("");
@@ -90,8 +92,8 @@ const StreamDetail = () => {
   const handleDownloadFeeBalances = () => {
     if (learners.length === 0) {
       toast({
-        title: "No Data",
-        description: "No learners found to generate report",
+        title: translatePage("No Data"),
+        description: translatePage("No learners found to generate report"),
         variant: "destructive",
       });
       return;
@@ -106,8 +108,8 @@ const StreamDetail = () => {
     );
 
     toast({
-      title: "Success",
-      description: "Fee balance report downloaded successfully",
+      title: translatePage("Success"),
+      description: translatePage("Fee balance report downloaded successfully"),
     });
   };
 
@@ -136,7 +138,7 @@ const StreamDetail = () => {
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold text-foreground">
-                {streamData?.grade?.name || grade} - {stream} Stream
+                {streamData?.grade?.name || grade} - {stream}  {translatePage("Stream")}
               </h1>
               <Button
                 variant="ghost"
@@ -146,7 +148,7 @@ const StreamDetail = () => {
                 <Pencil className="h-4 w-4" />
               </Button>
             </div>
-            <p className="text-muted-foreground">{stats.total} learners in this stream</p>
+            <p className="text-muted-foreground">{stats.total}  {translatePage("learners in this stream")}</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
             <Button
@@ -155,15 +157,18 @@ const StreamDetail = () => {
               className="gap-2 w-full sm:w-auto"
             >
               <Users className="h-4 w-4" />
-              View Learners ({learners.length})
+
+              {translatePage("View Learners (")}{learners.length})
             </Button>
             <Button variant="outline" className="gap-2 w-full sm:w-auto" onClick={handleDownloadFeeBalances}>
               <FileDown className="h-4 w-4" />
-              Download Fee Balances
+
+              {translatePage("Download Fee Balances")}
             </Button>
             <Button variant="outline" className="gap-2 w-full sm:w-auto">
               <Download className="h-4 w-4" />
-              Export List
+
+              {translatePage("Export List")}
             </Button>
           </div>
         </div>
@@ -174,7 +179,7 @@ const StreamDetail = () => {
               <Calendar className="h-5 w-5 text-muted-foreground" />
               <div className="flex flex-wrap gap-3 sm:gap-4 flex-1">
                 <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground">Academic Year</Label>
+                  <Label className="text-xs text-muted-foreground">{translatePage("Academic Year")}</Label>
                   <Select value={academicYear} onValueChange={setAcademicYear}>
                     <SelectTrigger className="w-[9.5rem] sm:w-40">
                       <SelectValue />
@@ -187,15 +192,15 @@ const StreamDetail = () => {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground">Term</Label>
+                  <Label className="text-xs text-muted-foreground">{translatePage("Term")}</Label>
                   <Select value={term} onValueChange={(value) => setTerm(value as Term)}>
                     <SelectTrigger className="w-[8.5rem] sm:w-32">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="term_1">Term 1</SelectItem>
-                      <SelectItem value="term_2">Term 2</SelectItem>
-                      <SelectItem value="term_3">Term 3</SelectItem>
+                      <SelectItem value="term_1">{translatePage("Term 1")}</SelectItem>
+                      <SelectItem value="term_2">{translatePage("Term 2")}</SelectItem>
+                      <SelectItem value="term_3">{translatePage("Term 3")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -207,42 +212,42 @@ const StreamDetail = () => {
         <div className="grid gap-4 md:grid-cols-4">
           <Card>
             <CardHeader className="pb-3">
-              <CardDescription>Total Learners</CardDescription>
+              <CardDescription>{translatePage("Total Learners")}</CardDescription>
               <CardTitle className="text-3xl">{stats.total}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">Out of {stats.capacity} capacity</p>
+              <p className="text-sm text-muted-foreground">{translatePage("Out of")} {stats.capacity}  {translatePage("capacity")}</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-3">
-              <CardDescription>Male Learners</CardDescription>
+              <CardDescription>{translatePage("Male Learners")}</CardDescription>
               <CardTitle className="text-3xl">{stats.male}</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                {stats.total > 0 ? Math.round((stats.male / stats.total) * 100) : 0}% of stream
+                {stats.total > 0 ? Math.round((stats.male / stats.total) * 100) : 0}{translatePage("% of stream")}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-3">
-              <CardDescription>Female Learners</CardDescription>
+              <CardDescription>{translatePage("Female Learners")}</CardDescription>
               <CardTitle className="text-3xl">{stats.female}</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                {stats.total > 0 ? Math.round((stats.female / stats.total) * 100) : 0}% of stream
+                {stats.total > 0 ? Math.round((stats.female / stats.total) * 100) : 0}{translatePage("% of stream")}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-3">
-              <CardDescription>Fee Collection</CardDescription>
+              <CardDescription>{translatePage("Fee Collection")}</CardDescription>
               <CardTitle className="text-3xl">{Math.round(stats.feeCollectionRate)}%</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">Payment rate</p>
+              <p className="text-sm text-muted-foreground">{translatePage("Payment rate")}</p>
             </CardContent>
           </Card>
         </div>
@@ -251,8 +256,8 @@ const StreamDetail = () => {
         <Dialog open={learnersModalOpen} onOpenChange={(open) => { setLearnersModalOpen(open); if (!open) setSelectedLearners([]); }}>
           <DialogContent className="w-[95vw] max-w-3xl p-0">
             <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
-              <DialogTitle>{streamData?.grade?.name || grade} — {stream} Stream Learners</DialogTitle>
-              <DialogDescription>{learners.length} learners in this stream</DialogDescription>
+              <DialogTitle>{streamData?.grade?.name || grade} — {stream}  {translatePage("Stream Learners")}</DialogTitle>
+              <DialogDescription>{learners.length}  {translatePage("learners in this stream")}</DialogDescription>
             </DialogHeader>
             <div className="flex items-center justify-between px-6 py-3 border-b border-border bg-muted/30">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -260,7 +265,7 @@ const StreamDetail = () => {
                   checked={selectedLearners.length === learners.length && learners.length > 0}
                   onCheckedChange={handleSelectAll}
                 />
-                <span>Select all</span>
+                <span>{translatePage("Select all")}</span>
               </div>
               <Button
                 size="sm"
@@ -269,22 +274,23 @@ const StreamDetail = () => {
                 className="gap-2"
               >
                 <ArrowUp className="h-4 w-4" />
-                Promote Selected ({selectedLearners.length})
+
+                {translatePage("Promote Selected (")}{selectedLearners.length})
               </Button>
             </div>
             <ScrollArea className="max-h-[60vh]">
               {learners.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">No learners found in this stream</p>
+                <p className="text-center text-muted-foreground py-8">{translatePage("No learners found in this stream")}</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="min-w-full">
                     <thead className="border-b border-border sticky top-0 bg-background">
                       <tr className="text-left text-sm font-medium text-muted-foreground">
-                        <th className="pb-3 pt-3 pr-4 pl-6">Select</th>
-                        <th className="pb-3 pt-3 pr-4">Admission</th>
-                        <th className="pb-3 pt-3 pr-4">Name</th>
-                        <th className="pb-3 pt-3 pr-4 hidden md:table-cell">Gender</th>
-                        <th className="pb-3 pt-3 pr-6">Fee Balance</th>
+                        <th className="pb-3 pt-3 pr-4 pl-6">{translatePage("Select")}</th>
+                        <th className="pb-3 pt-3 pr-4">{translatePage("Admission")}</th>
+                        <th className="pb-3 pt-3 pr-4">{translatePage("Name")}</th>
+                        <th className="pb-3 pt-3 pr-4 hidden md:table-cell">{translatePage("Gender")}</th>
+                        <th className="pb-3 pt-3 pr-6">{translatePage("Fee Balance")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">

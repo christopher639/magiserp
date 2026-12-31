@@ -6,8 +6,10 @@ import { Loader2 } from "lucide-react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { useVisitorAccess } from "@/hooks/useVisitorAccess";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function TwoFactorSettingsCard() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { checkAccess } = useVisitorAccess();
   const [loading, setLoading] = useState(true);
@@ -38,7 +40,7 @@ export function TwoFactorSettingsCard() {
 
   const persist = async (patch: { two_factor_enabled?: boolean; two_factor_method?: string }) => {
     if (!rowId) {
-      toast({ title: "Error", description: "School information record not found.", variant: "destructive" });
+      toast({ title: t("Error"), description: t("School information record not found."), variant: "destructive" });
       return false;
     }
     setSaving(true);
@@ -47,7 +49,7 @@ export function TwoFactorSettingsCard() {
 
     if (error) {
       console.error("2FA update error:", error);
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
       return false;
     }
     return true;
@@ -79,19 +81,19 @@ export function TwoFactorSettingsCard() {
       setMethod(previous);
       return;
     }
-    toast({ title: "Updated", description: "2FA delivery method saved." });
+    toast({ title: t("Updated"), description: t("2FA delivery method saved.") });
   };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Two-Factor Authentication</CardTitle>
-        <CardDescription>Add an extra layer of security for all users</CardDescription>
+        <CardTitle>{t("Two-Factor Authentication")}</CardTitle>
+        <CardDescription>{t("Add an extra layer of security for all users")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between p-4 border rounded-lg">
           <div>
-            <p className="font-medium">Enable 2FA</p>
+            <p className="font-medium">{t("Enable 2FA")}</p>
             <p className="text-sm text-muted-foreground">
               {enabled
                 ? "Users will be required to verify with OTP on login"
@@ -106,8 +108,8 @@ export function TwoFactorSettingsCard() {
 
         {enabled && (
           <div className="p-4 border rounded-lg space-y-3">
-            <p className="font-medium">2FA Delivery Method</p>
-            <p className="text-sm text-muted-foreground mb-3">Choose how OTP codes are sent to users</p>
+            <p className="font-medium">{t("2FA Delivery Method")}</p>
+            <p className="text-sm text-muted-foreground mb-3">{t("Choose how OTP codes are sent to users")}</p>
             <div className="flex flex-wrap gap-2">
               {["sms", "email", "both"].map((m) => (
                 <Button

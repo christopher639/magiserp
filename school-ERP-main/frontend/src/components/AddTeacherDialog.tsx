@@ -12,6 +12,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { Loader2 } from "lucide-react";
 import { teacherSchema } from "@/lib/validations/teacher";
 import { useVisitorAccess } from "@/hooks/useVisitorAccess";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface AddTeacherDialogProps {
   open: boolean;
@@ -19,6 +20,7 @@ interface AddTeacherDialogProps {
 }
 
 export function AddTeacherDialog({ open, onOpenChange }: AddTeacherDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { addTeacher } = useTeachers();
   const { departments } = useDepartments();
@@ -88,7 +90,7 @@ export function AddTeacherDialog({ open, onOpenChange }: AddTeacherDialogProps) 
     if (!validationResult.success) {
       const firstError = validationResult.error.errors[0];
       toast({
-        title: "Validation Error",
+        title: t("Validation Error"),
         description: firstError.message,
         variant: "destructive",
       });
@@ -204,27 +206,27 @@ export function AddTeacherDialog({ open, onOpenChange }: AddTeacherDialogProps) 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add New Teacher</DialogTitle>
-          <DialogDescription>Enter teacher information and contact details</DialogDescription>
+          <DialogTitle>{t("Add New Teacher")}</DialogTitle>
+          <DialogDescription>{t("Enter teacher information and contact details")}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="tscNumber">TSC Number (Username) *</Label>
+              <Label htmlFor="tscNumber">{t("TSC Number (Username) *")}</Label>
               <Input 
                 id="tscNumber" 
-                placeholder="Enter TSC number" 
+                placeholder={t("Enter TSC number")}
                 value={formData.tsc_number}
                 onChange={(e) => setFormData({...formData, tsc_number: e.target.value})}
                 required 
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="idNumber">ID Number (Password) *</Label>
+              <Label htmlFor="idNumber">{t("ID Number (Password) *")}</Label>
               <Input 
                 id="idNumber" 
-                placeholder="Enter ID number" 
+                placeholder={t("Enter ID number")}
                 value={formData.id_number}
                 onChange={(e) => setFormData({...formData, id_number: e.target.value})}
                 required 
@@ -233,7 +235,7 @@ export function AddTeacherDialog({ open, onOpenChange }: AddTeacherDialogProps) 
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="employeeNumber">Employee Number (Auto-generated)</Label>
+            <Label htmlFor="employeeNumber">{t("Employee Number (Auto-generated)")}</Label>
             <Input 
               id="employeeNumber" 
               placeholder={generatingNumber ? "Generating..." : "Employee number"}
@@ -245,20 +247,20 @@ export function AddTeacherDialog({ open, onOpenChange }: AddTeacherDialogProps) 
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="firstName">First Name *</Label>
+              <Label htmlFor="firstName">{t("First Name *")}</Label>
               <Input 
                 id="firstName" 
-                placeholder="First name" 
+                placeholder={t("First name")}
                 value={formData.first_name}
                 onChange={(e) => setFormData({...formData, first_name: e.target.value})}
                 required 
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lastName">Last Name *</Label>
+              <Label htmlFor="lastName">{t("Last Name *")}</Label>
               <Input 
                 id="lastName" 
-                placeholder="Last name" 
+                placeholder={t("Last name")}
                 value={formData.last_name}
                 onChange={(e) => setFormData({...formData, last_name: e.target.value})}
                 required 
@@ -268,18 +270,18 @@ export function AddTeacherDialog({ open, onOpenChange }: AddTeacherDialogProps) 
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address *</Label>
+              <Label htmlFor="email">{t("Email Address *")}</Label>
               <Input 
                 id="email" 
                 type="email" 
-                placeholder="teacher@school.ac.ke" 
+                placeholder={t("teacher@school.ac.ke")}
                 value={formData.email}
                 onChange={(e) => setFormData({...formData, email: e.target.value})}
                 required 
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">{t("Phone Number")}</Label>
               <Input 
                 id="phone" 
                 placeholder="+254 712 345 678" 
@@ -291,16 +293,16 @@ export function AddTeacherDialog({ open, onOpenChange }: AddTeacherDialogProps) 
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="specialization">Specialization</Label>
+              <Label htmlFor="specialization">{t("Specialization")}</Label>
               <Input 
                 id="specialization" 
-                placeholder="e.g., Mathematics, English" 
+                placeholder={t("e.g., Mathematics, English")}
                 value={formData.specialization}
                 onChange={(e) => setFormData({...formData, specialization: e.target.value})}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="hiredDate">Hired Date</Label>
+              <Label htmlFor="hiredDate">{t("Hired Date")}</Label>
               <Input 
                 id="hiredDate" 
                 type="date" 
@@ -311,11 +313,11 @@ export function AddTeacherDialog({ open, onOpenChange }: AddTeacherDialogProps) 
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="salary">Monthly Salary (KES)</Label>
+            <Label htmlFor="salary">{t("Monthly Salary (KES)")}</Label>
             <Input 
               id="salary" 
               type="number" 
-              placeholder="Enter monthly salary" 
+              placeholder={t("Enter monthly salary")}
               value={formData.salary}
               onChange={(e) => setFormData({...formData, salary: e.target.value})}
             />
@@ -323,16 +325,16 @@ export function AddTeacherDialog({ open, onOpenChange }: AddTeacherDialogProps) 
 
           {departments.length > 0 && (
             <div className="space-y-2">
-              <Label htmlFor="department">Department (Optional)</Label>
+              <Label htmlFor="department">{t("Department (Optional)")}</Label>
               <Select 
                 value={formData.department_id} 
                 onValueChange={(value) => setFormData({...formData, department_id: value === "none" ? "" : value})}
               >
                 <SelectTrigger id="department">
-                  <SelectValue placeholder="Select department" />
+                  <SelectValue placeholder={t("Select department")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">No Department</SelectItem>
+                  <SelectItem value="none">{t("No Department")}</SelectItem>
                   {departments.map((dept) => (
                     <SelectItem key={dept.id} value={dept.id}>{dept.name}</SelectItem>
                   ))}
@@ -342,7 +344,7 @@ export function AddTeacherDialog({ open, onOpenChange }: AddTeacherDialogProps) 
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="photo">Photo</Label>
+            <Label htmlFor="photo">{t("Photo")}</Label>
             <Input 
               id="photo" 
               type="file" 
@@ -350,12 +352,12 @@ export function AddTeacherDialog({ open, onOpenChange }: AddTeacherDialogProps) 
               onChange={handlePhotoChange}
               disabled={loading || uploadingPhoto}
             />
-            {uploadingPhoto && <p className="text-sm text-muted-foreground">Uploading photo...</p>}
+            {uploadingPhoto && <p className="text-sm text-muted-foreground">{t("Uploading photo...")}</p>}
             {photoPreview && (
               <div className="mt-2">
                 <img 
                   src={photoPreview} 
-                  alt="Preview" 
+                  alt={t("Preview")}
                   className="w-32 h-32 object-cover rounded-lg border"
                 />
               </div>
@@ -364,11 +366,13 @@ export function AddTeacherDialog({ open, onOpenChange }: AddTeacherDialogProps) 
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={loading || uploadingPhoto}>
               {(loading || uploadingPhoto) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Add Teacher
+
+              {t("Add Teacher")}
             </Button>
           </DialogFooter>
         </form>

@@ -7,10 +7,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { LogOut, User, Moon, Palette, Shield, Sun, PenTool } from "lucide-react";
+import { LogOut, User, Moon, Palette, Shield, Sun, PenTool, Languages } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SignaturePad } from "@/components/SignaturePad";
 import { useStaffSignatures } from "@/hooks/useStaffSignatures";
+import { LanguageSelector } from "@/components/LanguageSelector";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface OutletContext {
   teacher: any;
@@ -25,6 +27,7 @@ const settingsNav = [
 ];
 
 export default function TeacherSettings() {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
@@ -47,8 +50,8 @@ export default function TeacherSettings() {
       navigate("/", { replace: true });
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to logout",
+        title: translatePage("Error"),
+        description: translatePage("Failed to logout"),
         variant: "destructive",
       });
     }
@@ -60,24 +63,26 @@ export default function TeacherSettings() {
         return (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold">Appearance</h2>
-              <p className="text-sm text-muted-foreground">Customize how the portal looks</p>
+              <h2 className="text-lg font-semibold">{translatePage("Appearance")}</h2>
+              <p className="text-sm text-muted-foreground">{translatePage("Customize how the portal looks")}</p>
             </div>
 
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   {theme === "dark" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
-                  Theme
+
+                  {translatePage("Theme")}
                 </CardTitle>
-                <CardDescription>Choose your preferred theme</CardDescription>
+                <CardDescription>{translatePage("Choose your preferred theme")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-between">
                   <Label htmlFor="dark-mode" className="flex flex-col gap-1">
-                    <span>Dark Mode</span>
+                    <span>{translatePage("Dark Mode")}</span>
                     <span className="text-sm text-muted-foreground font-normal">
-                      Toggle dark mode on or off
+
+                      {translatePage("Toggle dark mode on or off")}
                     </span>
                   </Label>
                   <Switch
@@ -88,6 +93,20 @@ export default function TeacherSettings() {
                 </div>
               </CardContent>
             </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Languages className="h-5 w-5" />
+
+                  {translatePage("Preferred Language")}
+                </CardTitle>
+                <CardDescription>{translatePage("Choose the language preference used across the dashboard and portals.")}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <LanguageSelector inSettings />
+              </CardContent>
+            </Card>
           </div>
         );
 
@@ -96,9 +115,10 @@ export default function TeacherSettings() {
         return (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold">Electronic Signature</h2>
+              <h2 className="text-lg font-semibold">{translatePage("Electronic Signature")}</h2>
               <p className="text-sm text-muted-foreground">
-                Your signature will appear on printed report cards for learners in your assigned stream.
+
+                {translatePage("Your signature will appear on printed report cards for learners in your assigned stream.")}
               </p>
             </div>
             {teacher && (
@@ -108,8 +128,8 @@ export default function TeacherSettings() {
                   await uploadSignature("class_teacher", teacher.id, blob, fileName);
                 }}
                 onRemove={teacherSig ? () => removeSignature(teacherSig.id) : undefined}
-                title="My Signature"
-                description="Draw or upload your signature for report cards"
+                title={translatePage("My Signature")}
+                description={translatePage("Draw or upload your signature for report cards")}
               />
             )}
           </div>
@@ -119,29 +139,31 @@ export default function TeacherSettings() {
         return (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold">Account Information</h2>
-              <p className="text-sm text-muted-foreground">Your login credentials</p>
+              <h2 className="text-lg font-semibold">{translatePage("Account Information")}</h2>
+              <p className="text-sm text-muted-foreground">{translatePage("Your login credentials")}</p>
             </div>
 
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <User className="h-5 w-5" />
-                  Login Details
+
+                  {translatePage("Login Details")}
                 </CardTitle>
-                <CardDescription>Your account credentials</CardDescription>
+                <CardDescription>{translatePage("Your account credentials")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="p-4 border rounded-lg">
-                  <p className="text-sm text-muted-foreground">Employee Number (Username)</p>
+                  <p className="text-sm text-muted-foreground">{translatePage("Employee Number (Username)")}</p>
                   <p className="font-medium">{teacher?.employee_number || "N/A"}</p>
                 </div>
                 <div className="p-4 border rounded-lg">
-                  <p className="text-sm text-muted-foreground">ID Number (Password)</p>
+                  <p className="text-sm text-muted-foreground">{translatePage("ID Number (Password)")}</p>
                   <p className="font-medium">{teacher?.id_number ? "••••••••" : "N/A"}</p>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Contact the administrator to update your login credentials.
+
+                  {translatePage("Contact the administrator to update your login credentials.")}
                 </p>
               </CardContent>
             </Card>
@@ -152,28 +174,31 @@ export default function TeacherSettings() {
         return (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold">Security</h2>
-              <p className="text-sm text-muted-foreground">Manage your account security</p>
+              <h2 className="text-lg font-semibold">{translatePage("Security")}</h2>
+              <p className="text-sm text-muted-foreground">{translatePage("Manage your account security")}</p>
             </div>
 
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Shield className="h-5 w-5" />
-                  Password
+
+                  {translatePage("Password")}
                 </CardTitle>
-                <CardDescription>Update your password for better security</CardDescription>
+                <CardDescription>{translatePage("Update your password for better security")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-between p-4 border rounded-lg">
                   <div className="space-y-0.5">
-                    <p className="font-medium">Change Password</p>
+                    <p className="font-medium">{translatePage("Change Password")}</p>
                     <p className="text-sm text-muted-foreground">
-                      Open password reset to set a new password
+
+                      {translatePage("Open password reset to set a new password")}
                     </p>
                   </div>
                   <Button onClick={() => navigate("/forgot-password")} variant="outline" size="sm">
-                    Change Password
+
+                    {translatePage("Change Password")}
                   </Button>
                 </div>
               </CardContent>
@@ -183,13 +208,15 @@ export default function TeacherSettings() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <LogOut className="h-5 w-5" />
-                  Sign Out
+
+                  {translatePage("Sign Out")}
                 </CardTitle>
-                <CardDescription>Sign out of your teacher account</CardDescription>
+                <CardDescription>{translatePage("Sign out of your teacher account")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <Button variant="destructive" onClick={handleLogout}>
-                  Logout
+
+                  {translatePage("Logout")}
                 </Button>
               </CardContent>
             </Card>
@@ -204,8 +231,8 @@ export default function TeacherSettings() {
   return (
     <div className="container mx-auto p-4 space-y-6">
       <div>
-        <h1 className="text-xl font-bold">Settings</h1>
-        <p className="text-sm text-muted-foreground">Manage your account settings</p>
+        <h1 className="text-xl font-bold">{translatePage("Settings")}</h1>
+        <p className="text-sm text-muted-foreground">{translatePage("Manage your account settings")}</p>
       </div>
 
       {/* Settings Layout - Left Nav + Right Content */}

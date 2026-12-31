@@ -1,4 +1,9 @@
+import { translate } from "@/i18n/translations";
 type PrintOrientation = "auto" | "portrait" | "landscape";
+const utilityT = (text: string) =>
+  typeof window !== "undefined" && localStorage.getItem("preferred_language") === "ar"
+    ? translate(text, "ar")
+    : text;
 
 interface PrintOptions {
   orientation?: PrintOrientation;
@@ -87,7 +92,7 @@ export async function printElements(elements: HTMLElement[], title = "Report", o
   const frameDocument = frameWindow?.document;
   if (!frameWindow || !frameDocument) {
     iframe.remove();
-    throw new Error("Could not initialize print preview.");
+    throw new Error(utilityT("Could not initialize print preview."));
   }
 
   frameDocument.open();

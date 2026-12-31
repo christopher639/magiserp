@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface Notification {
   id: string;
@@ -69,6 +70,7 @@ export const setPushNotificationsEnabled = (enabled: boolean) => {
 };
 
 export function useNotifications() {
+  const { t } = useLanguage();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -114,8 +116,8 @@ export function useNotifications() {
       setUnreadCount(prev => Math.max(0, prev - 1));
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to mark notification as read",
+        title: t("Error"),
+        description: t("Failed to mark notification as read"),
         variant: "destructive",
       });
     }
@@ -139,13 +141,13 @@ export function useNotifications() {
       setUnreadCount(0);
 
       toast({
-        title: "Success",
-        description: "All notifications marked as read",
+        title: t("Success"),
+        description: t("All notifications marked as read"),
       });
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to mark all as read",
+        title: t("Error"),
+        description: t("Failed to mark all as read"),
         variant: "destructive",
       });
     }
@@ -163,13 +165,13 @@ export function useNotifications() {
       setNotifications(prev => prev.filter(n => n.id !== notificationId));
       
       toast({
-        title: "Success",
-        description: "Notification deleted",
+        title: t("Success"),
+        description: t("Notification deleted"),
       });
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to delete notification",
+        title: t("Error"),
+        description: t("Failed to delete notification"),
         variant: "destructive",
       });
     }
@@ -181,13 +183,13 @@ export function useNotifications() {
       setPushNotificationsEnabled(true);
       setPushEnabled(true);
       toast({
-        title: "Push Notifications Enabled",
-        description: "You will now receive browser notifications for important updates.",
+        title: t("Push Notifications Enabled"),
+        description: t("You will now receive browser notifications for important updates."),
       });
     } else {
       toast({
-        title: "Permission Denied",
-        description: "Please enable notifications in your browser settings.",
+        title: t("Permission Denied"),
+        description: t("Please enable notifications in your browser settings."),
         variant: "destructive",
       });
     }
@@ -198,8 +200,8 @@ export function useNotifications() {
     setPushNotificationsEnabled(false);
     setPushEnabled(false);
     toast({
-      title: "Push Notifications Disabled",
-      description: "You will no longer receive browser notifications.",
+      title: t("Push Notifications Disabled"),
+      description: t("You will no longer receive browser notifications."),
     });
   };
 

@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { useLearners } from "@/hooks/useLearners";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface OtherPaymentsDialogProps {
   open: boolean;
@@ -31,6 +32,7 @@ const paymentTypes = [
 ];
 
 export function OtherPaymentsDialog({ open, onOpenChange, onSuccess }: OtherPaymentsDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { learners } = useLearners();
   const [loading, setLoading] = useState(false);
@@ -51,8 +53,8 @@ export function OtherPaymentsDialog({ open, onOpenChange, onSuccess }: OtherPaym
     } else {
       setSelectedLearner(null);
       toast({
-        title: "Learner not found",
-        description: "No learner found with that admission number",
+        title: t("Learner not found"),
+        description: t("No learner found with that admission number"),
         variant: "destructive",
       });
     }
@@ -61,8 +63,8 @@ export function OtherPaymentsDialog({ open, onOpenChange, onSuccess }: OtherPaym
   const handleSubmit = async () => {
     if (!selectedLearner || !paymentType || !amount) {
       toast({
-        title: "Missing fields",
-        description: "Please fill in all required fields",
+        title: t("Missing fields"),
+        description: t("Please fill in all required fields"),
         variant: "destructive",
       });
       return;
@@ -87,7 +89,7 @@ export function OtherPaymentsDialog({ open, onOpenChange, onSuccess }: OtherPaym
       if (error) throw error;
 
       toast({
-        title: "Payment recorded",
+        title: t("Payment recorded"),
         description: `${finalPaymentType} payment of KSh ${parseFloat(amount).toLocaleString()} recorded successfully`,
       });
 
@@ -106,7 +108,7 @@ export function OtherPaymentsDialog({ open, onOpenChange, onSuccess }: OtherPaym
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -119,23 +121,24 @@ export function OtherPaymentsDialog({ open, onOpenChange, onSuccess }: OtherPaym
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Record Other Payment</DialogTitle>
-          <DialogDescription>Record non-fee-structure payments like transport, books, uniforms, etc.</DialogDescription>
+          <DialogTitle>{t("Record Other Payment")}</DialogTitle>
+          <DialogDescription>{t("Record non-fee-structure payments like transport, books, uniforms, etc.")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           {/* Learner Selection */}
           <div className="space-y-2">
-            <Label>Admission Number *</Label>
+            <Label>{t("Admission Number *")}</Label>
             <div className="flex gap-2">
               <Input
                 value={admissionNumber}
                 onChange={(e) => setAdmissionNumber(e.target.value)}
-                placeholder="Enter admission number"
+                placeholder={t("Enter admission number")}
                 onKeyDown={(e) => e.key === "Enter" && handleAdmissionSearch()}
               />
               <Button type="button" variant="secondary" onClick={handleAdmissionSearch}>
-                Find
+
+                {t("Find")}
               </Button>
             </div>
             {selectedLearner && (
@@ -152,15 +155,15 @@ export function OtherPaymentsDialog({ open, onOpenChange, onSuccess }: OtherPaym
 
           {/* Payment Type */}
           <div className="space-y-2">
-            <Label>Payment Type *</Label>
+            <Label>{t("Payment Type *")}</Label>
             <Select value={paymentType} onValueChange={setPaymentType}>
               <SelectTrigger>
-                <SelectValue placeholder="Select payment type" />
+                <SelectValue placeholder={t("Select payment type")} />
               </SelectTrigger>
               <SelectContent>
                 {paymentTypes.map((type) => (
                   <SelectItem key={type.value} value={type.value}>
-                    {type.label}
+                    {t(type.label)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -169,7 +172,7 @@ export function OtherPaymentsDialog({ open, onOpenChange, onSuccess }: OtherPaym
               <Input
                 value={customType}
                 onChange={(e) => setCustomType(e.target.value)}
-                placeholder="Specify payment type"
+                placeholder={t("Specify payment type")}
                 className="mt-2"
               />
             )}
@@ -177,12 +180,12 @@ export function OtherPaymentsDialog({ open, onOpenChange, onSuccess }: OtherPaym
 
           {/* Amount */}
           <div className="space-y-2">
-            <Label>Amount (KSh) *</Label>
+            <Label>{t("Amount (KSh) *")}</Label>
             <Input
               type="number"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              placeholder="Enter amount"
+              placeholder={t("Enter amount")}
               min="0"
               step="0.01"
             />
@@ -190,7 +193,7 @@ export function OtherPaymentsDialog({ open, onOpenChange, onSuccess }: OtherPaym
 
           {/* Payment Date */}
           <div className="space-y-2">
-            <Label>Payment Date</Label>
+            <Label>{t("Payment Date")}</Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !paymentDate && "text-muted-foreground")}>
@@ -206,44 +209,46 @@ export function OtherPaymentsDialog({ open, onOpenChange, onSuccess }: OtherPaym
 
           {/* Payment Method */}
           <div className="space-y-2">
-            <Label>Payment Method</Label>
+            <Label>{t("Payment Method")}</Label>
             <Select value={paymentMethod} onValueChange={setPaymentMethod}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="cash">Cash</SelectItem>
-                <SelectItem value="mpesa">M-Pesa</SelectItem>
-                <SelectItem value="bank_transfer">Bank Transfer</SelectItem>
-                <SelectItem value="cheque">Cheque</SelectItem>
+                <SelectItem value="cash">{t("Cash")}</SelectItem>
+                <SelectItem value="mpesa">{t("M-Pesa")}</SelectItem>
+                <SelectItem value="bank_transfer">{t("Bank Transfer")}</SelectItem>
+                <SelectItem value="cheque">{t("Cheque")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           {/* Reference Number */}
           <div className="space-y-2">
-            <Label>Reference Number</Label>
+            <Label>{t("Reference Number")}</Label>
             <Input
               value={referenceNumber}
               onChange={(e) => setReferenceNumber(e.target.value)}
-              placeholder="Transaction/receipt reference"
+              placeholder={t("Transaction/receipt reference")}
             />
           </div>
 
           {/* Notes */}
           <div className="space-y-2">
-            <Label>Notes</Label>
-            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional notes (optional)" rows={2} />
+            <Label>{t("Notes")}</Label>
+            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("Additional notes (optional)")} rows={2} />
           </div>
 
           {/* Submit */}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button onClick={handleSubmit} disabled={loading || !selectedLearner || !paymentType || !amount}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Record Payment
+
+              {t("Record Payment")}
             </Button>
           </div>
         </div>

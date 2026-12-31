@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
 import { recalculateLearnerInvoiceDiscounts } from "@/lib/learnerDiscounts";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface LearnerDiscountDialogProps {
   open: boolean;
@@ -29,6 +30,7 @@ export function LearnerDiscountDialog({
   learnerName,
   onSuccess 
 }: LearnerDiscountDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { user } = useAuth();
   const { academicYears, currentYear } = useAcademicYears();
@@ -94,8 +96,8 @@ export function LearnerDiscountDialog({
     
     if (isNaN(percentage) || percentage < 0 || percentage > 100) {
       toast({
-        title: "Invalid discount",
-        description: "Discount percentage must be between 0 and 100",
+        title: t("Invalid discount"),
+        description: t("Discount percentage must be between 0 and 100"),
         variant: "destructive",
       });
       return;
@@ -103,8 +105,8 @@ export function LearnerDiscountDialog({
 
     if (!formData.discount_reason.trim()) {
       toast({
-        title: "Reason required",
-        description: "Please provide a reason for the discount",
+        title: t("Reason required"),
+        description: t("Please provide a reason for the discount"),
         variant: "destructive",
       });
       return;
@@ -115,8 +117,8 @@ export function LearnerDiscountDialog({
 
     if (termValue && !yearValue) {
       toast({
-        title: "Year required",
-        description: "Select an academic year when applying discount to a specific term",
+        title: t("Year required"),
+        description: t("Select an academic year when applying discount to a specific term"),
         variant: "destructive",
       });
       return;
@@ -141,7 +143,7 @@ export function LearnerDiscountDialog({
         if (error) throw error;
         
         toast({
-          title: "Discount updated",
+          title: t("Discount updated"),
           description: `Updated ${percentage}% discount for ${learnerName}`,
         });
       } else {
@@ -161,7 +163,7 @@ export function LearnerDiscountDialog({
         if (error) throw error;
         
         toast({
-          title: "Discount created",
+          title: t("Discount created"),
           description: `Applied ${percentage}% discount for ${learnerName}`,
         });
       }
@@ -172,7 +174,7 @@ export function LearnerDiscountDialog({
       if (onSuccess) onSuccess();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -184,7 +186,7 @@ export function LearnerDiscountDialog({
   const handleRemoveDiscount = async () => {
     if (!existingDiscount) return;
     
-    if (!confirm("Are you sure you want to remove this learner's discount?")) return;
+    if (!confirm(t("Are you sure you want to remove this learner's discount?"))) return;
 
     setSaving(true);
     try {
@@ -197,7 +199,7 @@ export function LearnerDiscountDialog({
       await recalculateLearnerInvoiceDiscounts(learnerId);
       
       toast({
-        title: "Discount removed",
+        title: t("Discount removed"),
         description: `Removed discount for ${learnerName}`,
       });
       
@@ -205,7 +207,7 @@ export function LearnerDiscountDialog({
       if (onSuccess) onSuccess();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -220,10 +222,12 @@ export function LearnerDiscountDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Percent className="h-5 w-5" />
-            Individual Fee Discount
+
+            {t("Individual Fee Discount")}
           </DialogTitle>
           <DialogDescription>
-            Set a unique fee discount for {learnerName}
+
+            {t("Set a unique fee discount for")} {learnerName}
           </DialogDescription>
         </DialogHeader>
 
@@ -237,13 +241,14 @@ export function LearnerDiscountDialog({
               <div className="flex items-center gap-2 p-3 bg-primary/10 rounded-lg">
                 <Info className="h-4 w-4 text-primary" />
                 <span className="text-sm">
-                  Current discount: <Badge variant="secondary">{existingDiscount.discount_percentage}%</Badge>
+
+                  {t("Current discount:")} <Badge variant="secondary">{existingDiscount.discount_percentage}%</Badge>
                 </span>
               </div>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="discount_percentage">Discount Percentage (%)</Label>
+              <Label htmlFor="discount_percentage">{t("Discount Percentage (%)")}</Label>
               <Input
                 id="discount_percentage"
                 type="number"
@@ -252,21 +257,22 @@ export function LearnerDiscountDialog({
                 step="0.01"
                 value={formData.discount_percentage}
                 onChange={(e) => setFormData({ ...formData, discount_percentage: e.target.value })}
-                placeholder="e.g., 10, 15, 25"
+                placeholder={t("e.g., 10, 15, 25")}
                 required
               />
               <p className="text-xs text-muted-foreground">
-                Enter a value between 0 and 100
+
+                {t("Enter a value between 0 and 100")}
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="discount_reason">Reason for Discount *</Label>
+              <Label htmlFor="discount_reason">{t("Reason for Discount *")}</Label>
               <Textarea
                 id="discount_reason"
                 value={formData.discount_reason}
                 onChange={(e) => setFormData({ ...formData, discount_reason: e.target.value })}
-                placeholder="e.g., Scholarship recipient, Financial hardship, Special arrangement"
+                placeholder={t("e.g., Scholarship recipient, Financial hardship, Special arrangement")}
                 rows={3}
                 required
               />
@@ -274,7 +280,7 @@ export function LearnerDiscountDialog({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label>Apply To Year</Label>
+                <Label>{t("Apply To Year")}</Label>
                 <Select
                   value={formData.applies_to_year}
                   onValueChange={(value) =>
@@ -286,10 +292,10 @@ export function LearnerDiscountDialog({
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="All years" />
+                    <SelectValue placeholder={t("All years")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Years</SelectItem>
+                    <SelectItem value="all">{t("All Years")}</SelectItem>
                     {academicYears.map((year) => (
                       <SelectItem key={year.id} value={year.year}>
                         {year.year}
@@ -299,20 +305,20 @@ export function LearnerDiscountDialog({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Apply To Term</Label>
+                <Label>{t("Apply To Term")}</Label>
                 <Select
                   value={formData.applies_to_term}
                   onValueChange={(value) => setFormData((prev) => ({ ...prev, applies_to_term: value }))}
                   disabled={formData.applies_to_year === "all"}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="All terms" />
+                    <SelectValue placeholder={t("All terms")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Terms</SelectItem>
-                    <SelectItem value="term_1">Term 1</SelectItem>
-                    <SelectItem value="term_2">Term 2</SelectItem>
-                    <SelectItem value="term_3">Term 3</SelectItem>
+                    <SelectItem value="all">{t("All Terms")}</SelectItem>
+                    <SelectItem value="term_1">{t("Term 1")}</SelectItem>
+                    <SelectItem value="term_2">{t("Term 2")}</SelectItem>
+                    <SelectItem value="term_3">{t("Term 3")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -320,9 +326,10 @@ export function LearnerDiscountDialog({
 
             <div className="flex items-center justify-between p-3 border rounded-lg">
               <div>
-                <Label htmlFor="is_active">Discount Active</Label>
+                <Label htmlFor="is_active">{t("Discount Active")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  When active, this discount applies to all future invoices
+
+                  {t("When active, this discount applies to all future invoices")}
                 </p>
               </div>
               <Switch
@@ -334,8 +341,7 @@ export function LearnerDiscountDialog({
 
             <div className="p-3 bg-muted rounded-lg">
               <p className="text-sm text-muted-foreground">
-                <strong>Note:</strong> Discount scope can be all years, a specific year, or a specific term in a selected year.
-                Existing invoices are recalculated automatically after saving.
+                <strong>{t("Note:")}</strong>  {t("Discount scope can be all years, a specific year, or a specific term in a selected year.\n                Existing invoices are recalculated automatically after saving.")}
               </p>
             </div>
 
@@ -347,17 +353,20 @@ export function LearnerDiscountDialog({
                   onClick={handleRemoveDiscount}
                   disabled={saving}
                 >
-                  Remove Discount
+
+                  {t("Remove Discount")}
                 </Button>
               )}
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                Cancel
+
+                {t("Cancel")}
               </Button>
               <Button type="submit" disabled={saving}>
                 {saving ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
+
+                    {t("Saving...")}
                   </>
                 ) : existingDiscount ? (
                   "Update Discount"

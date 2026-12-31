@@ -15,8 +15,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { Button } from "@/components/ui/button";
 import { LEARNER_SESSION_KEY } from "@/constants/sessionKeys";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function LearnerPortal() {
+  const { t: translatePage } = useLanguage();
   const location = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -273,7 +275,7 @@ export default function LearnerPortal() {
       setMessages(allMessages);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -315,17 +317,17 @@ export default function LearnerPortal() {
         <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-2 h-auto py-1.5">
           <TabsTrigger value="performance" className="flex items-center justify-center gap-1.5 md:gap-2 text-sm sm:text-base">
             <BookOpen className="h-4 w-4 sm:h-5 sm:w-5" />
-            <span className="hidden sm:inline">Performance</span>
-            <span className="sm:hidden">Performance</span>
+            <span className="hidden sm:inline">{translatePage("Performance")}</span>
+            <span className="sm:hidden">{translatePage("Performance")}</span>
           </TabsTrigger>
           <TabsTrigger value="fees" className="flex items-center justify-center gap-1.5 md:gap-2 text-sm sm:text-base">
             <DollarSign className="h-4 w-4 sm:h-5 sm:w-5" />
-            <span>Fees</span>
+            <span>{translatePage("Fees")}</span>
           </TabsTrigger>
           <TabsTrigger value="messages" className="flex items-center justify-center gap-1.5 md:gap-2 text-sm sm:text-base">
             <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5" />
-            <span className="hidden sm:inline">Messages</span>
-            <span className="sm:hidden">Messages</span>
+            <span className="hidden sm:inline">{translatePage("Messages")}</span>
+            <span className="sm:hidden">{translatePage("Messages")}</span>
           </TabsTrigger>
         </TabsList>
 
@@ -335,16 +337,17 @@ export default function LearnerPortal() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
                 <Filter className="h-5 w-5" />
-                Filters
+
+                {translatePage("Filters")}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <label className="text-sm sm:text-base font-medium">Academic Year</label>
+                  <label className="text-sm sm:text-base font-medium">{translatePage("Academic Year")}</label>
                   <Select value={selectedYear} onValueChange={setSelectedYear}>
                     <SelectTrigger className="text-sm sm:text-base h-10 sm:h-11">
-                      <SelectValue placeholder="Select year" />
+                      <SelectValue placeholder={translatePage("Select year")} />
                     </SelectTrigger>
                     <SelectContent>
                       {academicYears.map((year) => (
@@ -356,15 +359,15 @@ export default function LearnerPortal() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm sm:text-base font-medium">Term</label>
+                  <label className="text-sm sm:text-base font-medium">{translatePage("Term")}</label>
                   <Select value={selectedTerm} onValueChange={setSelectedTerm}>
                     <SelectTrigger className="text-sm sm:text-base h-10 sm:h-11">
-                      <SelectValue placeholder="Select term" />
+                      <SelectValue placeholder={translatePage("Select term")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="term_1" className="text-sm sm:text-base">Term 1</SelectItem>
-                      <SelectItem value="term_2" className="text-sm sm:text-base">Term 2</SelectItem>
-                      <SelectItem value="term_3" className="text-sm sm:text-base">Term 3</SelectItem>
+                      <SelectItem value="term_1" className="text-sm sm:text-base">{translatePage("Term 1")}</SelectItem>
+                      <SelectItem value="term_2" className="text-sm sm:text-base">{translatePage("Term 2")}</SelectItem>
+                      <SelectItem value="term_3" className="text-sm sm:text-base">{translatePage("Term 3")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -375,7 +378,7 @@ export default function LearnerPortal() {
           {/* Overview Graph */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base sm:text-lg">Performance Overview</CardTitle>
+              <CardTitle className="text-base sm:text-lg">{translatePage("Performance Overview")}</CardTitle>
             </CardHeader>
             <CardContent>
               {chartData.length > 0 ? (
@@ -398,7 +401,8 @@ export default function LearnerPortal() {
                 </ResponsiveContainer>
               ) : (
                 <div className="text-center py-8 text-muted-foreground">
-                  No performance data for selected period
+
+                  {translatePage("No performance data for selected period")}
                 </div>
               )}
             </CardContent>
@@ -408,10 +412,12 @@ export default function LearnerPortal() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base sm:text-lg">
-                Performance Records - {selectedYear} {getTermLabel(selectedTerm)}
+
+                {translatePage("Performance Records -")} {selectedYear} {getTermLabel(selectedTerm)}
                 {classPosition && (
                   <Badge className="ml-2" variant="secondary">
-                    Class Position: {classPosition}
+
+                    {translatePage("Class Position:")} {classPosition}
                   </Badge>
                 )}
               </CardTitle>
@@ -420,18 +426,18 @@ export default function LearnerPortal() {
               {performanceData.length > 0 ? (
                 <div className="space-y-2">
                   <div className="flex items-center justify-end text-[11px] text-muted-foreground sm:hidden">
-                    <span className="mr-1">↔</span> Swipe to view more
+                    <span className="mr-1">↔</span>  {translatePage("Swipe to view more")}
                   </div>
                   <div className="overflow-x-auto pb-2">
                     <Table className="min-w-[640px] w-full text-sm sm:text-base">
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="sticky left-0 z-20 min-w-[150px] sm:min-w-[180px] whitespace-nowrap bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75">Learning Area</TableHead>
-                        <TableHead className="text-center min-w-[80px] sm:min-w-[100px] whitespace-nowrap">Opener</TableHead>
-                        <TableHead className="text-center min-w-[80px] sm:min-w-[100px] whitespace-nowrap">Midterm</TableHead>
-                        <TableHead className="text-center min-w-[80px] sm:min-w-[100px] whitespace-nowrap">Final</TableHead>
-                        <TableHead className="text-center font-semibold min-w-[80px] sm:min-w-[100px] whitespace-nowrap">Average</TableHead>
-                        <TableHead className="hidden md:table-cell min-w-[140px] whitespace-nowrap">Remarks</TableHead>
+                        <TableHead className="sticky left-0 z-20 min-w-[150px] sm:min-w-[180px] whitespace-nowrap bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75">{translatePage("Learning Area")}</TableHead>
+                        <TableHead className="text-center min-w-[80px] sm:min-w-[100px] whitespace-nowrap">{translatePage("Opener")}</TableHead>
+                        <TableHead className="text-center min-w-[80px] sm:min-w-[100px] whitespace-nowrap">{translatePage("Midterm")}</TableHead>
+                        <TableHead className="text-center min-w-[80px] sm:min-w-[100px] whitespace-nowrap">{translatePage("Final")}</TableHead>
+                        <TableHead className="text-center font-semibold min-w-[80px] sm:min-w-[100px] whitespace-nowrap">{translatePage("Average")}</TableHead>
+                        <TableHead className="hidden md:table-cell min-w-[140px] whitespace-nowrap">{translatePage("Remarks")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -475,7 +481,8 @@ export default function LearnerPortal() {
                 </div>
               ) : (
                 <div className="text-center py-8 text-muted-foreground">
-                  No performance records found for this period
+
+                  {translatePage("No performance records found for this period")}
                 </div>
               )}
             </CardContent>
@@ -487,38 +494,39 @@ export default function LearnerPortal() {
           <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-base font-medium">Total Fees</CardTitle>
+                <CardTitle className="text-base font-medium">{translatePage("Total Fees")}</CardTitle>
                 <Wallet className="h-5 w-5 text-muted-foreground" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl sm:text-3xl font-bold">{formatCurrency(feeInfo?.totalExpected || 0)}</div>
-                <p className="text-sm text-muted-foreground">Accumulated fees</p>
+                <p className="text-sm text-muted-foreground">{translatePage("Accumulated fees")}</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-base font-medium">Amount Paid</CardTitle>
+                <CardTitle className="text-base font-medium">{translatePage("Amount Paid")}</CardTitle>
                 <TrendingUp className="h-5 w-5 text-muted-foreground" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl sm:text-3xl font-bold text-foreground">
                   {formatCurrency(feeInfo?.totalPaid || 0)}
                 </div>
-                <p className="text-sm text-muted-foreground">Total payments made</p>
+                <p className="text-sm text-muted-foreground">{translatePage("Total payments made")}</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-base font-medium">Outstanding Balance</CardTitle>
+                <CardTitle className="text-base font-medium">{translatePage("Outstanding Balance")}</CardTitle>
                 <AlertCircle className="h-5 w-5 text-muted-foreground" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl sm:text-3xl font-bold text-muted-foreground">
-                  Coming Soon
+
+                  {translatePage("Coming Soon")}
                 </div>
-                <p className="text-sm text-muted-foreground">Finance display will be available shortly</p>
+                <p className="text-sm text-muted-foreground">{translatePage("Finance display will be available shortly")}</p>
               </CardContent>
             </Card>
           </div>
@@ -526,7 +534,7 @@ export default function LearnerPortal() {
           {/* Payment History */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base sm:text-lg">Payment History</CardTitle>
+              <CardTitle className="text-base sm:text-lg">{translatePage("Payment History")}</CardTitle>
             </CardHeader>
             <CardContent>
               {feeInfo?.payments.length > 0 ? (
@@ -539,7 +547,7 @@ export default function LearnerPortal() {
                           {format(new Date(payment.payment_date), "MMM dd, yyyy")}
                         </div>
                         {payment.receipt_number && (
-                          <div className="text-sm text-muted-foreground">Receipt: {payment.receipt_number}</div>
+                          <div className="text-sm text-muted-foreground">{translatePage("Receipt:")} {payment.receipt_number}</div>
                         )}
                       </div>
                       <Badge variant="outline" className="text-sm">
@@ -549,7 +557,7 @@ export default function LearnerPortal() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-muted-foreground">No payment records yet</div>
+                <div className="text-center py-8 text-muted-foreground">{translatePage("No payment records yet")}</div>
               )}
             </CardContent>
           </Card>
@@ -558,7 +566,7 @@ export default function LearnerPortal() {
         <TabsContent value="messages">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base sm:text-lg">Messages & Announcements</CardTitle>
+              <CardTitle className="text-base sm:text-lg">{translatePage("Messages & Announcements")}</CardTitle>
             </CardHeader>
             <CardContent>
               {messages.length > 0 ? (
@@ -568,7 +576,7 @@ export default function LearnerPortal() {
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex items-center gap-2">
                           <Badge variant="outline" className="capitalize text-sm">{message.sender_type}</Badge>
-                          {!message.is_read && <Badge variant="default" className="text-sm">New</Badge>}
+                          {!message.is_read && <Badge variant="default" className="text-sm">{translatePage("New")}</Badge>}
                         </div>
                         <div className="text-sm text-muted-foreground">
                           {format(new Date(message.created_at), "MMM dd, yyyy")}
@@ -579,7 +587,7 @@ export default function LearnerPortal() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-muted-foreground">No messages yet</div>
+                <div className="text-center py-8 text-muted-foreground">{translatePage("No messages yet")}</div>
               )}
             </CardContent>
           </Card>

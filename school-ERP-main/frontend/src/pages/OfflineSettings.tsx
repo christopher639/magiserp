@@ -1,8 +1,10 @@
 import { DashboardLayout } from "@/components/Layout/DashboardLayout";
 import { OfflineStorageManager } from "@/components/OfflineStorageManager";
 import { DatabaseZap } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const OfflineSettings = () => {
+  const { t: translatePage } = useLanguage();
   return (
     <DashboardLayout>
       <div className="space-y-5 sm:space-y-6">
@@ -12,9 +14,10 @@ const OfflineSettings = () => {
               <DatabaseZap className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-foreground">Offline Storage</h1>
+              <h1 className="text-xl font-bold text-foreground">{translatePage("Offline Storage")}</h1>
               <p className="text-sm text-muted-foreground">
-                Keep critical ERP data available offline and automatically sync changes when connection is restored.
+
+                {translatePage("Keep critical ERP data available offline and automatically sync changes when connection is restored.")}
               </p>
             </div>
           </div>

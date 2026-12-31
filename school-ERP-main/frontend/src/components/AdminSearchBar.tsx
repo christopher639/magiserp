@@ -4,8 +4,10 @@ import { Input } from "@/components/ui/input";
 import { useAdminSearch, SearchResult } from "@/hooks/useAdminSearch";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export const AdminSearchBar = () => {
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const { results, loading, search } = useAdminSearch();
@@ -62,7 +64,7 @@ export const AdminSearchBar = () => {
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           type="text"
-          placeholder="Search learners, teachers, invoices, pages..."
+          placeholder={t("Search learners, teachers, invoices, pages...")}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -82,7 +84,8 @@ export const AdminSearchBar = () => {
           {loading ? (
             <div className="p-4 text-center text-muted-foreground">
               <Loader2 className="h-6 w-6 mx-auto mb-2 animate-spin" />
-              Searching...
+
+              {t("Searching...")}
             </div>
           ) : results.length > 0 ? (
             <div className="py-2">
@@ -114,7 +117,8 @@ export const AdminSearchBar = () => {
             </div>
           ) : (
             <div className="p-4 text-center text-muted-foreground">
-              No results found for "{query}"
+
+              {t("No results found for \"")}{query}"
             </div>
           )}
         </div>

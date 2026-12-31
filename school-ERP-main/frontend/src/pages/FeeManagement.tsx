@@ -68,6 +68,7 @@ import { SchoolFinanceStatement } from "@/components/Finance/SchoolFinanceStatem
 import LearnerFinanceLedger from "@/components/Finance/LearnerFinanceLedger";
 import { StatCard } from "@/components/Dashboard/StatCard";
 import { useFinanceOverview } from "@/hooks/useFinanceOverview";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // Finance navigation items
 const financeNav = [
@@ -89,6 +90,7 @@ interface FeeManagementProps {
 }
 
 const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManagementProps) => {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeSection = searchParams.get("section") || "overview";
@@ -241,7 +243,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
       queryClient.invalidateQueries({ queryKey: ["dashboardStats"] });
       queryClient.invalidateQueries({ queryKey: ["invoices"] });
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     } finally {
       setTogglingDiscountId(null);
     }
@@ -447,8 +449,8 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
   const confirmCancelInvoice = async () => {
     if (!invoiceToCancel || !cancelReason.trim()) {
       toast({
-        title: "Error",
-        description: "Please provide a reason for cancellation",
+        title: translatePage("Error"),
+        description: translatePage("Please provide a reason for cancellation"),
         variant: "destructive",
       });
       return;
@@ -682,8 +684,8 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
           <div className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 lg:flex lg:items-baseline lg:gap-2">
-                <h2 className="text-lg font-semibold">Analytics</h2>
-                <p className="text-sm text-muted-foreground lg:text-base">Financial summary and trends</p>
+                <h2 className="text-lg font-semibold">{translatePage("Analytics")}</h2>
+                <p className="text-sm text-muted-foreground lg:text-base">{translatePage("Financial summary and trends")}</p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <Popover>
@@ -700,7 +702,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                   <PopoverContent className="w-auto p-0" align="end">
                     <div className="p-3 space-y-2">
                       <div>
-                        <p className="text-sm font-medium mb-2">Start Date</p>
+                        <p className="text-sm font-medium mb-2">{translatePage("Start Date")}</p>
                         <CalendarComponent
                           mode="single"
                           selected={dateRange.start}
@@ -709,7 +711,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                         />
                       </div>
                       <div>
-                        <p className="text-sm font-medium mb-2">End Date</p>
+                        <p className="text-sm font-medium mb-2">{translatePage("End Date")}</p>
                         <CalendarComponent
                           mode="single"
                           selected={dateRange.end}
@@ -719,7 +721,8 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                         />
                       </div>
                       <Button variant="outline" size="sm" className="w-full" onClick={() => setDateRange({})}>
-                        Clear
+
+                        {translatePage("Clear")}
                       </Button>
                     </div>
                   </PopoverContent>
@@ -744,14 +747,15 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
               {/* Chart */}
               <Card>
                 <CardHeader className="py-4 px-4">
-                  <CardTitle className="text-base font-medium">Payment Trend</CardTitle>
+                  <CardTitle className="text-base font-medium">{translatePage("Payment Trend")}</CardTitle>
                 </CardHeader>
                 <CardContent className="px-4 pb-4">
                   {overviewLoading ? (
                     <Skeleton className="h-[180px] w-full" />
                   ) : trendData.length === 0 ? (
                     <div className="h-[180px] flex items-center justify-center text-muted-foreground text-sm">
-                      No data available
+
+                      {translatePage("No data available")}
                     </div>
                   ) : (
                     <ChartContainer config={{ amount: { label: "Amount", color: "hsl(var(--success))" } }} className="h-[180px]">
@@ -772,7 +776,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
               {/* Recent Payments */}
               <Card>
                 <CardHeader className="py-4 px-4">
-                  <CardTitle className="text-base font-medium">Recent Payments</CardTitle>
+                  <CardTitle className="text-base font-medium">{translatePage("Recent Payments")}</CardTitle>
                 </CardHeader>
                 <CardContent className="px-0 pb-0">
                   {overviewLoading ? (
@@ -781,17 +785,17 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                     </div>
                   ) : recentPayments.length === 0 ? (
                     <div className="text-center py-8 px-4">
-                      <p className="text-muted-foreground text-sm mb-2">No payments yet</p>
+                      <p className="text-muted-foreground text-sm mb-2">{translatePage("No payments yet")}</p>
                     </div>
                   ) : (
                     <Table>
                       <TableHeader>
                         <TableRow className="bg-muted/50">
-                          <TableHead className="py-2 text-sm">Date</TableHead>
-                          <TableHead className="py-2 text-sm">Admission</TableHead>
-                          <TableHead className="py-2 text-sm">Name</TableHead>
-                          <TableHead className="py-2 text-sm hidden md:table-cell">Grade</TableHead>
-                          <TableHead className="py-2 text-sm text-right">Amount</TableHead>
+                          <TableHead className="py-2 text-sm">{translatePage("Date")}</TableHead>
+                          <TableHead className="py-2 text-sm">{translatePage("Admission")}</TableHead>
+                          <TableHead className="py-2 text-sm">{translatePage("Name")}</TableHead>
+                          <TableHead className="py-2 text-sm hidden md:table-cell">{translatePage("Grade")}</TableHead>
+                          <TableHead className="py-2 text-sm text-right">{translatePage("Amount")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -819,13 +823,14 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
             <Card className="border border-border/70 p-4 sm:p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Finance operations</p>
-                  <h2 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Invoice centre</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">Create, review, and collect learner fee invoices.</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{translatePage("Finance operations")}</p>
+                  <h2 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">{translatePage("Invoice centre")}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{translatePage("Create, review, and collect learner fee invoices.")}</p>
                 </div>
                 <Button className="h-9 shrink-0 shadow-sm" onClick={() => setGenerateDialogOpen(true)}>
                   <Plus className="mr-2 h-4 w-4" />
-                  Generate invoices
+
+                  {translatePage("Generate invoices")}
                 </Button>
               </div>
             </Card>
@@ -833,35 +838,35 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
             <Card className="border border-border/70 p-3 sm:p-4">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold">Find invoices</p>
-                  <p className="text-xs text-muted-foreground">Search by learner, admission number, grade, or invoice number.</p>
+                  <p className="text-sm font-semibold">{translatePage("Find invoices")}</p>
+                  <p className="text-xs text-muted-foreground">{translatePage("Search by learner, admission number, grade, or invoice number.")}</p>
                 </div>
-                <Badge variant="secondary" className="shrink-0 text-xs">{invoices.length} total</Badge>
+                <Badge variant="secondary" className="shrink-0 text-xs">{invoices.length}  {translatePage("total")}</Badge>
               </div>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <div className="relative w-full flex-1">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input placeholder="Search invoices..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-10 pl-9 text-sm" />
+                  <Input placeholder={translatePage("Search invoices...")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-10 pl-9 text-sm" />
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:flex">
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
                     <SelectTrigger className="h-10 w-full sm:w-[130px]">
-                      <SelectValue placeholder="Status" />
+                      <SelectValue placeholder={translatePage("Status")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All statuses</SelectItem>
-                      <SelectItem value="generated">Generated</SelectItem>
-                      <SelectItem value="partial">Partial</SelectItem>
-                      <SelectItem value="paid">Paid</SelectItem>
-                      <SelectItem value="overdue">Overdue</SelectItem>
+                      <SelectItem value="all">{translatePage("All statuses")}</SelectItem>
+                      <SelectItem value="generated">{translatePage("Generated")}</SelectItem>
+                      <SelectItem value="partial">{translatePage("Partial")}</SelectItem>
+                      <SelectItem value="paid">{translatePage("Paid")}</SelectItem>
+                      <SelectItem value="overdue">{translatePage("Overdue")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <Select value={gradeFilter} onValueChange={setGradeFilter}>
                     <SelectTrigger className="h-10 w-full sm:w-[130px]">
-                      <SelectValue placeholder="Grade" />
+                      <SelectValue placeholder={translatePage("Grade")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All grades</SelectItem>
+                      <SelectItem value="all">{translatePage("All grades")}</SelectItem>
                       {grades.map((grade) => (<SelectItem key={grade.id} value={grade.id}>{grade.name}</SelectItem>))}
                     </SelectContent>
                   </Select>
@@ -891,10 +896,10 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
 
             <div className="flex items-center justify-between px-1">
               <div>
-                <h3 className="text-base font-semibold">Invoice groups</h3>
-                <p className="text-xs text-muted-foreground">Organised by grade, term, and academic year.</p>
+                <h3 className="text-base font-semibold">{translatePage("Invoice groups")}</h3>
+                <p className="text-xs text-muted-foreground">{translatePage("Organised by grade, term, and academic year.")}</p>
               </div>
-              {!invoicesLoading && <Badge variant="outline">{groupedInvoices.length} groups</Badge>}
+              {!invoicesLoading && <Badge variant="outline">{groupedInvoices.length}  {translatePage("groups")}</Badge>}
             </div>
 
             {invoicesLoading ? (
@@ -904,8 +909,8 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
             ) : groupedInvoices.length === 0 ? (
               <Card className="border border-dashed py-12 text-center">
                 <FileText className="mx-auto h-8 w-8 text-muted-foreground/60" />
-                <p className="mt-3 text-sm font-medium">No invoices match your filters</p>
-                <p className="mt-1 text-xs text-muted-foreground">Try changing the search, status, or grade filter.</p>
+                <p className="mt-3 text-sm font-medium">{translatePage("No invoices match your filters")}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{translatePage("Try changing the search, status, or grade filter.")}</p>
               </Card>
             ) : (
               <Card className="overflow-hidden border border-black/70 dark:border-white/50">
@@ -924,16 +929,16 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                               </div>
                               <div className="min-w-0">
                                 <p className="truncate text-sm font-semibold">{group.grade?.name || "Unassigned grade"}</p>
-                                <p className="mt-0.5 text-xs text-muted-foreground">{group.term?.replace("_", " ").toUpperCase()} · {group.academicYear} · {group.invoices.length} invoices</p>
+                                <p className="mt-0.5 text-xs text-muted-foreground">{group.term?.replace("_", " ").toUpperCase()} · {group.academicYear} · {group.invoices.length}  {translatePage("invoices")}</p>
                               </div>
                             </div>
                             <div className="flex shrink-0 items-center gap-3 text-right sm:gap-6">
                               <div className="hidden sm:block">
-                                <p className="text-[11px] text-muted-foreground">Term billed</p>
+                                <p className="text-[11px] text-muted-foreground">{translatePage("Term billed")}</p>
                                 <p className="text-sm font-semibold">{formatCurrency(group.totalAmount)}</p>
                               </div>
                               <div>
-                                <p className="text-[11px] text-muted-foreground">Term outstanding</p>
+                                <p className="text-[11px] text-muted-foreground">{translatePage("Term outstanding")}</p>
                                 <p className="text-sm font-bold text-primary">{formatCurrency(group.totalBalance)}</p>
                               </div>
                             </div>
@@ -944,12 +949,12 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                             <Table className="min-w-[640px]">
                               <TableHeader>
                                 <TableRow className="border-b-2 border-black/70 bg-muted/30 dark:border-white/50">
-                                  <TableHead className="py-3 text-xs">Invoice #</TableHead>
-                                  <TableHead className="py-3 text-xs">Learner</TableHead>
-                                  <TableHead className="py-3 text-xs text-right">Term fee</TableHead>
-                                  <TableHead className="py-3 text-xs text-right">Term balance</TableHead>
-                                  <TableHead className="py-3 text-xs">Status</TableHead>
-                                  <TableHead className="w-10 py-3 text-xs"><span className="sr-only">Actions</span></TableHead>
+                                  <TableHead className="py-3 text-xs">{translatePage("Invoice #")}</TableHead>
+                                  <TableHead className="py-3 text-xs">{translatePage("Learner")}</TableHead>
+                                  <TableHead className="py-3 text-xs text-right">{translatePage("Term fee")}</TableHead>
+                                  <TableHead className="py-3 text-xs text-right">{translatePage("Term balance")}</TableHead>
+                                  <TableHead className="py-3 text-xs">{translatePage("Status")}</TableHead>
+                                  <TableHead className="w-10 py-3 text-xs"><span className="sr-only">{translatePage("Actions")}</span></TableHead>
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
@@ -971,26 +976,26 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
                                           <DropdownMenuItem onClick={() => handlePrintInvoice(invoice)}>
-                                            <Download className="mr-2 h-3 w-3" />Download
+                                            <Download className="mr-2 h-3 w-3" />{translatePage("Download")}
                                           </DropdownMenuItem>
                                           <DropdownMenuItem onClick={() => handlePrintInvoice(invoice)}>
-                                            <Printer className="mr-2 h-3 w-3" />Print
+                                            <Printer className="mr-2 h-3 w-3" />{translatePage("Print")}
                                           </DropdownMenuItem>
                                           {invoice.status !== 'paid' && invoice.status !== 'cancelled' && (
                                             <>
                                               <DropdownMenuItem onClick={() => handleRecordPayment(invoice)}>
-                                                <DollarSign className="mr-2 h-3 w-3" />Record Payment
+                                                <DollarSign className="mr-2 h-3 w-3" />{translatePage("Record Payment")}
                                               </DropdownMenuItem>
                                               <DropdownMenuItem onClick={() => handleMpesaPayment(invoice)}>
-                                                <Smartphone className="mr-2 h-3 w-3" />M-Pesa
+                                                <Smartphone className="mr-2 h-3 w-3" />{translatePage("M-Pesa")}
                                               </DropdownMenuItem>
                                               <DropdownMenuItem onClick={() => handleCancelInvoice(invoice)} className="text-destructive">
-                                                <XCircle className="mr-2 h-3 w-3" />Cancel
+                                                <XCircle className="mr-2 h-3 w-3" />{translatePage("Cancel")}
                                               </DropdownMenuItem>
                                             </>
                                           )}
                                           <DropdownMenuItem onClick={() => handleDeleteInvoice(invoice)} className="text-destructive">
-                                            <Trash2 className="mr-2 h-3 w-3" />Delete Permanently
+                                            <Trash2 className="mr-2 h-3 w-3" />{translatePage("Delete Permanently")}
                                           </DropdownMenuItem>
                                         </DropdownMenuContent>
                                       </DropdownMenu>
@@ -1014,12 +1019,12 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
         return (
           <div className="space-y-4">
             <div>
-              <h2 className="text-lg font-semibold">Learner Account</h2>
+              <h2 className="text-lg font-semibold">{translatePage("Learner Account")}</h2>
             </div>
 
             <Card className="p-3">
               <div className="space-y-2">
-                <Label htmlFor="finance-learner-search" className="text-sm">Search by admission number or learner name</Label>
+                <Label htmlFor="finance-learner-search" className="text-sm">{translatePage("Search by admission number or learner name")}</Label>
                 <div className="relative">
                   <Search className="absolute left-2.5 top-2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -1029,13 +1034,13 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                       setAdmissionSearch(event.target.value);
                       if (selectedLearnerId) setSelectedLearnerId("");
                     }}
-                    placeholder="Enter admission number..."
+                    placeholder={translatePage("Enter admission number...")}
                     className="h-8 pl-8"
                   />
                 </div>
                 {admissionSearch.trim() && !selectedLearnerId && (
                   <div className="rounded-md border bg-background shadow-sm overflow-hidden">
-                    {learnersLoading ? <p className="px-3 py-2 text-xs text-muted-foreground">Searching learners...</p> : matchingLearners.length === 0 ? <p className="px-3 py-2 text-xs text-muted-foreground">No learner found</p> : matchingLearners.map((learner) => (
+                    {learnersLoading ? <p className="px-3 py-2 text-xs text-muted-foreground">{translatePage("Searching learners...")}</p> : matchingLearners.length === 0 ? <p className="px-3 py-2 text-xs text-muted-foreground">{translatePage("No learner found")}</p> : matchingLearners.map((learner) => (
                       <button key={learner.id} type="button" className="w-full px-3 py-2 text-left text-sm hover:bg-muted/60 border-b last:border-b-0" onClick={() => { setSelectedLearnerId(learner.id); setAdmissionSearch(learner.admission_number || ""); }}>
                         <span className="font-mono font-medium">{learner.admission_number || "No admission number"}</span>
                         <span className="ml-2">{learner.first_name} {learner.last_name}</span>
@@ -1076,33 +1081,33 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                   <>
                     <Card className="p-3">
                       <div className="grid gap-3 grid-cols-2 md:grid-cols-5 text-sm">
-                        <div><p className="text-xs text-muted-foreground">Name</p><p className="font-medium">{selectedLearner.first_name} {selectedLearner.last_name}</p></div>
-                        <div><p className="text-xs text-muted-foreground">Admission</p><p className="font-medium">{selectedLearner.admission_number}</p></div>
-                        <div><p className="text-xs text-muted-foreground">Grade</p><p className="font-medium">{selectedLearner.current_grade?.name || "N/A"}</p></div>
-                        <div><p className="text-xs text-muted-foreground">Student Type</p><Badge variant="outline" className="text-xs">{selectedLearner.boarding_status === "boarder" ? "Boarder" : "Day Scholar"}</Badge></div>
-                        <div><p className="text-xs text-muted-foreground">Year</p><p className="font-medium">{currentPeriod?.academic_year || "N/A"}</p></div>
+                        <div><p className="text-xs text-muted-foreground">{translatePage("Name")}</p><p className="font-medium">{selectedLearner.first_name} {selectedLearner.last_name}</p></div>
+                        <div><p className="text-xs text-muted-foreground">{translatePage("Admission")}</p><p className="font-medium">{selectedLearner.admission_number}</p></div>
+                        <div><p className="text-xs text-muted-foreground">{translatePage("Grade")}</p><p className="font-medium">{selectedLearner.current_grade?.name || "N/A"}</p></div>
+                        <div><p className="text-xs text-muted-foreground">{translatePage("Student Type")}</p><Badge variant="outline" className="text-xs">{selectedLearner.boarding_status === "boarder" ? "Boarder" : "Day Scholar"}</Badge></div>
+                        <div><p className="text-xs text-muted-foreground">{translatePage("Year")}</p><p className="font-medium">{currentPeriod?.academic_year || "N/A"}</p></div>
                       </div>
                     </Card>
 
                   <Card className="rounded-xl">
                     <CardHeader className="py-3">
-                      <CardTitle className="text-sm font-semibold">Balance by Term</CardTitle>
+                      <CardTitle className="text-sm font-semibold">{translatePage("Balance by Term")}</CardTitle>
                     </CardHeader>
                     <CardContent className="pt-0">
                       {learnerInvoicesLoading ? (
-                        <p className="py-4 text-center text-sm text-muted-foreground">Loading...</p>
+                        <p className="py-4 text-center text-sm text-muted-foreground">{translatePage("Loading...")}</p>
                       ) : learnerInvoices.length === 0 ? (
-                        <p className="py-4 text-center text-sm text-muted-foreground">Nothing billed yet.</p>
+                        <p className="py-4 text-center text-sm text-muted-foreground">{translatePage("Nothing billed yet.")}</p>
                       ) : (
                         <div className="overflow-x-auto">
                           <Table>
                             <TableHeader>
                               <TableRow>
-                                <TableHead className="text-xs">Year</TableHead>
-                                <TableHead className="text-xs">Term</TableHead>
-                                <TableHead className="text-xs text-right">Billed</TableHead>
-                                <TableHead className="text-xs text-right">Paid / Credited</TableHead>
-                                <TableHead className="text-xs text-right">Outstanding</TableHead>
+                                <TableHead className="text-xs">{translatePage("Year")}</TableHead>
+                                <TableHead className="text-xs">{translatePage("Term")}</TableHead>
+                                <TableHead className="text-xs text-right">{translatePage("Billed")}</TableHead>
+                                <TableHead className="text-xs text-right">{translatePage("Paid / Credited")}</TableHead>
+                                <TableHead className="text-xs text-right">{translatePage("Outstanding")}</TableHead>
                               </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -1179,21 +1184,21 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                   <div className="space-y-4">
                     <Card>
                       <CardHeader className="py-2 px-3">
-                        <CardTitle className="text-sm font-medium">Fee Invoices</CardTitle>
+                        <CardTitle className="text-sm font-medium">{translatePage("Fee Invoices")}</CardTitle>
                       </CardHeader>
                       <CardContent className="px-0 pb-0">
                         {learnerInvoicesLoading ? (
-                          <p className="text-xs text-muted-foreground px-3 pb-3">Loading...</p>
+                          <p className="text-xs text-muted-foreground px-3 pb-3">{translatePage("Loading...")}</p>
                         ) : learnerInvoices.length === 0 ? (
-                          <p className="text-xs text-muted-foreground px-3 pb-3">No invoices found</p>
+                          <p className="text-xs text-muted-foreground px-3 pb-3">{translatePage("No invoices found")}</p>
                         ) : (
                           <Table>
                             <TableHeader>
                               <TableRow className="bg-muted/30">
-                                <TableHead className="py-1.5 text-xs">Invoice</TableHead>
-                                <TableHead className="py-1.5 text-xs">Term</TableHead>
-                                <TableHead className="py-1.5 text-xs text-right">Term Balance</TableHead>
-                                <TableHead className="py-1.5 text-xs">Status</TableHead>
+                                <TableHead className="py-1.5 text-xs">{translatePage("Invoice")}</TableHead>
+                                <TableHead className="py-1.5 text-xs">{translatePage("Term")}</TableHead>
+                                <TableHead className="py-1.5 text-xs text-right">{translatePage("Term Balance")}</TableHead>
+                                <TableHead className="py-1.5 text-xs">{translatePage("Status")}</TableHead>
                                 <TableHead className="py-1.5 text-xs w-8"></TableHead>
                               </TableRow>
                             </TableHeader>
@@ -1215,15 +1220,15 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                                       </DropdownMenuTrigger>
                                       <DropdownMenuContent align="end">
                                         <DropdownMenuItem onClick={() => handlePrintInvoice(invoice)}>
-                                          <Printer className="h-3 w-3 mr-2" />Print Invoice
+                                          <Printer className="h-3 w-3 mr-2" />{translatePage("Print Invoice")}
                                         </DropdownMenuItem>
                                         {invoice.status !== "paid" && invoice.status !== "cancelled" && (
                                           <>
                                             <DropdownMenuItem onClick={() => handleRecordPayment(invoice)}>
-                                              <DollarSign className="h-3 w-3 mr-2" />Record Payment
+                                              <DollarSign className="h-3 w-3 mr-2" />{translatePage("Record Payment")}
                                             </DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => handleMpesaPayment(invoice)}>
-                                              <Smartphone className="h-3 w-3 mr-2" />M-Pesa
+                                              <Smartphone className="h-3 w-3 mr-2" />{translatePage("M-Pesa")}
                                             </DropdownMenuItem>
                                           </>
                                         )}
@@ -1257,21 +1262,21 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                     />
                     <Card>
                       <CardHeader className="py-2 px-3">
-                        <CardTitle className="text-sm font-medium">Fee Invoices</CardTitle>
+                        <CardTitle className="text-sm font-medium">{translatePage("Fee Invoices")}</CardTitle>
                       </CardHeader>
                       <CardContent className="px-0 pb-0">
                         {learnerInvoicesLoading ? (
-                          <p className="text-xs text-muted-foreground px-3 pb-3">Loading...</p>
+                          <p className="text-xs text-muted-foreground px-3 pb-3">{translatePage("Loading...")}</p>
                         ) : learnerInvoices.length === 0 ? (
-                          <p className="text-xs text-muted-foreground px-3 pb-3">No invoices found</p>
+                          <p className="text-xs text-muted-foreground px-3 pb-3">{translatePage("No invoices found")}</p>
                         ) : (
                           <Table>
                           <TableHeader>
                             <TableRow className="bg-muted/30">
-                              <TableHead className="py-1.5 text-xs">Invoice</TableHead>
-                              <TableHead className="py-1.5 text-xs">Term</TableHead>
-                              <TableHead className="py-1.5 text-xs text-right">Term Balance</TableHead>
-                              <TableHead className="py-1.5 text-xs">Status</TableHead>
+                              <TableHead className="py-1.5 text-xs">{translatePage("Invoice")}</TableHead>
+                              <TableHead className="py-1.5 text-xs">{translatePage("Term")}</TableHead>
+                              <TableHead className="py-1.5 text-xs text-right">{translatePage("Term Balance")}</TableHead>
+                              <TableHead className="py-1.5 text-xs">{translatePage("Status")}</TableHead>
                               <TableHead className="py-1.5 text-xs w-8"></TableHead>
                             </TableRow>
                           </TableHeader>
@@ -1297,7 +1302,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
                                       <DropdownMenuItem onClick={() => handlePrintInvoice(invoice)}>
-                                        <Printer className="h-3 w-3 mr-2" />Print Invoice
+                                        <Printer className="h-3 w-3 mr-2" />{translatePage("Print Invoice")}
                                       </DropdownMenuItem>
                                       {invoice.status !== 'paid' && invoice.status !== 'cancelled' && (
                                         <>
@@ -1305,10 +1310,10 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                                             setSelectedInvoice(invoice);
                                             setPaymentDialogOpen(true);
                                           }}>
-                                            <DollarSign className="h-3 w-3 mr-2" />Record Payment
+                                            <DollarSign className="h-3 w-3 mr-2" />{translatePage("Record Payment")}
                                           </DropdownMenuItem>
                                           <DropdownMenuItem onClick={() => handleMpesaPayment(invoice)}>
-                                            <Smartphone className="h-3 w-3 mr-2" />M-Pesa
+                                            <Smartphone className="h-3 w-3 mr-2" />{translatePage("M-Pesa")}
                                           </DropdownMenuItem>
                                         </>
                                       )}
@@ -1334,52 +1339,53 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-semibold">Fee Structures</h2>
-                <p className="text-sm text-muted-foreground">Manage fee structures by grade and year</p>
+                <h2 className="text-lg font-semibold">{translatePage("Fee Structures")}</h2>
+                <p className="text-sm text-muted-foreground">{translatePage("Manage fee structures by grade and year")}</p>
               </div>
               <Button size="sm" className="h-8" onClick={() => setEditFeeStructureOpen(true)}>
                 <Plus className="h-3.5 w-3.5 mr-1" />
-                Create
+
+                {translatePage("Create")}
               </Button>
             </div>
 
             <Card className="p-3">
               <div className="flex items-center gap-3 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <Label className="text-sm whitespace-nowrap">Year</Label>
+                  <Label className="text-sm whitespace-nowrap">{translatePage("Year")}</Label>
                   <Select value={structureYearFilter} onValueChange={setStructureYearFilter}>
                     <SelectTrigger className="h-8 w-[100px]">
-                      <SelectValue placeholder="Year" />
+                      <SelectValue placeholder={translatePage("Year")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Years</SelectItem>
+                      <SelectItem value="all">{translatePage("All Years")}</SelectItem>
                       {uniqueAcademicYears.map((year) => (<SelectItem key={year} value={year}>{year}</SelectItem>))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Label className="text-sm whitespace-nowrap">Grade</Label>
+                  <Label className="text-sm whitespace-nowrap">{translatePage("Grade")}</Label>
                   <Select value={structureGradeFilter} onValueChange={setStructureGradeFilter}>
                     <SelectTrigger className="h-8 w-[100px]">
-                      <SelectValue placeholder="Grade" />
+                      <SelectValue placeholder={translatePage("Grade")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Grades</SelectItem>
+                      <SelectItem value="all">{translatePage("All Grades")}</SelectItem>
                       {grades.map((grade) => (<SelectItem key={grade.id} value={grade.id}>{grade.name}</SelectItem>))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Label className="text-sm whitespace-nowrap">Type</Label>
+                  <Label className="text-sm whitespace-nowrap">{translatePage("Type")}</Label>
                   <Select value={structureBoardingFilter} onValueChange={setStructureBoardingFilter}>
                     <SelectTrigger className="h-8 w-[120px]">
-                      <SelectValue placeholder="Student Type" />
+                      <SelectValue placeholder={translatePage("Student Type")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Types</SelectItem>
-                      <SelectItem value="general">General</SelectItem>
-                      <SelectItem value="day_scholar">Day Scholar</SelectItem>
-                      <SelectItem value="boarder">Boarder</SelectItem>
+                      <SelectItem value="all">{translatePage("All Types")}</SelectItem>
+                      <SelectItem value="general">{translatePage("General")}</SelectItem>
+                      <SelectItem value="day_scholar">{translatePage("Day Scholar")}</SelectItem>
+                      <SelectItem value="boarder">{translatePage("Boarder")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -1400,7 +1406,8 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
               <Card className="py-10 text-center">
                 <FileText className="h-10 w-10 mx-auto text-muted-foreground/30 mb-3" />
                 <p className="text-sm text-muted-foreground">
-                  Select year, grade, or student type to view fee structures
+
+                  {translatePage("Select year, grade, or student type to view fee structures")}
                 </p>
               </Card>
             )}
@@ -1424,8 +1431,8 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-semibold">Fee Discounts</h2>
-                <p className="text-sm text-muted-foreground">Manage individual learner discounts</p>
+                <h2 className="text-lg font-semibold">{translatePage("Fee Discounts")}</h2>
+                <p className="text-sm text-muted-foreground">{translatePage("Manage individual learner discounts")}</p>
               </div>
             </div>
 
@@ -1435,7 +1442,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                 <div className="flex items-center gap-3">
                   <Percent className="h-5 w-5 text-pink-500" />
                   <div>
-                    <p className="text-xs text-muted-foreground">Total Discounts</p>
+                    <p className="text-xs text-muted-foreground">{translatePage("Total Discounts")}</p>
                     <p className="text-sm font-bold">{discountsLoading ? "..." : discounts?.length || 0}</p>
                   </div>
                 </div>
@@ -1444,7 +1451,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                 <div className="flex items-center gap-3">
                   <TrendingUp className="h-5 w-5 text-muted-foreground" />
                   <div>
-                    <p className="text-xs text-muted-foreground">Active Discounts</p>
+                    <p className="text-xs text-muted-foreground">{translatePage("Active Discounts")}</p>
                     <p className="text-sm font-bold">{discountsLoading ? "..." : discounts?.filter((d: any) => d.is_active).length || 0}</p>
                   </div>
                 </div>
@@ -1453,7 +1460,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                 <div className="flex items-center gap-3">
                   <DollarSign className="h-5 w-5 text-amber-500" />
                   <div>
-                    <p className="text-xs text-muted-foreground">Avg. Discount %</p>
+                    <p className="text-xs text-muted-foreground">{translatePage("Avg. Discount %")}</p>
                     <p className="text-sm font-bold">
                       {discountsLoading ? "..." : discounts?.length ? `${(discounts.reduce((sum: number, d: any) => sum + Number(d.discount_percentage), 0) / discounts.length).toFixed(1)}%` : "0%"}
                     </p>
@@ -1466,11 +1473,11 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
             <Card>
               <CardHeader className="py-4">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-base font-medium">All Learner Discounts</CardTitle>
+                  <CardTitle className="text-base font-medium">{translatePage("All Learner Discounts")}</CardTitle>
                   <div className="relative w-48">
                     <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                     <Input
-                      placeholder="Search..."
+                      placeholder={translatePage("Search...")}
                       value={discountSearchQuery}
                       onChange={(e) => setDiscountSearchQuery(e.target.value)}
                       className="pl-7 h-8 text-sm"
@@ -1491,14 +1498,14 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-muted/50">
-                        <TableHead className="py-2">Learner Name</TableHead>
-                        <TableHead className="py-2">Adm. No</TableHead>
-                        <TableHead className="py-2 hidden md:table-cell">Grade</TableHead>
-                        <TableHead className="py-2 text-center">Discount %</TableHead>
-                        <TableHead className="py-2 hidden lg:table-cell">Scope</TableHead>
-                        <TableHead className="py-2 hidden lg:table-cell">Reason</TableHead>
-                        <TableHead className="py-2 text-center">Status</TableHead>
-                        <TableHead className="py-2 text-right">Actions</TableHead>
+                        <TableHead className="py-2">{translatePage("Learner Name")}</TableHead>
+                        <TableHead className="py-2">{translatePage("Adm. No")}</TableHead>
+                        <TableHead className="py-2 hidden md:table-cell">{translatePage("Grade")}</TableHead>
+                        <TableHead className="py-2 text-center">{translatePage("Discount %")}</TableHead>
+                        <TableHead className="py-2 hidden lg:table-cell">{translatePage("Scope")}</TableHead>
+                        <TableHead className="py-2 hidden lg:table-cell">{translatePage("Reason")}</TableHead>
+                        <TableHead className="py-2 text-center">{translatePage("Status")}</TableHead>
+                        <TableHead className="py-2 text-right">{translatePage("Actions")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -1561,12 +1568,13 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-semibold">Other Payment Categories</h2>
-                <p className="text-sm text-muted-foreground">Define fee categories like transport, books, uniforms that can be assigned to learners</p>
+                <h2 className="text-lg font-semibold">{translatePage("Other Payment Categories")}</h2>
+                <p className="text-sm text-muted-foreground">{translatePage("Define fee categories like transport, books, uniforms that can be assigned to learners")}</p>
               </div>
               <Button size="sm" className="h-8" onClick={() => { setEditingCategory(null); setCategoryDialogOpen(true); }}>
                 <Plus className="mr-1 h-3.5 w-3.5" />
-                Create Category
+
+                {translatePage("Create Category")}
               </Button>
             </div>
 
@@ -1576,7 +1584,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                 <div className="flex items-center gap-3">
                   <Receipt className="h-5 w-5 text-teal-500" />
                   <div>
-                    <p className="text-xs text-muted-foreground">Total Categories</p>
+                    <p className="text-xs text-muted-foreground">{translatePage("Total Categories")}</p>
                     <p className="text-sm font-bold">{categoriesLoading ? "..." : paymentCategories?.length || 0}</p>
                   </div>
                 </div>
@@ -1585,7 +1593,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                 <div className="flex items-center gap-3">
                   <ToggleRight className="h-5 w-5 text-muted-foreground" />
                   <div>
-                    <p className="text-xs text-muted-foreground">Active Categories</p>
+                    <p className="text-xs text-muted-foreground">{translatePage("Active Categories")}</p>
                     <p className="text-sm font-bold">{categoriesLoading ? "..." : activeCategories}</p>
                   </div>
                 </div>
@@ -1594,7 +1602,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                 <div className="flex items-center gap-3">
                   <Users className="h-5 w-5 text-amber-500" />
                   <div>
-                    <p className="text-xs text-muted-foreground">Category Count</p>
+                    <p className="text-xs text-muted-foreground">{translatePage("Category Count")}</p>
                     <p className="text-sm font-bold">{categoriesLoading ? "..." : paymentCategories?.length || 0}</p>
                   </div>
                 </div>
@@ -1605,11 +1613,11 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
             <Card>
               <CardHeader className="py-4">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-base font-medium">Payment Categories</CardTitle>
+                  <CardTitle className="text-base font-medium">{translatePage("Payment Categories")}</CardTitle>
                   <div className="relative w-48">
                     <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                     <Input
-                      placeholder="Search..."
+                      placeholder={translatePage("Search...")}
                       value={otherPaymentsSearchQuery}
                       onChange={(e) => setOtherPaymentsSearchQuery(e.target.value)}
                       className="pl-7 h-8 text-sm"
@@ -1627,19 +1635,20 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                     <p className="text-muted-foreground text-sm mb-2">{otherPaymentsSearchQuery ? "No categories match your search" : "No payment categories created yet"}</p>
                     <Button size="sm" onClick={() => { setEditingCategory(null); setCategoryDialogOpen(true); }}>
                       <Plus className="h-3.5 w-3.5 mr-1" />
-                      Create Category
+
+                      {translatePage("Create Category")}
                     </Button>
                   </div>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-muted/50">
-                        <TableHead className="py-2">Category Name</TableHead>
-                        <TableHead className="py-2 text-right">Default Amount</TableHead>
-                        <TableHead className="py-2 hidden md:table-cell">Grades</TableHead>
-                        <TableHead className="py-2 text-center">Per Term</TableHead>
-                        <TableHead className="py-2 text-center">Status</TableHead>
-                        <TableHead className="py-2 text-right">Actions</TableHead>
+                        <TableHead className="py-2">{translatePage("Category Name")}</TableHead>
+                        <TableHead className="py-2 text-right">{translatePage("Default Amount")}</TableHead>
+                        <TableHead className="py-2 hidden md:table-cell">{translatePage("Grades")}</TableHead>
+                        <TableHead className="py-2 text-center">{translatePage("Per Term")}</TableHead>
+                        <TableHead className="py-2 text-center">{translatePage("Status")}</TableHead>
+                        <TableHead className="py-2 text-right">{translatePage("Actions")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -1657,10 +1666,10 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                           <TableCell className="py-2 hidden md:table-cell">
                             {category.grade_amounts && category.grade_amounts.length > 0 ? (
                               <Badge variant="outline" className="text-xs">
-                                {category.grade_amounts.length} grade{category.grade_amounts.length > 1 ? "s" : ""} custom
+                                {category.grade_amounts.length}  {translatePage("grade")}{category.grade_amounts.length > 1 ? "s" : ""}  {translatePage("custom")}
                               </Badge>
                             ) : (
-                              <span className="text-xs text-muted-foreground">All grades same</span>
+                              <span className="text-xs text-muted-foreground">{translatePage("All grades same")}</span>
                             )}
                           </TableCell>
                           <TableCell className="py-2 text-center">
@@ -1712,12 +1721,13 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-semibold">Routes</h2>
-                <p className="text-sm text-muted-foreground">Define bus routes with pickup points for learners who use school transport</p>
+                <h2 className="text-lg font-semibold">{translatePage("Routes")}</h2>
+                <p className="text-sm text-muted-foreground">{translatePage("Define bus routes with pickup points for learners who use school transport")}</p>
               </div>
               <Button size="sm" className="h-8" onClick={() => { setEditingRoute(null); setTransportRouteDialogOpen(true); }}>
                 <Plus className="mr-1 h-3.5 w-3.5" />
-                Create Route
+
+                {translatePage("Create Route")}
               </Button>
             </div>
 
@@ -1727,7 +1737,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                 <div className="flex items-center gap-3">
                   <Bus className="h-5 w-5 text-orange-500" />
                   <div>
-                    <p className="text-xs text-muted-foreground">Total Routes</p>
+                    <p className="text-xs text-muted-foreground">{translatePage("Total Routes")}</p>
                     <p className="text-sm font-bold">{transportRoutesLoading ? "..." : transportRoutes?.length || 0}</p>
                   </div>
                 </div>
@@ -1736,7 +1746,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                 <div className="flex items-center gap-3">
                   <ToggleRight className="h-5 w-5 text-muted-foreground" />
                   <div>
-                    <p className="text-xs text-muted-foreground">Active Routes</p>
+                    <p className="text-xs text-muted-foreground">{translatePage("Active Routes")}</p>
                     <p className="text-sm font-bold">{transportRoutesLoading ? "..." : activeRoutes}</p>
                   </div>
                 </div>
@@ -1745,7 +1755,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                 <div className="flex items-center gap-3">
                   <Users className="h-5 w-5 text-amber-500" />
                   <div>
-                    <p className="text-xs text-muted-foreground">Pickup Points</p>
+                    <p className="text-xs text-muted-foreground">{translatePage("Pickup Points")}</p>
                     <p className="text-sm font-bold">
                       {transportRoutesLoading ? "..." : transportRoutes?.reduce((sum, r) => sum + (r.pickup_points?.length || 0), 0) || 0}
                     </p>
@@ -1757,7 +1767,7 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
             {/* Routes Table */}
             <Card>
               <CardHeader className="py-4">
-                <CardTitle className="text-base font-medium">Bus Routes</CardTitle>
+                <CardTitle className="text-base font-medium">{translatePage("Bus Routes")}</CardTitle>
               </CardHeader>
               <CardContent className="px-0 pb-0">
                 {transportRoutesLoading ? (
@@ -1766,21 +1776,22 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                   </div>
                 ) : transportRoutes?.length === 0 ? (
                   <div className="text-center py-8 px-4">
-                    <p className="text-muted-foreground text-sm mb-2">No routes created yet</p>
+                    <p className="text-muted-foreground text-sm mb-2">{translatePage("No routes created yet")}</p>
                     <Button size="sm" onClick={() => { setEditingRoute(null); setTransportRouteDialogOpen(true); }}>
                       <Plus className="h-3.5 w-3.5 mr-1" />
-                      Create Route
+
+                      {translatePage("Create Route")}
                     </Button>
                   </div>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-muted/50">
-                        <TableHead className="py-2">Route Name</TableHead>
-                        <TableHead className="py-2 hidden md:table-cell">Pickup Points</TableHead>
-                        <TableHead className="py-2 text-right">Fee Amount</TableHead>
-                        <TableHead className="py-2 text-center">Status</TableHead>
-                        <TableHead className="py-2 text-right">Actions</TableHead>
+                        <TableHead className="py-2">{translatePage("Route Name")}</TableHead>
+                        <TableHead className="py-2 hidden md:table-cell">{translatePage("Pickup Points")}</TableHead>
+                        <TableHead className="py-2 text-right">{translatePage("Fee Amount")}</TableHead>
+                        <TableHead className="py-2 text-center">{translatePage("Status")}</TableHead>
+                        <TableHead className="py-2 text-right">{translatePage("Actions")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -1801,11 +1812,11 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
                                   <Badge key={idx} variant="outline" className="text-xs">{point}</Badge>
                                 ))}
                                 {route.pickup_points.length > 3 && (
-                                  <Badge variant="secondary" className="text-xs">+{route.pickup_points.length - 3} more</Badge>
+                                  <Badge variant="secondary" className="text-xs">+{route.pickup_points.length - 3}  {translatePage("more")}</Badge>
                                 )}
                               </div>
                             ) : (
-                              <span className="text-xs text-muted-foreground">No pickup points</span>
+                              <span className="text-xs text-muted-foreground">{translatePage("No pickup points")}</span>
                             )}
                           </TableCell>
                           <TableCell className="py-2 text-right font-medium">{formatCurrency(route.fee_amount)}</TableCell>
@@ -1916,16 +1927,16 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
       <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Cancel Invoice</AlertDialogTitle>
-            <AlertDialogDescription>Cancel invoice {invoiceToCancel?.invoice_number}?</AlertDialogDescription>
+            <AlertDialogTitle>{translatePage("Cancel Invoice")}</AlertDialogTitle>
+            <AlertDialogDescription>{translatePage("Cancel invoice")} {invoiceToCancel?.invoice_number}?</AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-2">
-            <Label>Reason</Label>
-            <Textarea value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} placeholder="Enter reason..." />
+            <Label>{translatePage("Reason")}</Label>
+            <Textarea value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} placeholder={translatePage("Enter reason...")} />
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmCancelInvoice}>Confirm</AlertDialogAction>
+            <AlertDialogCancel>{translatePage("Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmCancelInvoice}>{translatePage("Confirm")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -1933,18 +1944,20 @@ const FeeManagement = ({ embedded = false, hideNavigation = false }: FeeManageme
       <AlertDialog open={deleteInvoiceDialogOpen} onOpenChange={setDeleteInvoiceDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Invoice Permanently</AlertDialogTitle>
+            <AlertDialogTitle>{translatePage("Delete Invoice Permanently")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete invoice <strong>{invoiceToDelete?.invoice_number}</strong> along with all linked payments and line items. This action cannot be undone.
+
+              {translatePage("This will permanently delete invoice")} <strong>{invoiceToDelete?.invoice_number}</strong>  {translatePage("along with all linked payments and line items. This action cannot be undone.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setInvoiceToDelete(null)}>Keep</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setInvoiceToDelete(null)}>{translatePage("Keep")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDeleteInvoice}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete Permanently
+
+              {translatePage("Delete Permanently")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

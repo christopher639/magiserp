@@ -9,8 +9,10 @@ import { azureApi } from "@/integrations/azure/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { LEARNER_SESSION_KEY } from "@/constants/sessionKeys";
 import { ArrowLeft, Eye, EyeOff, KeyRound } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function LearnerChangePasswordPage() {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -29,8 +31,8 @@ export default function LearnerChangePasswordPage() {
 
     if (!learnerId) {
       toast({
-        title: "Error",
-        description: "Unable to identify learner account",
+        title: translatePage("Error"),
+        description: translatePage("Unable to identify learner account"),
         variant: "destructive",
       });
       return;
@@ -38,8 +40,8 @@ export default function LearnerChangePasswordPage() {
 
     if (newPassword !== confirmPassword) {
       toast({
-        title: "Error",
-        description: "New passwords do not match",
+        title: translatePage("Error"),
+        description: translatePage("New passwords do not match"),
         variant: "destructive",
       });
       return;
@@ -47,8 +49,8 @@ export default function LearnerChangePasswordPage() {
 
     if (newPassword.length < 6) {
       toast({
-        title: "Error",
-        description: "Password must be at least 6 characters",
+        title: translatePage("Error"),
+        description: translatePage("Password must be at least 6 characters"),
         variant: "destructive",
       });
       return;
@@ -69,8 +71,8 @@ export default function LearnerChangePasswordPage() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Password changed successfully",
+        title: translatePage("Success"),
+        description: translatePage("Password changed successfully"),
       });
 
       localStorage.removeItem("learner_force_password_change");
@@ -89,7 +91,7 @@ export default function LearnerChangePasswordPage() {
       navigate("/learner-portal/settings");
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -103,7 +105,8 @@ export default function LearnerChangePasswordPage() {
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="sm" onClick={() => navigate("/learner-portal/settings")}>
           <ArrowLeft className="h-4 w-4 mr-1" />
-          Back to Settings
+
+          {translatePage("Back to Settings")}
         </Button>
       </div>
 
@@ -111,16 +114,18 @@ export default function LearnerChangePasswordPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <KeyRound className="h-5 w-5" />
-            Change Password
+
+            {translatePage("Change Password")}
           </CardTitle>
           <CardDescription>
-            Update your login credentials. You will use this password next time you log in.
+
+            {translatePage("Update your login credentials. You will use this password next time you log in.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="currentPassword">Current Password</Label>
+              <Label htmlFor="currentPassword">{translatePage("Current Password")}</Label>
               <div className="relative">
                 <Input
                   id="currentPassword"
@@ -142,7 +147,7 @@ export default function LearnerChangePasswordPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="newPassword">New Password</Label>
+              <Label htmlFor="newPassword">{translatePage("New Password")}</Label>
               <div className="relative">
                 <Input
                   id="newPassword"
@@ -164,7 +169,7 @@ export default function LearnerChangePasswordPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm New Password</Label>
+              <Label htmlFor="confirmPassword">{translatePage("Confirm New Password")}</Label>
               <div className="relative">
                 <Input
                   id="confirmPassword"
@@ -187,7 +192,8 @@ export default function LearnerChangePasswordPage() {
 
             <div className="flex items-center gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => navigate("/learner-portal/settings")}>
-                Cancel
+
+                {translatePage("Cancel")}
               </Button>
               <Button type="submit" disabled={loading}>
                 {loading ? "Updating..." : "Change Password"}

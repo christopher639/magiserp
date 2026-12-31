@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
 import { processQueuedRequests } from "@/utils/offlineRequestQueue";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const RETRY_INTERVAL_MS = 30_000;
 
 export function useGlobalOfflineSync() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const warnedRef = useRef(false);
 
@@ -17,8 +19,8 @@ export function useGlobalOfflineSync() {
         const result = await processQueuedRequests();
         if (result.succeeded > 0) {
           toast({
-            title: "Offline Changes Synced",
-            description: `${result.succeeded} queued change(s) uploaded.`,
+            title: t("Offline Changes Synced"),
+            description: `${result.succeeded} ${t("queued change(s) uploaded.")}`,
           });
         }
         // Transient failures keep retrying silently; only warn once per session
@@ -26,8 +28,8 @@ export function useGlobalOfflineSync() {
         if (result.failed > 0 && !warnedRef.current) {
           warnedRef.current = true;
           toast({
-            title: "Sync Pending",
-            description: `${result.failed} change(s) could not upload yet. Retrying automatically in the background.`,
+            title: t("Sync Pending"),
+            description: `${result.failed} ${t("change(s) could not upload yet.")} ${t("Retrying automatically in the background.")}`,
           });
         }
         if (result.failed === 0) {

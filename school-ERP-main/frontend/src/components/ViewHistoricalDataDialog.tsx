@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, GraduationCap } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ViewHistoricalDataDialogProps {
   open: boolean;
@@ -19,6 +20,7 @@ export function ViewHistoricalDataDialog({
   learnerName,
   onPeriodSelect 
 }: ViewHistoricalDataDialogProps) {
+  const { t } = useLanguage();
   const [academicYear, setAcademicYear] = useState("2024-2025");
   const [term, setTerm] = useState("Term 3");
 
@@ -50,7 +52,7 @@ export function ViewHistoricalDataDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>View Historical Data</DialogTitle>
+          <DialogTitle>{t("View Historical Data")}</DialogTitle>
           <DialogDescription>
             {learnerName ? `Select a reporting period to view data for ${learnerName}` : "Select a reporting period to view learner data"}
           </DialogDescription>
@@ -58,7 +60,7 @@ export function ViewHistoricalDataDialog({
 
         <div className="space-y-6 py-4">
           <div className="space-y-2">
-            <Label htmlFor="academicYear">Academic Year</Label>
+            <Label htmlFor="academicYear">{t("Academic Year")}</Label>
             <Select value={academicYear} onValueChange={setAcademicYear}>
               <SelectTrigger id="academicYear">
                 <SelectValue />
@@ -74,7 +76,7 @@ export function ViewHistoricalDataDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="term">Term</Label>
+            <Label htmlFor="term">{t("Term")}</Label>
             <Select value={term} onValueChange={setTerm}>
               <SelectTrigger id="term">
                 <SelectValue />
@@ -93,27 +95,30 @@ export function ViewHistoricalDataDialog({
             <div className="rounded-lg border border-border bg-muted/50 p-4 space-y-3">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <Calendar className="h-4 w-4 text-primary" />
-                Data Preview: {academicYear} - {term}
+
+                {t("Data Preview:")} {academicYear} - {term}
               </div>
               
               {selectedPeriodData.hasData ? (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Grade Level:</span>
+                    <span className="text-sm text-muted-foreground">{t("Grade Level:")}</span>
                     <Badge variant="secondary">{selectedPeriodData.grade}</Badge>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Stream:</span>
+                    <span className="text-sm text-muted-foreground">{t("Stream:")}</span>
                     <Badge variant="secondary">{selectedPeriodData.stream}</Badge>
                   </div>
                   <div className="flex items-center gap-2 mt-3 text-success text-sm">
                     <GraduationCap className="h-4 w-4" />
-                    Performance data available
+
+                    {t("Performance data available")}
                   </div>
                 </div>
               ) : (
                 <div className="text-sm text-muted-foreground">
-                  No data available for this period
+
+                  {t("No data available for this period")}
                 </div>
               )}
             </div>
@@ -122,13 +127,15 @@ export function ViewHistoricalDataDialog({
 
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+
+            {t("Cancel")}
           </Button>
           <Button 
             onClick={handleViewData}
             disabled={!selectedPeriodData?.hasData}
           >
-            View Data
+
+            {t("View Data")}
           </Button>
         </div>
       </DialogContent>

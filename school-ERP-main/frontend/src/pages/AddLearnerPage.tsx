@@ -24,6 +24,7 @@ import { formatCurrency } from "@/lib/currency";
 import { GradeSelect } from "@/components/GradeSelect";
 import { DashboardLayout } from "@/components/Layout/DashboardLayout";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // Avatar color utilities for learners
 const avatarColors = [
@@ -90,6 +91,7 @@ interface FormData {
 const FORM_STORAGE_KEY = "learner_form_draft";
 
 export default function AddLearnerPage() {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const autoImportedRef = useRef(false);
@@ -190,8 +192,8 @@ export default function AddLearnerPage() {
     if (file) {
       if (!file.type.startsWith("image/")) {
         toast({
-          title: "Invalid file",
-          description: "Please upload an image file (PNG, JPG, JPEG)",
+          title: translatePage("Invalid file"),
+          description: translatePage("Please upload an image file (PNG, JPG, JPEG)"),
           variant: "destructive",
         });
         return;
@@ -260,8 +262,8 @@ export default function AddLearnerPage() {
     const appNo = (applicationNo ?? applicationNumber).trim();
     if (!appNo) {
       toast({
-        title: "Application number required",
-        description: "Please enter an application number to import",
+        title: translatePage("Application number required"),
+        description: translatePage("Please enter an application number to import"),
         variant: "destructive",
       });
       return;
@@ -278,8 +280,8 @@ export default function AddLearnerPage() {
 
       if (error || !application) {
         toast({
-          title: "Application not found",
-          description: "No approved application found with this number. Make sure the application has been approved.",
+          title: translatePage("Application not found"),
+          description: translatePage("No approved application found with this number. Make sure the application has been approved."),
           variant: "destructive",
         });
         return;
@@ -311,12 +313,12 @@ export default function AddLearnerPage() {
       }));
 
       toast({
-        title: "Application imported",
+        title: translatePage("Application imported"),
         description: `Imported data for ${application.first_name} ${application.last_name}. Please complete the remaining fields.`,
       });
     } catch (error: any) {
       toast({
-        title: "Import failed",
+        title: translatePage("Import failed"),
         description: error.message || "Failed to import application data",
         variant: "destructive",
       });
@@ -342,8 +344,8 @@ export default function AddLearnerPage() {
     if (formData.isStaffChild) {
       if (!formData.staffEmployeeNumber.trim()) {
         toast({
-          title: "Validation Error",
-          description: "Please provide staff employee number",
+          title: translatePage("Validation Error"),
+          description: translatePage("Please provide staff employee number"),
           variant: "destructive",
         });
         setCurrentTab("basicB");
@@ -365,8 +367,8 @@ export default function AddLearnerPage() {
 
       if (!teacher && !nonTeachingStaff) {
         toast({
-          title: "Invalid Employee Number",
-          description: "The provided employee number does not exist in our staff records",
+          title: translatePage("Invalid Employee Number"),
+          description: translatePage("The provided employee number does not exist in our staff records"),
           variant: "destructive",
         });
         setCurrentTab("basicB");
@@ -377,8 +379,8 @@ export default function AddLearnerPage() {
     // Validate house requirement for boarders
     if (formData.boardingStatus === "boarder" && !formData.houseId) {
       toast({
-        title: "Validation Error",
-        description: "Boarders must be assigned to a house",
+        title: translatePage("Validation Error"),
+        description: translatePage("Boarders must be assigned to a house"),
         variant: "destructive",
       });
       setCurrentTab("basicB");
@@ -391,7 +393,7 @@ export default function AddLearnerPage() {
     if (!validationResult.success) {
       const firstError = validationResult.error.errors[0];
       toast({
-        title: "Validation Error",
+        title: translatePage("Validation Error"),
         description: firstError.message,
         variant: "destructive",
       });
@@ -558,8 +560,8 @@ export default function AddLearnerPage() {
       await fetchLearners();
 
       toast({
-        title: "Success",
-        description: "Learner added successfully with auto-generated admission number. Credentials sent via SMS.",
+        title: translatePage("Success"),
+        description: translatePage("Learner added successfully with auto-generated admission number. Credentials sent via SMS."),
       });
     } catch (error: any) {
       console.error("Error adding learner:", error);
@@ -608,9 +610,10 @@ export default function AddLearnerPage() {
       <div className="mx-auto w-full max-w-5xl space-y-4 pb-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-foreground">Add New Learner</h1>
+          <h1 className="text-xl font-bold text-foreground">{translatePage("Add New Learner")}</h1>
           <p className="text-sm text-muted-foreground">
-            Complete each section to register a new learner.
+
+            {translatePage("Complete each section to register a new learner.")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -618,7 +621,7 @@ export default function AddLearnerPage() {
             <div className="relative w-[300px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Application number"
+                placeholder={translatePage("Application number")}
                 value={applicationNumber}
                 onChange={(e) => setApplicationNumber(e.target.value)}
                 className="pl-9 h-9"
@@ -634,12 +637,14 @@ export default function AddLearnerPage() {
               {importingApplication ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Importing...
+
+                  {translatePage("Importing...")}
                 </>
               ) : (
                 <>
                   <Download className="mr-2 h-4 w-4" />
-                  Import Learner
+
+                  {translatePage("Import Learner")}
                 </>
               )}
             </Button>
@@ -655,7 +660,7 @@ export default function AddLearnerPage() {
                 navigate("/learners", { replace: true });
               }
             }}
-            aria-label="Close"
+            aria-label={translatePage("Close")}
           >
             <X className="h-5 w-5" />
           </Button>
@@ -668,7 +673,7 @@ export default function AddLearnerPage() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Application number"
+              placeholder={translatePage("Application number")}
               value={applicationNumber}
               onChange={(e) => setApplicationNumber(e.target.value)}
               className="pl-9 h-9"
@@ -698,7 +703,8 @@ export default function AddLearnerPage() {
                 )}
               >
                 <User className="mr-1.5 h-3.5 w-3.5" />
-                Basic A
+
+                {translatePage("Basic A")}
               </TabsTrigger>
               <TabsTrigger
                 value="basicB"
@@ -709,7 +715,8 @@ export default function AddLearnerPage() {
                 )}
               >
                 <User className="mr-1.5 h-3.5 w-3.5" />
-                Basic B
+
+                {translatePage("Basic B")}
               </TabsTrigger>
               <TabsTrigger
                 value="transport"
@@ -720,7 +727,8 @@ export default function AddLearnerPage() {
                 )}
               >
                 <Bus className="mr-1.5 h-3.5 w-3.5" />
-                Transport
+
+                {translatePage("Transport")}
               </TabsTrigger>
               <TabsTrigger
                 value="parents"
@@ -731,7 +739,8 @@ export default function AddLearnerPage() {
                 )}
               >
                 <UsersIcon className="mr-1.5 h-3.5 w-3.5" />
-                Parents
+
+                {translatePage("Parents")}
               </TabsTrigger>
               <TabsTrigger
                 value="academic"
@@ -742,7 +751,8 @@ export default function AddLearnerPage() {
                 )}
               >
                 <FileText className="mr-1.5 h-3.5 w-3.5" />
-                Academic
+
+                {translatePage("Academic")}
               </TabsTrigger>
               <TabsTrigger
                 value="previous"
@@ -753,7 +763,8 @@ export default function AddLearnerPage() {
                 )}
               >
                 <FileText className="mr-1.5 h-3.5 w-3.5" />
-                Previous
+
+                {translatePage("Previous")}
               </TabsTrigger>
               <TabsTrigger
                 value="medical"
@@ -764,7 +775,8 @@ export default function AddLearnerPage() {
                 )}
               >
                 <Heart className="mr-1.5 h-3.5 w-3.5" />
-                Medical
+
+                {translatePage("Medical")}
               </TabsTrigger>
             </TabsList>
 
@@ -774,13 +786,13 @@ export default function AddLearnerPage() {
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-center gap-2 mb-4">
                     <User className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">Learner Information - Basic A</h3>
+                    <h3 className="font-semibold">{translatePage("Learner Information - Basic A")}</h3>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-[auto,1fr] items-center mb-2">
                     <div className="relative justify-self-center md:justify-self-start">
                       {imagePreview ? (
-                        <img src={imagePreview} alt="Learner" className="h-20 w-20 rounded-full object-cover border-2 border-border" />
+                        <img src={imagePreview} alt={translatePage("Learner")} className="h-20 w-20 rounded-full object-cover border-2 border-border" />
                       ) : formData.firstName && formData.lastName ? (
                         <div className={`h-20 w-20 rounded-full flex items-center justify-center border-2 border-border text-white text-xl font-bold ${getAvatarColor(formData.firstName, formData.lastName)}`}>
                           {getInitials(formData.firstName, formData.lastName)}
@@ -792,7 +804,7 @@ export default function AddLearnerPage() {
                       )}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="photo">Learner Photo (Optional)</Label>
+                      <Label htmlFor="photo">{translatePage("Learner Photo (Optional)")}</Label>
                       <Input 
                         id="photo" 
                         type="file" 
@@ -800,49 +812,49 @@ export default function AddLearnerPage() {
                         onChange={handleImageChange}
                         className="cursor-pointer h-9"
                       />
-                      <p className="text-xs text-muted-foreground">PNG/JPG. If none uploaded, initials are used.</p>
+                      <p className="text-xs text-muted-foreground">{translatePage("PNG/JPG. If none uploaded, initials are used.")}</p>
                     </div>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label htmlFor="firstName">First Name *</Label>
+                      <Label htmlFor="firstName">{translatePage("First Name *")}</Label>
                       <Input
                         id="firstName"
-                        placeholder="Enter first name"
+                        placeholder={translatePage("Enter first name")}
                         value={formData.firstName}
                         onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                         required
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="lastName">Last Name *</Label>
+                      <Label htmlFor="lastName">{translatePage("Last Name *")}</Label>
                       <Input
                         id="lastName"
-                        placeholder="Enter last name"
+                        placeholder={translatePage("Enter last name")}
                         value={formData.lastName}
                         onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                         required
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="admissionNumber">Admission Number (Optional)</Label>
+                      <Label htmlFor="admissionNumber">{translatePage("Admission Number (Optional)")}</Label>
                       <Input
                         id="admissionNumber"
-                        placeholder="Leave blank to generate automatically"
+                        placeholder={translatePage("Leave blank to generate automatically")}
                         value={formData.admissionNumber}
                         onChange={(e) => setFormData({ ...formData, admissionNumber: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="academicStage">Academic Stage *</Label>
+                      <Label htmlFor="academicStage">{translatePage("Academic Stage *")}</Label>
                       <Select
                         value={formData.academicStage}
                         onValueChange={(value) => setFormData({ ...formData, academicStage: value })}
                         required
                       >
                         <SelectTrigger id="academicStage">
-                          <SelectValue placeholder="Select academic stage" />
+                          <SelectValue placeholder={translatePage("Select academic stage")} />
                         </SelectTrigger>
                         <SelectContent>
                           {LEARNER_ACADEMIC_STAGES.map((stage) => (
@@ -852,7 +864,7 @@ export default function AddLearnerPage() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="dateOfBirth">Date of Birth *</Label>
+                      <Label htmlFor="dateOfBirth">{translatePage("Date of Birth *")}</Label>
                       <Input
                         id="dateOfBirth"
                         type="date"
@@ -862,15 +874,15 @@ export default function AddLearnerPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="gender">Gender *</Label>
+                      <Label htmlFor="gender">{translatePage("Gender *")}</Label>
                       <Select value={formData.gender} onValueChange={(value) => setFormData({ ...formData, gender: value })} required>
                         <SelectTrigger id="gender">
-                          <SelectValue placeholder="Select gender" />
+                          <SelectValue placeholder={translatePage("Select gender")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="male">Male</SelectItem>
-                          <SelectItem value="female">Female</SelectItem>
-                          <SelectItem value="other">Other</SelectItem>
+                          <SelectItem value="male">{translatePage("Male")}</SelectItem>
+                          <SelectItem value="female">{translatePage("Female")}</SelectItem>
+                          <SelectItem value="other">{translatePage("Other")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -881,7 +893,7 @@ export default function AddLearnerPage() {
               </Card>
 
               <div className="flex justify-end">
-                <Button type="button" onClick={() => setCurrentTab("basicB")}>Next: Basic B</Button>
+                <Button type="button" onClick={() => setCurrentTab("basicB")}>{translatePage("Next: Basic B")}</Button>
               </div>
             </TabsContent>
 
@@ -891,65 +903,66 @@ export default function AddLearnerPage() {
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-center gap-2 mb-4">
                     <User className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">Learner Information - Basic B</h3>
+                    <h3 className="font-semibold">{translatePage("Learner Information - Basic B")}</h3>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label htmlFor="birthCertificateNumber">Birth Certificate Number (Optional)</Label>
+                      <Label htmlFor="birthCertificateNumber">{translatePage("Birth Certificate Number (Optional)")}</Label>
                       <Input
                         id="birthCertificateNumber"
-                        placeholder="Enter birth certificate number"
+                        placeholder={translatePage("Enter birth certificate number")}
                         value={formData.birthCertificateNumber}
                         onChange={(e) => setFormData({ ...formData, birthCertificateNumber: e.target.value })}
                       />
-                      <p className="text-xs text-muted-foreground">For official records only. Portal login uses admission number.</p>
+                      <p className="text-xs text-muted-foreground">{translatePage("For official records only. Portal login uses admission number.")}</p>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="religion">Religion</Label>
+                      <Label htmlFor="religion">{translatePage("Religion")}</Label>
                       <Input
                         id="religion"
-                        placeholder="e.g., Christian, Muslim, Hindu"
+                        placeholder={translatePage("e.g., Christian, Muslim, Hindu")}
                         value={formData.religion}
                         onChange={(e) => setFormData({ ...formData, religion: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="assessmentNumber">Assessment Number (Optional)</Label>
+                      <Label htmlFor="assessmentNumber">{translatePage("Assessment Number (Optional)")}</Label>
                       <Input
                         id="assessmentNumber"
-                        placeholder="Enter assessment number"
+                        placeholder={translatePage("Enter assessment number")}
                         value={formData.assessmentNumber}
                         onChange={(e) => setFormData({ ...formData, assessmentNumber: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="boardingStatus">Boarding Status *</Label>
+                      <Label htmlFor="boardingStatus">{translatePage("Boarding Status *")}</Label>
                       <Select value={formData.boardingStatus} onValueChange={(value) => setFormData({ ...formData, boardingStatus: value })} required>
                         <SelectTrigger id="boardingStatus">
-                          <SelectValue placeholder="Select boarding status" />
+                          <SelectValue placeholder={translatePage("Select boarding status")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="day_scholar">Day Scholar</SelectItem>
-                          <SelectItem value="boarder">Boarder</SelectItem>
+                          <SelectItem value="day_scholar">{translatePage("Day Scholar")}</SelectItem>
+                          <SelectItem value="boarder">{translatePage("Boarder")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     {houses.length > 0 && (
                       <div className="space-y-2">
                         <Label htmlFor="house">
-                          House {formData.boardingStatus === "boarder" ? "*" : "(Optional)"}
+
+                          {translatePage("House")} {formData.boardingStatus === "boarder" ? "*" : "(Optional)"}
                         </Label>
                         <Select 
                           value={formData.houseId} 
                           onValueChange={(value) => setFormData({ ...formData, houseId: value === "none" ? "" : value })}
                         >
                           <SelectTrigger id="house">
-                            <SelectValue placeholder="Select house" />
+                            <SelectValue placeholder={translatePage("Select house")} />
                           </SelectTrigger>
                           <SelectContent>
                             {formData.boardingStatus !== "boarder" && (
-                              <SelectItem value="none">No House</SelectItem>
+                              <SelectItem value="none">{translatePage("No House")}</SelectItem>
                             )}
                             {houses.map((house) => (
                               <SelectItem key={house.id} value={house.id}>
@@ -962,7 +975,7 @@ export default function AddLearnerPage() {
                           </SelectContent>
                         </Select>
                         {formData.boardingStatus === "boarder" && (
-                          <p className="text-xs text-muted-foreground">Boarders must be assigned to a house</p>
+                          <p className="text-xs text-muted-foreground">{translatePage("Boarders must be assigned to a house")}</p>
                         )}
                       </div>
                     )}
@@ -971,8 +984,8 @@ export default function AddLearnerPage() {
               </Card>
 
               <div className="flex justify-between">
-                <Button type="button" variant="outline" onClick={() => setCurrentTab("basicA")}>Previous</Button>
-                <Button type="button" onClick={() => setCurrentTab("transport")}>Next: Transport</Button>
+                <Button type="button" variant="outline" onClick={() => setCurrentTab("basicA")}>{translatePage("Previous")}</Button>
+                <Button type="button" onClick={() => setCurrentTab("transport")}>{translatePage("Next: Transport")}</Button>
               </div>
             </TabsContent>
 
@@ -982,12 +995,12 @@ export default function AddLearnerPage() {
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-center gap-2 mb-2">
                     <Bus className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">Transport</h3>
+                    <h3 className="font-semibold">{translatePage("Transport")}</h3>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label htmlFor="transportMode">How does learner get home? *</Label>
+                      <Label htmlFor="transportMode">{translatePage("How does learner get home? *")}</Label>
                       <Select
                         value={formData.transportMode}
                         onValueChange={(value) => {
@@ -1000,19 +1013,21 @@ export default function AddLearnerPage() {
                         }}
                       >
                         <SelectTrigger id="transportMode">
-                          <SelectValue placeholder="Select transport mode" />
+                          <SelectValue placeholder={translatePage("Select transport mode")} />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="walks">
                             <div className="flex items-center gap-2">
                               <PersonStanding className="h-4 w-4" />
-                              Walks Home / Parent Picks Up
+
+                              {translatePage("Walks Home / Parent Picks Up")}
                             </div>
                           </SelectItem>
                           <SelectItem value="bus">
                             <div className="flex items-center gap-2">
                               <Bus className="h-4 w-4" />
-                              School Bus
+
+                              {translatePage("School Bus")}
                             </div>
                           </SelectItem>
                         </SelectContent>
@@ -1022,7 +1037,7 @@ export default function AddLearnerPage() {
                     {formData.transportMode === "bus" && (
                       <>
                         <div className="space-y-2">
-                          <Label htmlFor="transportRoute">Route *</Label>
+                          <Label htmlFor="transportRoute">{translatePage("Route *")}</Label>
                           <Select
                             value={formData.transportRouteId}
                             onValueChange={(value) =>
@@ -1034,7 +1049,7 @@ export default function AddLearnerPage() {
                             }
                           >
                             <SelectTrigger id="transportRoute">
-                              <SelectValue placeholder="Select route" />
+                              <SelectValue placeholder={translatePage("Select route")} />
                             </SelectTrigger>
                             <SelectContent>
                               {transportRoutes.map((route) => (
@@ -1046,20 +1061,21 @@ export default function AddLearnerPage() {
                           </Select>
                           {transportRoutes.length === 0 && (
                             <p className="text-xs text-muted-foreground">
-                              No routes configured. Please add routes in Finance.
+
+                              {translatePage("No routes configured. Please add routes in Finance.")}
                             </p>
                           )}
                         </div>
 
                         {selectedRoute && selectedRoute.pickup_points.length > 0 && (
                           <div className="space-y-2">
-                            <Label htmlFor="pickupPoint">Pickup Point *</Label>
+                            <Label htmlFor="pickupPoint">{translatePage("Pickup Point *")}</Label>
                             <Select
                               value={formData.pickupPoint}
                               onValueChange={(value) => setFormData({ ...formData, pickupPoint: value })}
                             >
                               <SelectTrigger id="pickupPoint">
-                                <SelectValue placeholder="Select pickup point" />
+                                <SelectValue placeholder={translatePage("Select pickup point")} />
                               </SelectTrigger>
                               <SelectContent>
                                 {selectedRoute.pickup_points.map((point) => (
@@ -1074,12 +1090,12 @@ export default function AddLearnerPage() {
 
                         {selectedRoute && selectedRoute.pickup_points.length === 0 && (
                           <div className="space-y-2">
-                            <Label htmlFor="pickupPointManual">Pickup Point</Label>
+                            <Label htmlFor="pickupPointManual">{translatePage("Pickup Point")}</Label>
                             <Input
                               id="pickupPointManual"
                               value={formData.pickupPoint}
                               onChange={(e) => setFormData({ ...formData, pickupPoint: e.target.value })}
-                              placeholder="Enter pickup point"
+                              placeholder={translatePage("Enter pickup point")}
                             />
                           </div>
                         )}
@@ -1098,10 +1114,12 @@ export default function AddLearnerPage() {
 
               <div className="flex justify-between">
                 <Button type="button" variant="outline" onClick={() => setCurrentTab("basicB")}>
-                  Previous
+
+                  {translatePage("Previous")}
                 </Button>
                 <Button type="button" onClick={() => setCurrentTab("parents")}>
-                  Next: Parent Details
+
+                  {translatePage("Next: Parent Details")}
                 </Button>
               </div>
             </TabsContent>
@@ -1112,30 +1130,30 @@ export default function AddLearnerPage() {
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-center gap-2 mb-4">
                     <UsersIcon className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">Parent/Guardian Information</h3>
+                    <h3 className="font-semibold">{translatePage("Parent/Guardian Information")}</h3>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label htmlFor="parentFirstName">First Name</Label>
+                      <Label htmlFor="parentFirstName">{translatePage("First Name")}</Label>
                       <Input
                         id="parentFirstName"
-                        placeholder="Enter first name"
+                        placeholder={translatePage("Enter first name")}
                         value={formData.parentFirstName}
                         onChange={(e) => setFormData({ ...formData, parentFirstName: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="parentLastName">Last Name</Label>
+                      <Label htmlFor="parentLastName">{translatePage("Last Name")}</Label>
                       <Input
                         id="parentLastName"
-                        placeholder="Enter last name"
+                        placeholder={translatePage("Enter last name")}
                         value={formData.parentLastName}
                         onChange={(e) => setFormData({ ...formData, parentLastName: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="parentPhone">Phone Number</Label>
+                      <Label htmlFor="parentPhone">{translatePage("Phone Number")}</Label>
                       <Input
                         id="parentPhone"
                         placeholder="+254..."
@@ -1144,42 +1162,42 @@ export default function AddLearnerPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="parentEmail">Email Address (Optional)</Label>
+                      <Label htmlFor="parentEmail">{translatePage("Email Address (Optional)")}</Label>
                       <Input
                         id="parentEmail"
                         type="email"
-                        placeholder="Enter email"
+                        placeholder={translatePage("Enter email")}
                         value={formData.parentEmail}
                         onChange={(e) => setFormData({ ...formData, parentEmail: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="parentRelationship">Relationship to Learner *</Label>
+                      <Label htmlFor="parentRelationship">{translatePage("Relationship to Learner *")}</Label>
                       <Select 
                         value={formData.parentRelationship} 
                         onValueChange={(value) => setFormData({ ...formData, parentRelationship: value })}
                         required
                       >
                         <SelectTrigger id="parentRelationship">
-                          <SelectValue placeholder="Select relationship" />
+                          <SelectValue placeholder={translatePage("Select relationship")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="mother">Mother</SelectItem>
-                          <SelectItem value="father">Father</SelectItem>
-                          <SelectItem value="guardian">Guardian</SelectItem>
-                          <SelectItem value="grandparent">Grandparent</SelectItem>
-                          <SelectItem value="uncle">Uncle</SelectItem>
-                          <SelectItem value="aunt">Aunt</SelectItem>
-                          <SelectItem value="sibling">Sibling</SelectItem>
-                          <SelectItem value="other">Other</SelectItem>
+                          <SelectItem value="mother">{translatePage("Mother")}</SelectItem>
+                          <SelectItem value="father">{translatePage("Father")}</SelectItem>
+                          <SelectItem value="guardian">{translatePage("Guardian")}</SelectItem>
+                          <SelectItem value="grandparent">{translatePage("Grandparent")}</SelectItem>
+                          <SelectItem value="uncle">{translatePage("Uncle")}</SelectItem>
+                          <SelectItem value="aunt">{translatePage("Aunt")}</SelectItem>
+                          <SelectItem value="sibling">{translatePage("Sibling")}</SelectItem>
+                          <SelectItem value="other">{translatePage("Other")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="parentAddress">Address</Label>
+                      <Label htmlFor="parentAddress">{translatePage("Address")}</Label>
                       <Textarea
                         id="parentAddress"
-                        placeholder="Enter full address"
+                        placeholder={translatePage("Enter full address")}
                         value={formData.parentAddress}
                         onChange={(e) => setFormData({ ...formData, parentAddress: e.target.value })}
                       />
@@ -1189,8 +1207,8 @@ export default function AddLearnerPage() {
               </Card>
 
               <div className="flex justify-between">
-                <Button type="button" variant="outline" onClick={() => setCurrentTab("transport")}>Previous</Button>
-                <Button type="button" onClick={() => setCurrentTab("academic")}>Next: Academic Details</Button>
+                <Button type="button" variant="outline" onClick={() => setCurrentTab("transport")}>{translatePage("Previous")}</Button>
+                <Button type="button" onClick={() => setCurrentTab("academic")}>{translatePage("Next: Academic Details")}</Button>
               </div>
             </TabsContent>
 
@@ -1200,22 +1218,22 @@ export default function AddLearnerPage() {
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-center gap-2 mb-4">
                     <FileText className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">Academic Information</h3>
+                    <h3 className="font-semibold">{translatePage("Academic Information")}</h3>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label htmlFor="grade">Grade *</Label>
+                      <Label htmlFor="grade">{translatePage("Grade *")}</Label>
                       <GradeSelect
                         grades={grades}
                         value={formData.gradeId}
                         onValueChange={(value) => setFormData({ ...formData, gradeId: value, streamId: "" })}
-                        placeholder="Select grade"
+                        placeholder={translatePage("Select grade")}
                         loading={gradesLoading}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="stream">Stream *</Label>
+                      <Label htmlFor="stream">{translatePage("Stream *")}</Label>
                       <Select
                         value={formData.streamId}
                         onValueChange={(value) => setFormData({ ...formData, streamId: value })}
@@ -1235,7 +1253,7 @@ export default function AddLearnerPage() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="enrollmentDate">Enrollment Date</Label>
+                      <Label htmlFor="enrollmentDate">{translatePage("Enrollment Date")}</Label>
                       <Input
                         id="enrollmentDate"
                         type="date"
@@ -1249,8 +1267,8 @@ export default function AddLearnerPage() {
               </Card>
 
               <div className="flex justify-between">
-                <Button type="button" variant="outline" onClick={() => setCurrentTab("parents")}>Previous</Button>
-                <Button type="button" onClick={() => setCurrentTab("previous")}>Next: Previous School</Button>
+                <Button type="button" variant="outline" onClick={() => setCurrentTab("parents")}>{translatePage("Previous")}</Button>
+                <Button type="button" onClick={() => setCurrentTab("previous")}>{translatePage("Next: Previous School")}</Button>
               </div>
             </TabsContent>
 
@@ -1260,33 +1278,33 @@ export default function AddLearnerPage() {
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-center gap-2 mb-4">
                     <FileText className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">Previous School Information</h3>
+                    <h3 className="font-semibold">{translatePage("Previous School Information")}</h3>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label htmlFor="previousSchool">Previous School</Label>
+                      <Label htmlFor="previousSchool">{translatePage("Previous School")}</Label>
                       <Input
                         id="previousSchool"
-                        placeholder="Enter previous school name"
+                        placeholder={translatePage("Enter previous school name")}
                         value={formData.previousSchool}
                         onChange={(e) => setFormData({ ...formData, previousSchool: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="previousGrade">Previous Grade</Label>
+                      <Label htmlFor="previousGrade">{translatePage("Previous Grade")}</Label>
                       <Input
                         id="previousGrade"
-                        placeholder="Enter previous grade"
+                        placeholder={translatePage("Enter previous grade")}
                         value={formData.previousGrade}
                         onChange={(e) => setFormData({ ...formData, previousGrade: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="reasonForTransfer">Reason for Transfer</Label>
+                      <Label htmlFor="reasonForTransfer">{translatePage("Reason for Transfer")}</Label>
                       <Textarea
                         id="reasonForTransfer"
-                        placeholder="Enter reason for transferring schools"
+                        placeholder={translatePage("Enter reason for transferring schools")}
                         value={formData.reasonForTransfer}
                         onChange={(e) => setFormData({ ...formData, reasonForTransfer: e.target.value })}
                       />
@@ -1297,10 +1315,12 @@ export default function AddLearnerPage() {
 
               <div className="flex justify-between">
                 <Button type="button" variant="outline" onClick={() => setCurrentTab("academic")}>
-                  Previous
+
+                  {translatePage("Previous")}
                 </Button>
                 <Button type="button" onClick={() => setCurrentTab("medical")}>
-                  Next: Medical Info
+
+                  {translatePage("Next: Medical Info")}
                 </Button>
               </div>
             </TabsContent>
@@ -1311,31 +1331,31 @@ export default function AddLearnerPage() {
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-center gap-2 mb-4">
                     <Heart className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">Medical Information</h3>
+                    <h3 className="font-semibold">{translatePage("Medical Information")}</h3>
                   </div>
 
                   <div className="grid gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="allergies">Allergies</Label>
+                      <Label htmlFor="allergies">{translatePage("Allergies")}</Label>
                       <Input
                         id="allergies"
-                        placeholder="List any allergies"
+                        placeholder={translatePage("List any allergies")}
                         value={formData.allergies}
                         onChange={(e) => setFormData({ ...formData, allergies: e.target.value })}
                       />
                     </div>
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="emergencyContact">Emergency Contact Name</Label>
+                        <Label htmlFor="emergencyContact">{translatePage("Emergency Contact Name")}</Label>
                         <Input
                           id="emergencyContact"
-                          placeholder="Enter contact name"
+                          placeholder={translatePage("Enter contact name")}
                           value={formData.emergencyContact}
                           onChange={(e) => setFormData({ ...formData, emergencyContact: e.target.value })}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="emergencyPhone">Emergency Contact Phone</Label>
+                        <Label htmlFor="emergencyPhone">{translatePage("Emergency Contact Phone")}</Label>
                         <Input
                           id="emergencyPhone"
                           placeholder="+254..."
@@ -1345,10 +1365,10 @@ export default function AddLearnerPage() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="medicalInfo">Additional Medical Information</Label>
+                      <Label htmlFor="medicalInfo">{translatePage("Additional Medical Information")}</Label>
                       <Textarea
                         id="medicalInfo"
-                        placeholder="Any other medical conditions or notes..."
+                        placeholder={translatePage("Any other medical conditions or notes...")}
                         value={formData.medicalInfo}
                         onChange={(e) => setFormData({ ...formData, medicalInfo: e.target.value })}
                         rows={4}
@@ -1359,16 +1379,18 @@ export default function AddLearnerPage() {
               </Card>
 
               <div className="flex justify-between">
-                <Button type="button" variant="outline" onClick={() => setCurrentTab("previous")}>Previous</Button>
+                <Button type="button" variant="outline" onClick={() => setCurrentTab("previous")}>{translatePage("Previous")}</Button>
                 <div className="flex gap-3">
                   <Button type="button" variant="outline" onClick={handleCancel} disabled={submitting}>
-                    Cancel
+
+                    {translatePage("Cancel")}
                   </Button>
                   <Button type="submit" disabled={submitting}>
                     {submitting ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Adding Learner...
+
+                        {translatePage("Adding Learner...")}
                       </>
                     ) : (
                       "Add Learner"

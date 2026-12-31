@@ -11,6 +11,7 @@ import { Send, Mail, MessageSquare, Users, Loader2, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { azureApi } from "@/integrations/azure/client";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Teacher {
   id: string;
@@ -40,6 +41,7 @@ export function SendTeacherMessageDialog({
   teachers,
   preselectedTeacher,
 }: SendTeacherMessageDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [recipientScope, setRecipientScope] = useState<"all" | "single">(
@@ -77,15 +79,15 @@ export function SendTeacherMessageDialog({
 
   const handleSend = async () => {
     if (!message.trim()) {
-      toast({ title: "Error", description: "Please enter a message", variant: "destructive" });
+      toast({ title: t("Error"), description: t("Please enter a message"), variant: "destructive" });
       return;
     }
     if (recipientScope === "single" && !selectedTeacher) {
-      toast({ title: "Error", description: "Please select a teacher", variant: "destructive" });
+      toast({ title: t("Error"), description: t("Please select a teacher"), variant: "destructive" });
       return;
     }
     if ((messageType === "email" || messageType === "both") && !subject.trim()) {
-      toast({ title: "Error", description: "Please enter a subject for email", variant: "destructive" });
+      toast({ title: t("Error"), description: t("Please enter a subject for email"), variant: "destructive" });
       return;
     }
 
@@ -140,7 +142,7 @@ export function SendTeacherMessageDialog({
       const typeLabel = messageType === "both" ? "Email & SMS" : messageType === "email" ? "Email" : "SMS";
 
       toast({
-        title: "Message Sent",
+        title: t("Message Sent"),
         description: `${typeLabel} sent to ${recipientLabel}.`,
       });
 
@@ -154,7 +156,7 @@ export function SendTeacherMessageDialog({
       }
       onOpenChange(false);
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -166,17 +168,19 @@ export function SendTeacherMessageDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Send className="h-5 w-5 text-primary" />
-            Send Message to Teachers
+
+            {t("Send Message to Teachers")}
           </DialogTitle>
           <DialogDescription>
-            Send an email, SMS, or both to a single teacher or all teachers.
+
+            {t("Send an email, SMS, or both to a single teacher or all teachers.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
           {/* Recipient Scope */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium">Recipients</Label>
+            <Label className="text-sm font-medium">{t("Recipients")}</Label>
             <RadioGroup
               value={recipientScope}
               onValueChange={(v) => {
@@ -189,12 +193,13 @@ export function SendTeacherMessageDialog({
                 <RadioGroupItem value="all" id="scope-all" />
                 <Label htmlFor="scope-all" className="cursor-pointer flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5" />
-                  All Teachers
+
+                  {t("All Teachers")}
                 </Label>
               </div>
               <div className="flex items-center gap-2">
                 <RadioGroupItem value="single" id="scope-single" />
-                <Label htmlFor="scope-single" className="cursor-pointer">Single Teacher</Label>
+                <Label htmlFor="scope-single" className="cursor-pointer">{t("Single Teacher")}</Label>
               </div>
             </RadioGroup>
           </div>
@@ -202,7 +207,7 @@ export function SendTeacherMessageDialog({
           {/* Single Teacher Selector */}
           {recipientScope === "single" && (
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Select Teacher</Label>
+              <Label className="text-sm font-medium">{t("Select Teacher")}</Label>
               {selectedTeacher ? (
                 <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-primary/30 bg-primary/5">
                   <div className="flex items-center gap-2">
@@ -229,7 +234,7 @@ export function SendTeacherMessageDialog({
               ) : (
                 <div className="space-y-1.5">
                   <Input
-                    placeholder="Search by name or email..."
+                    placeholder={t("Search by name or email...")}
                     value={teacherSearch}
                     onChange={(e) => { setTeacherSearch(e.target.value); setDropdownOpen(true); }}
                     onFocus={() => setDropdownOpen(true)}
@@ -238,7 +243,7 @@ export function SendTeacherMessageDialog({
                   {dropdownOpen && (
                     <div className="border rounded-md divide-y max-h-44 overflow-y-auto">
                       {filteredTeachers.length === 0 ? (
-                        <p className="text-xs text-muted-foreground p-2 text-center">No teachers found</p>
+                        <p className="text-xs text-muted-foreground p-2 text-center">{t("No teachers found")}</p>
                       ) : (
                         filteredTeachers.map((t) => (
                           <button
@@ -268,7 +273,7 @@ export function SendTeacherMessageDialog({
 
           {/* Message Type */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium">Send Via</Label>
+            <Label className="text-sm font-medium">{t("Send Via")}</Label>
             <div className="flex gap-2">
               {(["email", "sms", "both"] as const).map((type) => (
                 <button
@@ -299,10 +304,10 @@ export function SendTeacherMessageDialog({
           {/* Subject (email only) */}
           {(messageType === "email" || messageType === "both") && (
             <div className="space-y-1.5">
-              <Label htmlFor="subject" className="text-sm font-medium">Subject</Label>
+              <Label htmlFor="subject" className="text-sm font-medium">{t("Subject")}</Label>
               <Input
                 id="subject"
-                placeholder="Email subject..."
+                placeholder={t("Email subject...")}
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 className="h-9 text-sm"
@@ -312,15 +317,15 @@ export function SendTeacherMessageDialog({
 
           {/* Message */}
           <div className="space-y-1.5">
-            <Label htmlFor="message" className="text-sm font-medium">Message</Label>
+            <Label htmlFor="message" className="text-sm font-medium">{t("Message")}</Label>
             <Textarea
               id="message"
-              placeholder="Type your message here..."
+              placeholder={t("Type your message here...")}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="min-h-[100px] text-sm resize-none"
             />
-            <p className="text-xs text-muted-foreground text-right">{message.length} chars</p>
+            <p className="text-xs text-muted-foreground text-right">{message.length}  {t("chars")}</p>
           </div>
 
           {/* Summary badge */}
@@ -328,20 +333,22 @@ export function SendTeacherMessageDialog({
             <div className="flex items-center gap-2">
               <Badge variant="secondary" className="text-xs">
                 <Users className="h-3 w-3 mr-1" />
-                {teachers.length} teacher{teachers.length !== 1 ? "s" : ""}
+                {teachers.length}  {t("teacher")}{teachers.length !== 1 ? "s" : ""}
               </Badge>
-              <span className="text-xs text-muted-foreground">will receive this message</span>
+              <span className="text-xs text-muted-foreground">{t("will receive this message")}</span>
             </div>
           )}
         </div>
 
         <div className="flex gap-2 pt-2">
           <Button variant="outline" onClick={() => onOpenChange(false)} className="flex-1">
-            Cancel
+
+            {t("Cancel")}
           </Button>
           <Button onClick={handleSend} disabled={loading} className="flex-1 gap-2">
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            Send Message
+
+            {t("Send Message")}
           </Button>
         </div>
       </DialogContent>

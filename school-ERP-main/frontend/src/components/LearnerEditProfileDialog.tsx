@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { azureApi } from "@/integrations/azure/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface LearnerEditProfileDialogProps {
   open: boolean;
@@ -20,6 +21,7 @@ export function LearnerEditProfileDialog({
   learner,
   onSuccess,
 }: LearnerEditProfileDialogProps) {
+  const { t } = useLanguage();
   const [emergencyContact, setEmergencyContact] = useState("");
   const [emergencyPhone, setEmergencyPhone] = useState("");
   const [medicalInfo, setMedicalInfo] = useState("");
@@ -55,15 +57,15 @@ export function LearnerEditProfileDialog({
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Profile updated successfully",
+        title: t("Success"),
+        description: t("Profile updated successfully"),
       });
 
       onSuccess();
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -76,24 +78,25 @@ export function LearnerEditProfileDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Edit Profile</DialogTitle>
+          <DialogTitle>{t("Edit Profile")}</DialogTitle>
           <DialogDescription>
-            Update your emergency contact and medical information
+
+            {t("Update your emergency contact and medical information")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="emergencyContact">Emergency Contact Name</Label>
+            <Label htmlFor="emergencyContact">{t("Emergency Contact Name")}</Label>
             <Input
               id="emergencyContact"
               value={emergencyContact}
               onChange={(e) => setEmergencyContact(e.target.value)}
-              placeholder="Contact person name"
+              placeholder={t("Contact person name")}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="emergencyPhone">Emergency Phone</Label>
+            <Label htmlFor="emergencyPhone">{t("Emergency Phone")}</Label>
             <Input
               id="emergencyPhone"
               value={emergencyPhone}
@@ -103,30 +106,31 @@ export function LearnerEditProfileDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="medicalInfo">Medical Information</Label>
+            <Label htmlFor="medicalInfo">{t("Medical Information")}</Label>
             <Textarea
               id="medicalInfo"
               value={medicalInfo}
               onChange={(e) => setMedicalInfo(e.target.value)}
-              placeholder="Any medical conditions..."
+              placeholder={t("Any medical conditions...")}
               rows={3}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="allergies">Allergies</Label>
+            <Label htmlFor="allergies">{t("Allergies")}</Label>
             <Textarea
               id="allergies"
               value={allergies}
               onChange={(e) => setAllergies(e.target.value)}
-              placeholder="List any allergies..."
+              placeholder={t("List any allergies...")}
               rows={3}
             />
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={loading}>
               {loading ? "Saving..." : "Save Changes"}

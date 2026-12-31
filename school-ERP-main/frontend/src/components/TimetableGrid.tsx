@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Plus } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface EmptyCellClick {
   dayOfWeek: number;
@@ -124,6 +125,7 @@ const getEntrySlot = (time: string): string => {
 };
 
 export function TimetableGrid({ entries, onEntryClick, onEmptyCellClick, viewMode, isAdmin = false }: TimetableGridProps) {
+  const { t } = useLanguage();
   // Build a map of which entry should be displayed at each day/slot position
   // Key format: "dayOfWeek-slotTime"
   const cellMap: Record<string, { entry: TimetableEntry; rowSpan: number } | null> = {};
@@ -167,20 +169,11 @@ export function TimetableGrid({ entries, onEntryClick, onEmptyCellClick, viewMod
 
   return (
     <div className="overflow-x-auto print:overflow-visible print:w-full">
-      <style type="text/css" media="print">{`
-        @page {
-          size: A4 landscape;
-          margin: 8mm;
-        }
-        @media print {
-          body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          table { page-break-inside: avoid; width: 100% !important; table-layout: fixed; }
-        }
-      `}</style>
+      <style type="text/css" media="print">{t("\n        @page {\n          size: A4 landscape;\n          margin: 8mm;\n        }\n        @media print {\n          body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n          table { page-break-inside: avoid; width: 100% !important; table-layout: fixed; }\n        }\n      ")}</style>
       <table className="w-full min-w-[900px] table-fixed border-collapse text-sm print:text-[10px]">
         <thead>
           <tr>
-            <th className="border border-border bg-muted p-1 print:p-1 text-left font-medium w-[10%] print:w-[12%]">Time</th>
+            <th className="border border-border bg-muted p-1 print:p-1 text-left font-medium w-[10%] print:w-[12%]">{t("Time")}</th>
             {DAYS.map((day, index) => (
               <th key={day} className="border border-border bg-muted p-1 print:p-1 text-center font-medium w-[18%] print:w-[17.6%]">
                 {day}
@@ -276,7 +269,8 @@ export function TimetableGrid({ entries, onEntryClick, onEmptyCellClick, viewMod
                               
                               {entry.entry_type === 'double_lesson' && (
                                 <Badge variant="outline" className="text-[10px] print:text-[6px] mt-0.5 px-1 py-0 w-fit">
-                                  Double
+
+                                  {t("Double")}
                                 </Badge>
                               )}
                             </div>
@@ -292,30 +286,30 @@ export function TimetableGrid({ entries, onEntryClick, onEmptyCellClick, viewMod
                                 {entry.teacher && (
                                   <p className="flex items-center gap-2">
                                     <span>👤</span>
-                                    <span>Teacher: {entry.teacher.first_name} {entry.teacher.last_name}</span>
+                                    <span>{t("Teacher:")} {entry.teacher.first_name} {entry.teacher.last_name}</span>
                                   </p>
                                 )}
                                 {entry.grade && entry.stream && (
                                   <p className="flex items-center gap-2">
                                     <span>📚</span>
-                                    <span>Class: {entry.grade.name} - {entry.stream.name}</span>
+                                    <span>{t("Class:")} {entry.grade.name} - {entry.stream.name}</span>
                                   </p>
                                 )}
                                 {entry.room && (
                                   <p className="flex items-center gap-2">
                                     <span>📍</span>
-                                    <span>Room: {entry.room}</span>
+                                    <span>{t("Room:")} {entry.room}</span>
                                   </p>
                                 )}
                                 {entry.entry_type && (
                                   <p className="flex items-center gap-2">
                                     <span>📋</span>
-                                    <span>Type: {entry.entry_type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
+                                    <span>{t("Type:")} {entry.entry_type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
                                   </p>
                                 )}
                               </div>
                               {isAdmin && (
-                                <p className="text-[10px] text-muted-foreground mt-2 pt-2 border-t">Click to edit</p>
+                                <p className="text-[10px] text-muted-foreground mt-2 pt-2 border-t">{t("Click to edit")}</p>
                               )}
                             </div>
                           </TooltipContent>
@@ -325,7 +319,7 @@ export function TimetableGrid({ entries, onEntryClick, onEmptyCellClick, viewMod
                       <div className="h-full min-h-[64px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity print:hidden">
                         <div className="flex flex-col items-center gap-0.5 text-muted-foreground">
                           <Plus className="h-4 w-4" />
-                          <span className="text-xs">Add</span>
+                          <span className="text-xs">{t("Add")}</span>
                         </div>
                       </div>
                     ) : null}

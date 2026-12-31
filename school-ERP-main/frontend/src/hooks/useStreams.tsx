@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const fetchStreamsData = async (gradeId?: string) => {
   let query = azureApi
@@ -18,6 +19,7 @@ const fetchStreamsData = async (gradeId?: string) => {
 };
 
 export function useStreams(gradeId?: string) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -39,8 +41,8 @@ export function useStreams(gradeId?: string) {
       if (error) throw error;
       
       toast({
-        title: "Success",
-        description: "Stream created successfully",
+        title: t("Success"),
+        description: t("Stream created successfully"),
       });
       
       queryClient.invalidateQueries({ queryKey: ['streams'] });
@@ -49,7 +51,7 @@ export function useStreams(gradeId?: string) {
       return data;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

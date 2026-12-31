@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface TransportRoute {
   id: string;
@@ -14,6 +15,7 @@ export interface TransportRoute {
 }
 
 export function useTransportRoutes() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -45,13 +47,13 @@ export function useTransportRoutes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["transport-routes"] });
       toast({
-        title: "Success",
-        description: "Transport route added successfully",
+        title: t("Success"),
+        description: t("Transport route added successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -73,13 +75,13 @@ export function useTransportRoutes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["transport-routes"] });
       toast({
-        title: "Success",
-        description: "Transport route updated successfully",
+        title: t("Success"),
+        description: t("Transport route updated successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -98,13 +100,13 @@ export function useTransportRoutes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["transport-routes"] });
       toast({
-        title: "Success",
-        description: "Transport route deleted successfully",
+        title: t("Success"),
+        description: t("Transport route deleted successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

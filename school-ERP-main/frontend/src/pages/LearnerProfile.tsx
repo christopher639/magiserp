@@ -30,6 +30,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 /* ---------- helpers ---------- */
 const BRAND_PRIMARY = "hsl(var(--primary))";
@@ -73,6 +74,7 @@ const KpiTile = ({
 );
 
 const AttendanceDonut = ({ percent }: { percent: number }) => {
+  const { t: translatePage } = useLanguage();
   const data = [
     { name: "Present", value: percent },
     { name: "Rest", value: 100 - percent },
@@ -90,13 +92,14 @@ const AttendanceDonut = ({ percent }: { percent: number }) => {
       </ResponsiveContainer>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-xl font-bold text-foreground">{percent}%</span>
-        <span className="text-xs font-medium text-muted-foreground">Present</span>
+        <span className="text-xs font-medium text-muted-foreground">{translatePage("Present")}</span>
       </div>
     </div>
   );
 };
 
 const LearnerProfile = () => {
+  const { t: translatePage } = useLanguage();
   const { id } = useParams<{ id: string }>();
   const [promotionHistoryOpen, setPromotionHistoryOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -390,9 +393,9 @@ const LearnerProfile = () => {
         <div className="max-w-3xl mx-auto p-6">
           <div className="py-16 text-center border border-dashed border-border rounded-2xl bg-card">
             <AlertCircle className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
-            <h2 className="text-lg font-semibold mb-1">Learner Not Found</h2>
-            <p className="text-sm text-muted-foreground">This learner does not exist or has been removed.</p>
-            <Link to="/learners"><Button variant="outline" size="sm" className="mt-4">Back to Learners</Button></Link>
+            <h2 className="text-lg font-semibold mb-1">{translatePage("Learner Not Found")}</h2>
+            <p className="text-sm text-muted-foreground">{translatePage("This learner does not exist or has been removed.")}</p>
+            <Link to="/learners"><Button variant="outline" size="sm" className="mt-4">{translatePage("Back to Learners")}</Button></Link>
           </div>
         </div>
       </DashboardLayout>
@@ -417,9 +420,9 @@ const LearnerProfile = () => {
       <div className="admin-page-shell w-full px-2 sm:px-4 md:px-6 py-3 md:py-5 space-y-4 md:space-y-6 bg-muted/30">
         {/* Breadcrumb */}
         <nav className="flex items-center text-xs sm:text-sm text-muted-foreground gap-1.5 flex-wrap">
-          <Link to="/" className="hover:text-foreground">Dashboard</Link>
+          <Link to="/" className="hover:text-foreground">{translatePage("Dashboard")}</Link>
           <ChevronRight className="h-3.5 w-3.5" />
-          <Link to="/learners" className="font-medium text-foreground">Learners</Link>
+          <Link to="/learners" className="font-medium text-foreground">{translatePage("Learners")}</Link>
         </nav>
 
         <Tabs
@@ -457,23 +460,23 @@ const LearnerProfile = () => {
             personalInfo={
               <>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium text-white/65">Date of Birth</p>
+                  <p className="text-[10px] font-medium text-white/65">{translatePage("Date of Birth")}</p>
                   <p className="break-words text-sm font-semibold text-white">
                     {learner.date_of_birth ? new Date(learner.date_of_birth).toLocaleDateString() : "—"}
                   </p>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium text-white/65">Gender</p>
+                  <p className="text-[10px] font-medium text-white/65">{translatePage("Gender")}</p>
                   <p className="break-words text-sm font-semibold capitalize text-white">{learner.gender || "—"}</p>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium text-white/65">Parent / Guardian</p>
+                  <p className="text-[10px] font-medium text-white/65">{translatePage("Parent / Guardian")}</p>
                   <p className="break-words text-sm font-semibold text-white">
                     {[learner.parent?.first_name, learner.parent?.last_name].filter(Boolean).join(" ") || "—"}
                   </p>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium text-white/65">Parent Phone</p>
+                  <p className="text-[10px] font-medium text-white/65">{translatePage("Parent Phone")}</p>
                   <p className="break-all text-sm font-semibold text-white">{learner.parent?.phone || "—"}</p>
                 </div>
               </>
@@ -481,19 +484,19 @@ const LearnerProfile = () => {
             summary={
               <>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-white/65">Attendance</p>
+                  <p className="text-[10px] font-medium uppercase tracking-wide text-white/65">{translatePage("Attendance")}</p>
                   <p className="break-words text-sm font-semibold text-white">{att.percent}%</p>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-white/65">Fee Balance</p>
+                  <p className="text-[10px] font-medium uppercase tracking-wide text-white/65">{translatePage("Fee Balance")}</p>
                   <p className="break-words text-sm font-semibold text-white">{formatCurrency(learner.feeInfo?.currentYearBalance || 0)}</p>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-white/65">Average Score</p>
+                  <p className="text-[10px] font-medium uppercase tracking-wide text-white/65">{translatePage("Average Score")}</p>
                   <p className="break-words text-sm font-semibold text-white">{academicSummary.avg || 0}%</p>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-white/65">Subjects</p>
+                  <p className="text-[10px] font-medium uppercase tracking-wide text-white/65">{translatePage("Subjects")}</p>
                   <p className="break-words text-sm font-semibold text-white">{academicSummary.subjects.length}</p>
                 </div>
               </>
@@ -502,7 +505,7 @@ const LearnerProfile = () => {
               <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:items-end">
                 <div className="flex items-center gap-2 text-xs text-sidebar-foreground">
                   {schoolInfo?.logo_url ? (
-                    <img src={schoolInfo.logo_url} alt="School" className="h-10 w-10 rounded-md border border-white/30 bg-white p-1 object-contain" />
+                    <img src={schoolInfo.logo_url} alt={translatePage("School")} className="h-10 w-10 rounded-md border border-white/30 bg-white p-1 object-contain" />
                   ) : (
                     <div className="flex h-10 w-10 items-center justify-center rounded-md bg-white/15">
                       <School className="h-5 w-5 text-white" />
@@ -510,15 +513,15 @@ const LearnerProfile = () => {
                   )}
                   <div className="hidden sm:block">
                     <p className="text-xs font-semibold leading-tight text-white">{schoolInfo?.school_name || "MAGIS SCHOOL"}</p>
-                    <p className="text-xs text-white/70">Learner Management</p>
+                    <p className="text-xs text-white/70">{translatePage("Learner Management")}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 sm:justify-end">
                   <Button onClick={() => setEditDialogOpen(true)} size="sm" className="gap-1.5 bg-white text-sidebar hover:bg-white/90 hover:text-sidebar">
-                    <Edit className="h-3.5 w-3.5" /> Edit Profile
+                    <Edit className="h-3.5 w-3.5" />  {translatePage("Edit Profile")}
                   </Button>
                   <Button onClick={() => window.print()} size="sm" variant="outline" className="gap-1.5 border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white">
-                    <Printer className="h-3.5 w-3.5" /> Print
+                    <Printer className="h-3.5 w-3.5" />  {translatePage("Print")}
                   </Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -528,13 +531,13 @@ const LearnerProfile = () => {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => setPromotionHistoryOpen(true)}>
-                        <History className="mr-2 h-4 w-4" /> Promotion History
+                        <History className="mr-2 h-4 w-4" />  {translatePage("Promotion History")}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => { setActiveTab("security"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-                        <KeyRound className="mr-2 h-4 w-4" /> Change Password
+                        <KeyRound className="mr-2 h-4 w-4" />  {translatePage("Change Password")}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem asChild><Link to="/learners">Back to Learners</Link></DropdownMenuItem>
+                      <DropdownMenuItem asChild><Link to="/learners">{translatePage("Back to Learners")}</Link></DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -571,33 +574,34 @@ const LearnerProfile = () => {
               <div className="space-y-6 min-w-0">
                 {/* Parent / Guardian */}
                 <SectionCard
-                  title="Parent / Guardian Information"
+                  title={translatePage("Parent / Guardian Information")}
                   icon={User}
                   action={
                     <Button variant="ghost" size="sm" className="text-xs h-7" style={{ color: BRAND_PRIMARY }}>
-                      View Full Details
+
+                      {translatePage("View Full Details")}
                     </Button>
                   }
                 >
                   {!parent ? (
-                    <p className="text-sm text-muted-foreground py-4 text-center">No guardian information available.</p>
+                    <p className="text-sm text-muted-foreground py-4 text-center">{translatePage("No guardian information available.")}</p>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       <div className="space-y-3">
-                        <p className="text-xs font-bold uppercase tracking-wide" style={{ color: BRAND_PRIMARY }}>Primary Guardian</p>
-                        <InfoRow label="Name" value={`${parent.first_name} ${parent.last_name}`} />
-                        <InfoRow label="Phone" value={parent.phone} />
-                        <InfoRow label="Email" value={parent.email} />
+                        <p className="text-xs font-bold uppercase tracking-wide" style={{ color: BRAND_PRIMARY }}>{translatePage("Primary Guardian")}</p>
+                        <InfoRow label={translatePage("Name")} value={`${parent.first_name} ${parent.last_name}`} />
+                        <InfoRow label={translatePage("Phone")} value={parent.phone} />
+                        <InfoRow label={translatePage("Email")} value={parent.email} />
                       </div>
                       <div className="space-y-3">
-                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Details</p>
-                        <InfoRow label="Address" value={parent.address || "—"} />
+                        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{translatePage("Details")}</p>
+                        <InfoRow label={translatePage("Address")} value={parent.address || "—"} />
                       </div>
                       {(learner.emergency_contact || learner.emergency_phone) && (
                         <div className="space-y-3">
-                          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Emergency Contact</p>
-                          <InfoRow label="Name" value={learner.emergency_contact} />
-                          <InfoRow label="Phone" value={learner.emergency_phone} />
+                          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{translatePage("Emergency Contact")}</p>
+                          <InfoRow label={translatePage("Name")} value={learner.emergency_contact} />
+                          <InfoRow label={translatePage("Phone")} value={learner.emergency_phone} />
                         </div>
                       )}
                     </div>
@@ -605,25 +609,25 @@ const LearnerProfile = () => {
                 </SectionCard>
 
                 {/* Attendance Summary */}
-                <SectionCard title="Attendance Summary" icon={Calendar}>
+                <SectionCard title={translatePage("Attendance Summary")} icon={Calendar}>
                   <div className="flex flex-col sm:flex-row items-center gap-6">
                     <AttendanceDonut percent={att.percent} />
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
                       <div className="text-center">
                         <p className="text-lg font-bold text-foreground">{att.present}</p>
-                        <p className="text-xs font-medium text-muted-foreground">Present</p>
+                        <p className="text-xs font-medium text-muted-foreground">{translatePage("Present")}</p>
                       </div>
                       <div className="text-center">
                         <p className="text-lg font-bold text-foreground">{att.absent}</p>
-                        <p className="text-xs font-medium text-muted-foreground">Absent</p>
+                        <p className="text-xs font-medium text-muted-foreground">{translatePage("Absent")}</p>
                       </div>
                       <div className="text-center">
                         <p className="text-lg font-bold text-foreground">{att.late}</p>
-                        <p className="text-xs font-medium text-muted-foreground">Late</p>
+                        <p className="text-xs font-medium text-muted-foreground">{translatePage("Late")}</p>
                       </div>
                       <div className="text-center">
                         <p className="text-lg font-bold text-foreground">{att.total}</p>
-                        <p className="text-xs font-medium text-muted-foreground">Total Days</p>
+                        <p className="text-xs font-medium text-muted-foreground">{translatePage("Total Days")}</p>
                       </div>
                     </div>
                   </div>
@@ -631,22 +635,22 @@ const LearnerProfile = () => {
 
                 {/* Fee Payments */}
                 <SectionCard
-                  title="Fee Payments"
+                  title={translatePage("Fee Payments")}
                   icon={CreditCard}
-                  action={<Button variant="ghost" size="sm" className="text-xs h-7" style={{ color: BRAND_PRIMARY }}>View All Payments</Button>}
+                  action={<Button variant="ghost" size="sm" className="text-xs h-7" style={{ color: BRAND_PRIMARY }}>{translatePage("View All Payments")}</Button>}
                 >
                   {recentPayments.length === 0 ? (
-                    <p className="text-sm text-muted-foreground py-6 text-center">No payments recorded yet.</p>
+                    <p className="text-sm text-muted-foreground py-6 text-center">{translatePage("No payments recorded yet.")}</p>
                   ) : (
                     <div className="overflow-x-auto -mx-4">
                       <Table>
                         <TableHeader>
                           <TableRow className="hover:bg-transparent">
-                            <TableHead className="text-xs uppercase tracking-wide">Receipt</TableHead>
-                            <TableHead className="text-xs uppercase tracking-wide">Description</TableHead>
-                            <TableHead className="text-xs uppercase tracking-wide">Amount</TableHead>
-                            <TableHead className="text-xs uppercase tracking-wide">Date</TableHead>
-                            <TableHead className="text-xs uppercase tracking-wide">Status</TableHead>
+                            <TableHead className="text-xs uppercase tracking-wide">{translatePage("Receipt")}</TableHead>
+                            <TableHead className="text-xs uppercase tracking-wide">{translatePage("Description")}</TableHead>
+                            <TableHead className="text-xs uppercase tracking-wide">{translatePage("Amount")}</TableHead>
+                            <TableHead className="text-xs uppercase tracking-wide">{translatePage("Date")}</TableHead>
+                            <TableHead className="text-xs uppercase tracking-wide">{translatePage("Status")}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -670,30 +674,30 @@ const LearnerProfile = () => {
               <div className="space-y-6 min-w-0">
                 {/* Academic Performance */}
                 <SectionCard
-                  title="Academic Performance"
+                  title={translatePage("Academic Performance")}
                   icon={Award}
-                  action={<Button variant="ghost" size="sm" className="text-xs h-7" style={{ color: BRAND_PRIMARY }}>Full Report</Button>}
+                  action={<Button variant="ghost" size="sm" className="text-xs h-7" style={{ color: BRAND_PRIMARY }}>{translatePage("Full Report")}</Button>}
                 >
                   <div className="grid grid-cols-2 gap-3 mb-4">
                     <div className="text-center">
-                      <p className="text-xs uppercase tracking-wide text-muted-foreground">Average</p>
+                      <p className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("Average")}</p>
                       <p className="text-xl font-bold mt-0.5">{academicSummary.avg || 0}%</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-xs uppercase tracking-wide text-muted-foreground">Subjects</p>
+                      <p className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("Subjects")}</p>
                       <p className="text-xl font-bold mt-0.5">{academicSummary.subjects.length}</p>
                     </div>
                   </div>
                   {academicSummary.subjects.length === 0 ? (
-                    <p className="text-sm text-muted-foreground text-center py-4">No performance data yet.</p>
+                    <p className="text-sm text-muted-foreground text-center py-4">{translatePage("No performance data yet.")}</p>
                   ) : (
                     <div className="border border-border/60 rounded-lg overflow-hidden">
                       <Table>
                         <TableHeader>
                           <TableRow className="hover:bg-muted/40 bg-muted/30">
-                            <TableHead className="text-xs uppercase tracking-wide h-8">Subject</TableHead>
-                            <TableHead className="text-xs uppercase tracking-wide h-8 text-center">Score</TableHead>
-                            <TableHead className="text-xs uppercase tracking-wide h-8 text-center">Grade</TableHead>
+                            <TableHead className="text-xs uppercase tracking-wide h-8">{translatePage("Subject")}</TableHead>
+                            <TableHead className="text-xs uppercase tracking-wide h-8 text-center">{translatePage("Score")}</TableHead>
+                            <TableHead className="text-xs uppercase tracking-wide h-8 text-center">{translatePage("Grade")}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -713,23 +717,23 @@ const LearnerProfile = () => {
                 </SectionCard>
 
                 {/* Other Information */}
-                <SectionCard title="Other Information" icon={Home}>
+                <SectionCard title={translatePage("Other Information")} icon={Home}>
                   <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-sm"><Home className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-muted-foreground">Dormitory:</span><span className="ml-auto font-medium">{(learner as any).dormitory || "—"}</span></div>
-                    <div className="flex items-center gap-2 text-sm"><MapPin className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-muted-foreground">Locker No.:</span><span className="ml-auto font-medium">{(learner as any).locker_number || "—"}</span></div>
-                    <div className="flex items-center gap-2 text-sm"><Bus className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-muted-foreground">Bus Route:</span><span className="ml-auto font-medium">{(learner as any).bus_route || "—"}</span></div>
-                    <div className="flex items-center gap-2 text-sm"><Trophy className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-muted-foreground">Sports:</span><span className="ml-auto font-medium">{(learner as any).sports || "—"}</span></div>
-                    <div className="flex items-center gap-2 text-sm"><School className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-muted-foreground">Previous School:</span><span className="ml-auto font-medium text-right">{learner.previous_school || "—"}</span></div>
+                    <div className="flex items-center gap-2 text-sm"><Home className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-muted-foreground">{translatePage("Dormitory:")}</span><span className="ml-auto font-medium">{(learner as any).dormitory || "—"}</span></div>
+                    <div className="flex items-center gap-2 text-sm"><MapPin className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-muted-foreground">{translatePage("Locker No.:")}</span><span className="ml-auto font-medium">{(learner as any).locker_number || "—"}</span></div>
+                    <div className="flex items-center gap-2 text-sm"><Bus className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-muted-foreground">{translatePage("Bus Route:")}</span><span className="ml-auto font-medium">{(learner as any).bus_route || "—"}</span></div>
+                    <div className="flex items-center gap-2 text-sm"><Trophy className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-muted-foreground">{translatePage("Sports:")}</span><span className="ml-auto font-medium">{(learner as any).sports || "—"}</span></div>
+                    <div className="flex items-center gap-2 text-sm"><School className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-muted-foreground">{translatePage("Previous School:")}</span><span className="ml-auto font-medium text-right">{learner.previous_school || "—"}</span></div>
                   </div>
                 </SectionCard>
 
                 {/* Quick Statistics */}
-                <SectionCard title="Quick Statistics" icon={TrendingUp}>
+                <SectionCard title={translatePage("Quick Statistics")} icon={TrendingUp}>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <KpiTile label="Attendance" value={`${att.percent}%`} icon={Calendar} tint="bg-muted text-muted-foreground" />
-                    <KpiTile label="Fee Balance" value={formatCurrency(learner.feeInfo?.currentYearBalance || 0)} icon={CreditCard} tint="bg-muted text-muted-foreground" />
-                    <KpiTile label="Avg Score" value={`${academicSummary.avg || 0}%`} icon={Award} tint="bg-muted text-muted-foreground" />
-                    <KpiTile label="Discipline" value="0" icon={ShieldCheck} tint="bg-muted text-muted-foreground" />
+                    <KpiTile label={translatePage("Attendance")} value={`${att.percent}%`} icon={Calendar} tint="bg-muted text-muted-foreground" />
+                    <KpiTile label={translatePage("Fee Balance")} value={formatCurrency(learner.feeInfo?.currentYearBalance || 0)} icon={CreditCard} tint="bg-muted text-muted-foreground" />
+                    <KpiTile label={translatePage("Avg Score")} value={`${academicSummary.avg || 0}%`} icon={Award} tint="bg-muted text-muted-foreground" />
+                    <KpiTile label={translatePage("Discipline")} value="0" icon={ShieldCheck} tint="bg-muted text-muted-foreground" />
                   </div>
                 </SectionCard>
               </div>
@@ -740,24 +744,24 @@ const LearnerProfile = () => {
           <TabsContent value="academics" className="mt-6 space-y-6">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div className="rounded-xl p-4 text-white" style={{ background: BRAND_PRIMARY }}>
-                <p className="text-xs uppercase tracking-wide opacity-80">Average</p>
+                <p className="text-xs uppercase tracking-wide opacity-80">{translatePage("Average")}</p>
                 <p className="text-2xl font-bold mt-1">{academicSummary.avg || 0}%</p>
               </div>
               <div className="rounded-xl p-4 bg-blue-50">
-                <p className="text-xs uppercase tracking-wide text-blue-700/70">Subjects</p>
+                <p className="text-xs uppercase tracking-wide text-blue-700/70">{translatePage("Subjects")}</p>
                 <p className="text-2xl font-bold mt-1 text-blue-700">{academicSummary.subjects.length}</p>
               </div>
-              <KpiTile label="Best Grade" value={academicSummary.subjects[0]?.grade || "—"} icon={Award} tint="bg-emerald-100 text-emerald-700" />
-              <KpiTile label="Class" value={learner.current_grade?.name || "—"} icon={GraduationCap} tint="bg-amber-100 text-amber-700" />
+              <KpiTile label={translatePage("Best Grade")} value={academicSummary.subjects[0]?.grade || "—"} icon={Award} tint="bg-emerald-100 text-emerald-700" />
+              <KpiTile label={translatePage("Class")} value={learner.current_grade?.name || "—"} icon={GraduationCap} tint="bg-amber-100 text-amber-700" />
             </div>
             <SectionCard
-              title="Performance by Exam Type"
+              title={translatePage("Performance by Exam Type")}
               icon={BookOpen}
               action={
                 periodOptions.length > 0 ? (
                   <Select value={activePeriod} onValueChange={setSelectedPeriod}>
                     <SelectTrigger className="h-8 w-[190px] text-sm">
-                      <SelectValue placeholder="Select period" />
+                      <SelectValue placeholder={translatePage("Select period")} />
                     </SelectTrigger>
                     <SelectContent>
                       {periodOptions.map((p) => (
@@ -771,23 +775,23 @@ const LearnerProfile = () => {
               }
             >
               {examMatrix.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-10">No academic records yet.</p>
+                <p className="text-sm text-muted-foreground text-center py-10">{translatePage("No academic records yet.")}</p>
               ) : (
                 <div className="overflow-x-auto -mx-4 sm:mx-0">
                   <Table className="min-w-[560px]">
                     <TableHeader>
                       <TableRow className="bg-muted/40 hover:bg-muted/40">
-                        <TableHead className="text-xs uppercase tracking-wide">Learning Area</TableHead>
+                        <TableHead className="text-xs uppercase tracking-wide">{translatePage("Learning Area")}</TableHead>
                         {activeExamTypes.map((et: any) => (
                           <TableHead key={et.id} className="text-xs uppercase tracking-wide text-center whitespace-nowrap">
                             {et.name}
                             <span className="block text-xs normal-case text-muted-foreground">/{et.max_marks || 100}</span>
                           </TableHead>
                         ))}
-                        <TableHead className="text-xs uppercase tracking-wide text-center">Average</TableHead>
-                        <TableHead className="text-xs uppercase tracking-wide text-center">Grade</TableHead>
-                        <TableHead className="text-xs uppercase tracking-wide text-center whitespace-nowrap">Pos (Stream)</TableHead>
-                        <TableHead className="text-xs uppercase tracking-wide text-center whitespace-nowrap">Pos (Grade)</TableHead>
+                        <TableHead className="text-xs uppercase tracking-wide text-center">{translatePage("Average")}</TableHead>
+                        <TableHead className="text-xs uppercase tracking-wide text-center">{translatePage("Grade")}</TableHead>
+                        <TableHead className="text-xs uppercase tracking-wide text-center whitespace-nowrap">{translatePage("Pos (Stream)")}</TableHead>
+                        <TableHead className="text-xs uppercase tracking-wide text-center whitespace-nowrap">{translatePage("Pos (Grade)")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -814,7 +818,7 @@ const LearnerProfile = () => {
                         </TableRow>
                       ))}
                       <TableRow className="bg-muted/30 font-semibold">
-                        <TableCell className="text-sm whitespace-nowrap">Overall Position</TableCell>
+                        <TableCell className="text-sm whitespace-nowrap">{translatePage("Overall Position")}</TableCell>
                         {activeExamTypes.map((et: any) => (
                           <TableCell key={et.id} className="text-center text-sm">—</TableCell>
                         ))}
@@ -836,17 +840,18 @@ const LearnerProfile = () => {
                 </div>
               )}
               <p className="mt-3 text-xs text-muted-foreground">
-                EE = 75-100% · ME = 50-74.9% · AE = 25-49.9% · BE = 1-24.9%
+
+                {translatePage("EE = 75-100% · ME = 50-74.9% · AE = 25-49.9% · BE = 1-24.9%")}
               </p>
             </SectionCard>
 
-            <SectionCard title="Graph Overview" icon={TrendingUp}>
+            <SectionCard title={translatePage("Graph Overview")} icon={TrendingUp}>
               {comparisonChartData.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-10">No performance records for the selected period.</p>
+                <p className="text-sm text-muted-foreground text-center py-10">{translatePage("No performance records for the selected period.")}</p>
               ) : (
                 <>
                   <p className="text-xs text-muted-foreground mb-2">
-                    {learner.first_name}'s scores compared with the grade average · {periodYear} {String(periodTerm || "").replace("term_", "Term ")}
+                    {learner.first_name}{translatePage("'s scores compared with the grade average ·")} {periodYear} {String(periodTerm || "").replace("term_", "Term ")}
                   </p>
                   <ResponsiveContainer width="100%" height={320}>
                     <ComposedChart data={comparisonChartData}>
@@ -867,7 +872,7 @@ const LearnerProfile = () => {
                               <div className="bg-background border rounded-lg p-2 shadow-lg">
                                 <p className="font-semibold text-sm">{d.area}</p>
                                 <p className="text-xs">{learner.first_name}: {d.average ?? "—"}%</p>
-                                <p className="text-xs text-muted-foreground">Grade average: {d.classAverage ?? "—"}%</p>
+                                <p className="text-xs text-muted-foreground">{translatePage("Grade average:")} {d.classAverage ?? "—"}%</p>
                               </div>
                             );
                           }
@@ -892,12 +897,12 @@ const LearnerProfile = () => {
             </SectionCard>
 
 
-            <SectionCard title="Performance Over Time" icon={TrendingUp}>
+            <SectionCard title={translatePage("Performance Over Time")} icon={TrendingUp}>
               {performanceOverTime.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-10">No performance data available.</p>
+                <p className="text-sm text-muted-foreground text-center py-10">{translatePage("No performance data available.")}</p>
               ) : (
                 <>
-                  <p className="text-xs text-muted-foreground mb-2">Overall average across all periods, terms and exam types</p>
+                  <p className="text-xs text-muted-foreground mb-2">{translatePage("Overall average across all periods, terms and exam types")}</p>
                   <ResponsiveContainer width="100%" height={320}>
                     <LineChart data={performanceOverTime}>
                       <CartesianGrid strokeDasharray="3 3" />
@@ -912,7 +917,7 @@ const LearnerProfile = () => {
                                 <p className="font-semibold text-sm">{d.academic_year}</p>
                                 <p className="text-xs">{d.grade} - {String(d.term).replace("term_", "Term ")}</p>
                                 <p className="text-xs">{d.exam_type}</p>
-                                <p className="text-xs font-semibold mt-1">Average: {d.average}%</p>
+                                <p className="text-xs font-semibold mt-1">{translatePage("Average:")} {d.average}%</p>
                               </div>
                             );
                           }
@@ -931,25 +936,25 @@ const LearnerProfile = () => {
 
           {/* ============ ATTENDANCE ============ */}
           <TabsContent value="attendance" className="mt-6 space-y-6">
-            <SectionCard title="Attendance Overview" icon={Calendar}>
+            <SectionCard title={translatePage("Attendance Overview")} icon={Calendar}>
               <div className="flex flex-col md:flex-row items-center gap-8 py-4">
                 <AttendanceDonut percent={att.percent} />
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1 w-full">
                   <div className="text-center">
                     <p className="text-2xl font-bold text-foreground">{att.present}</p>
-                    <p className="text-xs font-medium text-muted-foreground mt-1">Present</p>
+                    <p className="text-xs font-medium text-muted-foreground mt-1">{translatePage("Present")}</p>
                   </div>
                   <div className="text-center">
                     <p className="text-2xl font-bold text-foreground">{att.absent}</p>
-                    <p className="text-xs font-medium text-muted-foreground mt-1">Absent</p>
+                    <p className="text-xs font-medium text-muted-foreground mt-1">{translatePage("Absent")}</p>
                   </div>
                   <div className="text-center">
                     <p className="text-2xl font-bold text-foreground">{att.late}</p>
-                    <p className="text-xs font-medium text-muted-foreground mt-1">Late</p>
+                    <p className="text-xs font-medium text-muted-foreground mt-1">{translatePage("Late")}</p>
                   </div>
                   <div className="text-center">
                     <p className="text-2xl font-bold text-foreground">{att.total}</p>
-                    <p className="text-xs font-medium text-muted-foreground mt-1">Total Days</p>
+                    <p className="text-xs font-medium text-muted-foreground mt-1">{translatePage("Total Days")}</p>
                   </div>
                 </div>
               </div>
@@ -974,13 +979,13 @@ const LearnerProfile = () => {
 
 
           <TabsContent value="documents" className="mt-6">
-            <SectionCard title="Documents" icon={FileText}>
-              <p className="text-sm text-muted-foreground text-center py-10">No documents uploaded.</p>
+            <SectionCard title={translatePage("Documents")} icon={FileText}>
+              <p className="text-sm text-muted-foreground text-center py-10">{translatePage("No documents uploaded.")}</p>
             </SectionCard>
           </TabsContent>
 
           <TabsContent value="timeline" className="mt-6">
-            <SectionCard title="Timeline" icon={History}>
+            <SectionCard title={translatePage("Timeline")} icon={History}>
               {learner.promotionHistory?.length ? (
                 <ol className="relative border-l-2 border-border/60 ml-3 space-y-6 pl-6">
                   {learner.promotionHistory.map((p: any, i: number) => (
@@ -994,13 +999,13 @@ const LearnerProfile = () => {
                   ))}
                 </ol>
               ) : (
-                <p className="text-sm text-muted-foreground text-center py-10">No timeline events.</p>
+                <p className="text-sm text-muted-foreground text-center py-10">{translatePage("No timeline events.")}</p>
               )}
             </SectionCard>
           </TabsContent>
 
           <TabsContent value="security" className="mt-6">
-            <SectionCard title="Security" icon={KeyRound}>
+            <SectionCard title={translatePage("Security")} icon={KeyRound}>
               <AdminChangeLearnerPasswordForm learnerId={learner.id} learnerName={fullName} admissionNumber={learner.admission_number} />
             </SectionCard>
           </TabsContent>

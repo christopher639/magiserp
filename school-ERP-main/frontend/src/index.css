@@ -120,6 +120,10 @@ All colors MUST be HSL.
     font-size: 16px;
   }
 
+  html[lang="ar-YE"] {
+    font-family: Tahoma, Arial, sans-serif;
+  }
+
   html *,
   html *::before,
   html *::after {

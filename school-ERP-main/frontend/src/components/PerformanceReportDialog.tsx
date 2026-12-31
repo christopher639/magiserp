@@ -19,6 +19,7 @@ import { printElements } from "@/utils/printDocument";
 
 import { useToast } from "@/hooks/use-toast";
 import { azureApi } from "@/integrations/azure/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PerformanceReportDialogProps {
   open: boolean;
@@ -39,6 +40,7 @@ interface SignatureData {
 }
 
 export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }: PerformanceReportDialogProps) => {
+  const { t } = useLanguage();
   const [filters, setFilters] = useState({
     academicYear: "",
     term: "",
@@ -180,7 +182,7 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
       });
     } catch (error: any) {
       toast({
-        title: "Print failed",
+        title: t("Print failed"),
         description: error?.message || "Could not open print preview.",
         variant: "destructive",
       });
@@ -204,7 +206,7 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
       });
     } catch (error: any) {
       toast({
-        title: "Print failed",
+        title: t("Print failed"),
         description: error?.message || "Could not open report-card print preview.",
         variant: "destructive",
       });
@@ -243,7 +245,8 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
           <DialogHeader className="shrink-0">
             <DialogTitle className="flex items-center gap-2 text-base">
               <FileText className="h-4 w-4" />
-              Performance Report
+
+              {t("Performance Report")}
             </DialogTitle>
           </DialogHeader>
 
@@ -257,7 +260,8 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
               >
                 <span className="flex items-center gap-2">
                   <SlidersHorizontal className="h-3.5 w-3.5" />
-                  Edit filters
+
+                  {t("Edit filters")}
                 </span>
                 <span className="text-muted-foreground truncate">
                   {filters.academicYear} · {getTermLabel(filters.term)} · {grades.find(g => g.id === filters.gradeId)?.name}
@@ -266,13 +270,13 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
             )}
             <div className={`${filtersOpen ? "grid" : "hidden sm:grid"} grid-cols-2 lg:grid-cols-5 gap-3 shrink-0`}>
               <div className="space-y-1.5">
-                <Label className="text-xs">Academic Year *</Label>
+                <Label className="text-xs">{t("Academic Year *")}</Label>
                 <Select
                   value={filters.academicYear}
                   onValueChange={(value) => setFilters({ ...filters, academicYear: value })}
                 >
                   <SelectTrigger className="h-9">
-                    <SelectValue placeholder="Select year" />
+                    <SelectValue placeholder={t("Select year")} />
                   </SelectTrigger>
                   <SelectContent>
                     {academicYears.map((year) => (
@@ -285,34 +289,34 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs">Term *</Label>
+                <Label className="text-xs">{t("Term *")}</Label>
                 <Select
                   value={filters.term}
                   onValueChange={(value) => setFilters({ ...filters, term: value })}
                 >
                   <SelectTrigger className="h-9">
-                    <SelectValue placeholder="Select term" />
+                    <SelectValue placeholder={t("Select term")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="term_1">Term 1</SelectItem>
-                    <SelectItem value="term_2">Term 2</SelectItem>
-                    <SelectItem value="term_3">Term 3</SelectItem>
+                    <SelectItem value="term_1">{t("Term 1")}</SelectItem>
+                    <SelectItem value="term_2">{t("Term 2")}</SelectItem>
+                    <SelectItem value="term_3">{t("Term 3")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs">Exam Type</Label>
+                <Label className="text-xs">{t("Exam Type")}</Label>
                 <Select
                   value={filters.examType}
                   onValueChange={(value) => setFilters({ ...filters, examType: value })}
                 >
                   <SelectTrigger className="h-9">
-                    <SelectValue placeholder="All types" />
+                    <SelectValue placeholder={t("All types")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Types</SelectItem>
-                    <SelectItem value="combined">Combined Average</SelectItem>
+                    <SelectItem value="all">{t("All Types")}</SelectItem>
+                    <SelectItem value="combined">{t("Combined Average")}</SelectItem>
                     {examTypes.filter((e) => e.is_active).map((examType) => (
                       <SelectItem key={examType.id} value={examType.name}>
                         {examType.name}
@@ -323,13 +327,13 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs">Grade *</Label>
+                <Label className="text-xs">{t("Grade *")}</Label>
                 <Select
                   value={filters.gradeId}
                   onValueChange={(value) => setFilters({ ...filters, gradeId: value, streamId: "" })}
                 >
                   <SelectTrigger className="h-9">
-                    <SelectValue placeholder="Select grade" />
+                    <SelectValue placeholder={t("Select grade")} />
                   </SelectTrigger>
                   <SelectContent>
                     {grades.map((grade) => (
@@ -342,17 +346,17 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs">Stream</Label>
+                <Label className="text-xs">{t("Stream")}</Label>
                 <Select
                   value={filters.streamId}
                   onValueChange={(value) => setFilters({ ...filters, streamId: value })}
                   disabled={!filters.gradeId}
                 >
                   <SelectTrigger className="h-9">
-                    <SelectValue placeholder="All streams" />
+                    <SelectValue placeholder={t("All streams")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Streams</SelectItem>
+                    <SelectItem value="all">{t("All Streams")}</SelectItem>
                     {streams.map((stream) => (
                       <SelectItem key={stream.id} value={stream.id}>
                         {stream.name}
@@ -369,7 +373,7 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
                 onClick={() => setFiltersOpen(false)}
                 className="sm:hidden flex items-center justify-center gap-1 shrink-0 text-xs text-muted-foreground hover:text-foreground -mt-2"
               >
-                <ChevronUp className="h-3.5 w-3.5" /> Hide filters
+                <ChevronUp className="h-3.5 w-3.5" />  {t("Hide filters")}
               </button>
             )}
 
@@ -397,7 +401,7 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button size="icon" onClick={handleSearch} disabled={loading || !canSearch} aria-label="Generate Report">
+                    <Button size="icon" onClick={handleSearch} disabled={loading || !canSearch} aria-label={t("Generate Report")}>
                       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                     </Button>
                   </TooltipTrigger>
@@ -407,19 +411,19 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
                   <>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button variant="outline" size="icon" onClick={handleDownloadReportPdf} disabled={downloadingReport || downloadingCards} aria-label="Print or Save Report">
+                        <Button variant="outline" size="icon" onClick={handleDownloadReportPdf} disabled={downloadingReport || downloadingCards} aria-label={t("Print or Save Report")}>
                           {downloadingReport ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                         </Button>
                       </TooltipTrigger>
-                      <TooltipContent>Print / Save Report</TooltipContent>
+                      <TooltipContent>{t("Print / Save Report")}</TooltipContent>
                     </Tooltip>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button variant="outline" size="icon" onClick={handleDownloadReportCardsPdf} disabled={downloadingReport || downloadingCards} aria-label="Print or Save Report Cards">
+                        <Button variant="outline" size="icon" onClick={handleDownloadReportCardsPdf} disabled={downloadingReport || downloadingCards} aria-label={t("Print or Save Report Cards")}>
                           {downloadingCards ? <Loader2 className="h-4 w-4 animate-spin" /> : <GraduationCap className="h-4 w-4" />}
                         </Button>
                       </TooltipTrigger>
-                      <TooltipContent>Print / Save Report Cards</TooltipContent>
+                      <TooltipContent>{t("Print / Save Report Cards")}</TooltipContent>
                     </Tooltip>
                   </>
                 )}
@@ -438,15 +442,15 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
                 <div className="flex flex-wrap items-center gap-3 text-sm shrink-0">
 
                   <div className="px-3 py-1.5 bg-muted rounded-md">
-                    <span className="text-muted-foreground">Learners:</span>{" "}
+                    <span className="text-muted-foreground">{t("Learners:")}</span>{" "}
                     <span className="font-semibold">{reportData.learners.length}</span>
                   </div>
                   <div className="px-3 py-1.5 bg-muted rounded-md">
-                    <span className="text-muted-foreground">Subjects:</span>{" "}
+                    <span className="text-muted-foreground">{t("Subjects:")}</span>{" "}
                     <span className="font-semibold">{reportData.learningAreas.length}</span>
                   </div>
                   <div className="px-3 py-1.5 bg-muted rounded-md">
-                    <span className="text-muted-foreground">Class Avg:</span>{" "}
+                    <span className="text-muted-foreground">{t("Class Avg:")}</span>{" "}
                     <span className="font-semibold">
                       {reportData.learners.length > 0
                         ? (reportData.learners.reduce((sum, l) => sum + l.average, 0) / reportData.learners.length).toFixed(1)
@@ -458,7 +462,7 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
                     <Input
                       value={learnerSearch}
                       onChange={(e) => setLearnerSearch(e.target.value)}
-                      placeholder="Search by Adm No or name..."
+                      placeholder={t("Search by Adm No or name...")}
                       className="h-8 pl-7 text-xs"
                     />
                   </div>
@@ -483,25 +487,26 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
                       <thead className="bg-muted sticky top-0 z-10">
                         <tr>
                           <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 text-left font-medium border-r w-8">#</th>
-                          <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 text-left font-medium border-r whitespace-nowrap">Adm No.</th>
-                          <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 text-left font-medium border-r whitespace-nowrap min-w-[140px]">Learner Name</th>
+                          <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 text-left font-medium border-r whitespace-nowrap">{t("Adm No.")}</th>
+                          <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 text-left font-medium border-r whitespace-nowrap min-w-[140px]">{t("Learner Name")}</th>
                           {(!filters.streamId || filters.streamId === "all") && (
-                            <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 text-left font-medium border-r whitespace-nowrap">Stream</th>
+                            <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 text-left font-medium border-r whitespace-nowrap">{t("Stream")}</th>
                           )}
                           {reportData.learningAreas.map((la) => (
                             <th key={la.id} className="px-1.5 sm:px-2 py-1.5 sm:py-2 text-center font-medium border-r whitespace-nowrap min-w-[56px]" title={la.name}>
                               {la.code}
                             </th>
                           ))}
-                          <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 text-center font-medium border-r whitespace-nowrap">Total</th>
-                          <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 text-center font-medium whitespace-nowrap">Avg</th>
+                          <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 text-center font-medium border-r whitespace-nowrap">{t("Total")}</th>
+                          <th className="px-1.5 sm:px-2 py-1.5 sm:py-2 text-center font-medium whitespace-nowrap">{t("Avg")}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {filteredLearners.length === 0 ? (
                           <tr>
                             <td colSpan={5 + reportData.learningAreas.length} className="px-3 py-6 text-center text-muted-foreground text-xs">
-                              No learners match "{learnerSearch}"
+
+                              {t("No learners match \"")}{learnerSearch}"
                             </td>
                           </tr>
                         ) : filteredLearners.map((learner, index) => (
@@ -532,7 +537,7 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
                 ) : (
                   <div className="text-center py-8 text-muted-foreground">
                     <FileText className="h-10 w-10 mx-auto mb-2 opacity-50" />
-                    <p>No learners found for the selected filters.</p>
+                    <p>{t("No learners found for the selected filters.")}</p>
                   </div>
                 )})()}
 
@@ -541,7 +546,8 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
               <div className="text-center py-12">
                 <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
                 <p className="text-sm text-muted-foreground">
-                  Select academic year, term, and grade to generate report
+
+                  {t("Select academic year, term, and grade to generate report")}
                 </p>
               </div>
             )}

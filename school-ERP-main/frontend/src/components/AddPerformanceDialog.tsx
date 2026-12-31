@@ -14,6 +14,7 @@ import { useAcademicPeriods } from "@/hooks/useAcademicPeriods";
 import { useLearningAreas } from "@/hooks/useLearningAreas";
 import { useExamTypes } from "@/hooks/useExamTypes";
 import { z } from "zod";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const performanceSchema = z.object({
   admissionNumber: z.string().trim().min(1, "Admission number is required"),
@@ -32,6 +33,7 @@ interface AddPerformanceDialogProps {
 }
 
 const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps) => {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -148,8 +150,8 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
           setExistingRecordId(existingRecord.id);
           
           toast({
-            title: "Existing Record Found",
-            description: "This learner already has a performance record for these criteria. You can update it.",
+            title: t("Existing Record Found"),
+            description: t("This learner already has a performance record for these criteria. You can update it."),
           });
         } else {
           setExistingRecordId(null);
@@ -181,7 +183,7 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
       if (!validation.success) {
         const errorMessage = validation.error.errors[0]?.message || "Invalid input";
         toast({
-          title: "Validation Error",
+          title: t("Validation Error"),
           description: errorMessage,
           variant: "destructive",
         });
@@ -192,8 +194,8 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
       const marksValue = parseFloat(formData.marks);
       if (marksValue < 0 || marksValue > 100) {
         toast({
-          title: "Invalid Marks",
-          description: "Marks must be between 0 and 100",
+          title: t("Invalid Marks"),
+          description: t("Marks must be between 0 and 100"),
           variant: "destructive",
         });
         return;
@@ -208,8 +210,8 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
 
       if (learnerError || !learner) {
         toast({
-          title: "Error",
-          description: "Learner not found with this admission number",
+          title: t("Error"),
+          description: t("Learner not found with this admission number"),
           variant: "destructive",
         });
         return;
@@ -224,8 +226,8 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
 
       if (areaError || !learningArea) {
         toast({
-          title: "Error",
-          description: "Learning area not found with this code",
+          title: t("Error"),
+          description: t("Learning area not found with this code"),
           variant: "destructive",
         });
         return;
@@ -252,8 +254,8 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
         if (updateError) throw updateError;
 
         toast({
-          title: "Success",
-          description: "Performance record updated successfully",
+          title: t("Success"),
+          description: t("Performance record updated successfully"),
         });
       } else {
         // Insert new record
@@ -264,8 +266,8 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
         if (insertError) throw insertError;
 
         toast({
-          title: "Success",
-          description: "Performance record added successfully",
+          title: t("Success"),
+          description: t("Performance record added successfully"),
         });
       }
 
@@ -305,7 +307,7 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -319,12 +321,13 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            Record Learner Performance
+
+            {t("Record Learner Performance")}
             {existingRecordId && (
-              <Badge variant="secondary">Updating Existing Record</Badge>
+              <Badge variant="secondary">{t("Updating Existing Record")}</Badge>
             )}
             {checkingExisting && (
-              <Badge variant="outline">Checking...</Badge>
+              <Badge variant="outline">{t("Checking...")}</Badge>
             )}
           </DialogTitle>
         </DialogHeader>
@@ -332,24 +335,25 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
         <div className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="admissionNumber">Admission Number *</Label>
+              <Label htmlFor="admissionNumber">{t("Admission Number *")}</Label>
               <Input
                 id="admissionNumber"
-                placeholder="e.g., 2500001"
+                placeholder={t("e.g., 2500001")}
                 value={formData.admissionNumber}
                 onChange={(e) => setFormData({ ...formData, admissionNumber: e.target.value })}
               />
               <p className="text-xs text-muted-foreground">
-                Enter learner's admission number
+
+                {t("Enter learner's admission number")}
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="learningAreaCode">Learning Area Code *</Label>
+              <Label htmlFor="learningAreaCode">{t("Learning Area Code *")}</Label>
               <div className="flex gap-2">
                 <Input
                   id="learningAreaCode"
-                  placeholder="e.g., MATH"
+                  placeholder={t("e.g., MATH")}
                   className="uppercase font-mono"
                   maxLength={10}
                   value={formData.learningAreaCode}
@@ -360,7 +364,7 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
                   onValueChange={(value) => setFormData({ ...formData, learningAreaCode: value })}
                 >
                   <SelectTrigger className="flex-1">
-                    <SelectValue placeholder="Or select" />
+                    <SelectValue placeholder={t("Or select")} />
                   </SelectTrigger>
                   <SelectContent>
                     {learningAreas.map((area) => (
@@ -372,20 +376,21 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
                 </Select>
               </div>
               <p className="text-xs text-muted-foreground">
-                Enter or select learning area code
+
+                {t("Enter or select learning area code")}
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="academicYear">Academic Year *</Label>
+              <Label htmlFor="academicYear">{t("Academic Year *")}</Label>
               <Select
                 value={formData.academicYear}
                 onValueChange={(value) => setFormData({ ...formData, academicYear: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select academic year" />
+                  <SelectValue placeholder={t("Select academic year")} />
                 </SelectTrigger>
                 <SelectContent>
                   {academicYears.map((year) => (
@@ -398,13 +403,13 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="grade">Grade Level *</Label>
+              <Label htmlFor="grade">{t("Grade Level *")}</Label>
               <Select
                 value={formData.gradeId}
                 onValueChange={(value) => setFormData({ ...formData, gradeId: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select grade" />
+                  <SelectValue placeholder={t("Select grade")} />
                 </SelectTrigger>
                 <SelectContent>
                   {grades.map((grade) => (
@@ -419,30 +424,30 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="term">Term</Label>
+              <Label htmlFor="term">{t("Term")}</Label>
               <Select
                 value={formData.term}
                 onValueChange={(value) => setFormData({ ...formData, term: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select term" />
+                  <SelectValue placeholder={t("Select term")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="term_1">Term 1</SelectItem>
-                  <SelectItem value="term_2">Term 2</SelectItem>
-                  <SelectItem value="term_3">Term 3</SelectItem>
+                  <SelectItem value="term_1">{t("Term 1")}</SelectItem>
+                  <SelectItem value="term_2">{t("Term 2")}</SelectItem>
+                  <SelectItem value="term_3">{t("Term 3")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="examType">Exam Type</Label>
+              <Label htmlFor="examType">{t("Exam Type")}</Label>
               <Select
                 value={formData.examType}
                 onValueChange={(value) => setFormData({ ...formData, examType: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select exam type" />
+                  <SelectValue placeholder={t("Select exam type")} />
                 </SelectTrigger>
                 <SelectContent>
                   {examTypes.filter(e => e.is_active).map((examType) => (
@@ -456,11 +461,11 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="marks">Marks / Score *</Label>
+            <Label htmlFor="marks">{t("Marks / Score *")}</Label>
             <Input
               id="marks"
               type="number"
-              placeholder="Enter marks (e.g., 85)"
+              placeholder={t("Enter marks (e.g., 85)")}
               min="0"
               max="100"
               value={formData.marks}
@@ -469,10 +474,10 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="remarks">Remarks (Optional)</Label>
+            <Label htmlFor="remarks">{t("Remarks (Optional)")}</Label>
             <Textarea
               id="remarks"
-              placeholder="Add any comments about the learner's performance..."
+              placeholder={t("Add any comments about the learner's performance...")}
               className="min-h-[80px]"
               value={formData.remarks}
               onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
@@ -482,7 +487,8 @@ const AddPerformanceDialog = ({ open, onOpenChange }: AddPerformanceDialogProps)
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-            Cancel
+
+            {t("Cancel")}
           </Button>
           <Button onClick={handleSubmit} disabled={loading || checkingExisting}>
             {loading ? "Saving..." : existingRecordId ? "Update Performance" : "Save Performance"}

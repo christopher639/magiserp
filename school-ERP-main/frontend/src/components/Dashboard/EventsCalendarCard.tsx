@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/select";
 import { useGrades } from "@/hooks/useGrades";
 import { useStreams } from "@/hooks/useStreams";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface SchoolEvent {
   id: string;
@@ -53,6 +54,7 @@ const AUDIENCE_OPTIONS = [
 ];
 
 export function EventsCalendarCard() {
+  const { t } = useLanguage();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const canManage = user?.role === "admin" || user?.role === "developer";
@@ -132,7 +134,7 @@ export function EventsCalendarCard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["school-events"] });
-      toast.success("Event added");
+      toast.success(t("Event added"));
       setDialogOpen(false);
       setForm(emptyForm);
     },
@@ -167,7 +169,7 @@ export function EventsCalendarCard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["school-events"] });
-      toast.success("Event removed");
+      toast.success(t("Event removed"));
     },
     onError: (e: any) => toast.error("Could not remove event: " + e.message),
   });
@@ -179,14 +181,16 @@ export function EventsCalendarCard() {
           <div>
             <CardTitle className="text-sm sm:text-base flex items-center gap-2">
               <CalendarDays className="h-4 w-4" />
-              School Calendar
+
+              {t("School Calendar")}
             </CardTitle>
-            <CardDescription className="text-xs">Upcoming events and important dates</CardDescription>
+            <CardDescription className="text-xs">{t("Upcoming events and important dates")}</CardDescription>
           </div>
           {canManage && (
             <Button size="sm" className="gap-1" onClick={() => setDialogOpen(true)}>
               <Plus className="h-4 w-4" />
-              Add Event
+
+              {t("Add Event")}
             </Button>
           )}
         </div>
@@ -220,12 +224,13 @@ export function EventsCalendarCard() {
 
             <div className="space-y-1.5">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Upcoming Events
+
+                {t("Upcoming Events")}
               </p>
               {isLoading ? (
-                <p className="text-sm text-muted-foreground py-2">Loading events...</p>
+                <p className="text-sm text-muted-foreground py-2">{t("Loading events...")}</p>
               ) : upcoming.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-2">No upcoming events scheduled</p>
+                <p className="text-sm text-muted-foreground py-2">{t("No upcoming events scheduled")}</p>
               ) : (
                 upcoming.map((e) => (
                   <div
@@ -255,7 +260,7 @@ export function EventsCalendarCard() {
                             variant="ghost"
                             size="sm"
                             className="h-7 px-2"
-                            title="Send SMS reminder now"
+                            title={t("Send SMS reminder now")}
                             disabled={sendNow.isPending}
                             onClick={() => sendNow.mutate(e)}
                           >
@@ -283,21 +288,21 @@ export function EventsCalendarCard() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add School Event</DialogTitle>
-            <DialogDescription>Events appear on the dashboard calendar and upcoming list.</DialogDescription>
+            <DialogTitle>{t("Add School Event")}</DialogTitle>
+            <DialogDescription>{t("Events appear on the dashboard calendar and upcoming list.")}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="ev-title">Title *</Label>
+              <Label htmlFor="ev-title">{t("Title *")}</Label>
               <Input
                 id="ev-title"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                placeholder="e.g. Parents Day"
+                placeholder={t("e.g. Parents Day")}
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ev-date">Date *</Label>
+              <Label htmlFor="ev-date">{t("Date *")}</Label>
               <Input
                 id="ev-date"
                 type="date"
@@ -306,7 +311,7 @@ export function EventsCalendarCard() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ev-end">End Date</Label>
+              <Label htmlFor="ev-end">{t("End Date")}</Label>
               <Input
                 id="ev-end"
                 type="date"
@@ -315,7 +320,7 @@ export function EventsCalendarCard() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ev-loc">Location</Label>
+              <Label htmlFor="ev-loc">{t("Location")}</Label>
               <Input
                 id="ev-loc"
                 value={form.location}
@@ -323,16 +328,16 @@ export function EventsCalendarCard() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ev-cat">Category</Label>
+              <Label htmlFor="ev-cat">{t("Category")}</Label>
               <Input
                 id="ev-cat"
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                placeholder="general, exam, sports..."
+                placeholder={t("general, exam, sports...")}
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="ev-desc">Description</Label>
+              <Label htmlFor="ev-desc">{t("Description")}</Label>
               <Textarea
                 id="ev-desc"
                 rows={3}
@@ -346,10 +351,12 @@ export function EventsCalendarCard() {
                 <div>
                   <p className="text-sm font-medium flex items-center gap-2">
                     <BellRing className="h-4 w-4" />
-                    SMS Reminders
+
+                    {t("SMS Reminders")}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Send a text message as the event approaches.
+
+                    {t("Send a text message as the event approaches.")}
                   </p>
                 </div>
                 <Switch
@@ -361,20 +368,21 @@ export function EventsCalendarCard() {
               {form.reminder_enabled && (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5 sm:col-span-2">
-                    <Label htmlFor="ev-days">Remind how many days before</Label>
+                    <Label htmlFor="ev-days">{t("Remind how many days before")}</Label>
                     <Input
                       id="ev-days"
                       value={form.reminder_days}
                       onChange={(e) => setForm({ ...form, reminder_days: e.target.value })}
-                      placeholder="e.g. 7,1"
+                      placeholder={t("e.g. 7,1")}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Separate with commas. Use 0 for the event day itself.
+
+                      {t("Separate with commas. Use 0 for the event day itself.")}
                     </p>
                   </div>
 
                   <div className="space-y-1.5 sm:col-span-2">
-                    <Label>Who should be reminded</Label>
+                    <Label>{t("Who should be reminded")}</Label>
                     <div className="flex flex-wrap gap-4">
                       {AUDIENCE_OPTIONS.map((opt) => (
                         <label key={opt.value} className="flex items-center gap-2 text-sm">
@@ -389,7 +397,7 @@ export function EventsCalendarCard() {
                               })
                             }
                           />
-                          {opt.label}
+                          {t(opt.label)}
                         </label>
                       ))}
                     </div>
@@ -398,7 +406,7 @@ export function EventsCalendarCard() {
                   {form.reminder_audiences.includes("parents") && (
                     <>
                       <div className="space-y-1.5">
-                        <Label>Grade (optional)</Label>
+                        <Label>{t("Grade (optional)")}</Label>
                         <Select
                           value={form.reminder_grade_id || "all"}
                           onValueChange={(v) =>
@@ -410,10 +418,10 @@ export function EventsCalendarCard() {
                           }
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="All grades" />
+                            <SelectValue placeholder={t("All grades")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="all">All grades</SelectItem>
+                            <SelectItem value="all">{t("All grades")}</SelectItem>
                             {grades.map((g: any) => (
                               <SelectItem key={g.id} value={g.id}>
                                 {g.name}
@@ -423,7 +431,7 @@ export function EventsCalendarCard() {
                         </Select>
                       </div>
                       <div className="space-y-1.5">
-                        <Label>Stream (optional)</Label>
+                        <Label>{t("Stream (optional)")}</Label>
                         <Select
                           value={form.reminder_stream_id || "all"}
                           onValueChange={(v) =>
@@ -432,10 +440,10 @@ export function EventsCalendarCard() {
                           disabled={!form.reminder_grade_id}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="All streams" />
+                            <SelectValue placeholder={t("All streams")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="all">All streams</SelectItem>
+                            <SelectItem value="all">{t("All streams")}</SelectItem>
                             {streams.map((s: any) => (
                               <SelectItem key={s.id} value={s.id}>
                                 {s.name}
@@ -452,12 +460,13 @@ export function EventsCalendarCard() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button
               onClick={() => {
                 if (!form.title.trim() || !form.event_date) {
-                  toast.error("Title and date are required");
+                  toast.error(t("Title and date are required"));
                   return;
                 }
                 createEvent.mutate();

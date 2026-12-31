@@ -15,6 +15,7 @@ import { format } from "date-fns";
 import { LEARNER_SESSION_KEY } from "@/constants/sessionKeys";
 import { LearnerFeeStatement, StatementGroup, StatementRow } from "@/components/Finance/LearnerFeeStatement";
 import { fetchLearnerFeesData, readFeesPrefetch, RawFeesPayload } from "@/utils/learnerPortalPrefetch";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 function getPrefetchedStatement(rows: RawFeesPayload["statementRows"]) {
   if (!Array.isArray(rows) || rows.length === 0) {
@@ -54,6 +55,7 @@ function getPrefetchedStatement(rows: RawFeesPayload["statementRows"]) {
 
 
 export default function LearnerFeesPage() {
+  const { t: translatePage } = useLanguage();
   const { user } = useAuth();
   const { toast } = useToast();
   const learnerContext = useOutletContext<{ learnerDetails: any }>();
@@ -494,7 +496,7 @@ export default function LearnerFeesPage() {
 
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -532,14 +534,14 @@ export default function LearnerFeesPage() {
             className="flex min-h-12 items-center justify-center gap-2 rounded-none border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-primary"
           >
             <FileText className="h-4 w-4 shrink-0" />
-            <span>Statement</span>
+            <span>{translatePage("Statement")}</span>
           </TabsTrigger>
           <TabsTrigger
             value="structure"
             className="flex min-h-12 items-center justify-center gap-2 rounded-none border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-primary"
           >
             <Wallet className="h-4 w-4 shrink-0" />
-            <span>Fee Structure</span>
+            <span>{translatePage("Fee Structure")}</span>
           </TabsTrigger>
         </TabsList>
 

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface GradingScale {
   id: string;
@@ -15,6 +16,7 @@ export interface GradingScale {
 }
 
 export function useGradingScales() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -58,13 +60,13 @@ export function useGradingScales() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["grading-scales"] });
       toast({
-        title: "Success",
-        description: "Grading scale added successfully",
+        title: t("Success"),
+        description: t("Grading scale added successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -94,13 +96,13 @@ export function useGradingScales() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["grading-scales"] });
       toast({
-        title: "Success",
-        description: "Grading scale updated successfully",
+        title: t("Success"),
+        description: t("Grading scale updated successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -119,13 +121,13 @@ export function useGradingScales() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["grading-scales"] });
       toast({
-        title: "Success",
-        description: "Grading scale deleted successfully",
+        title: t("Success"),
+        description: t("Grading scale deleted successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

@@ -12,6 +12,7 @@ import { useSchoolMessages } from "@/hooks/useSchoolMessages";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Message {
   id: string;
@@ -43,6 +44,7 @@ const audienceLabel = (recipientType: string) => {
 const teacherChatCache = new Map<string, { messages: Message[]; classTeacher: ClassTeacher | null }>();
 
 export default function LearnerMessages() {
+  const { t: translatePage } = useLanguage();
   const { user } = useAuth();
   const { toast } = useToast();
   const learnerId = user?.role === "learner" ? user.data?.id : null;
@@ -203,7 +205,7 @@ export default function LearnerMessages() {
     } catch (err: any) {
       purgePendingMessage(tempId);
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: err.message || "Failed to send message",
         variant: "destructive",
       });
@@ -237,9 +239,10 @@ export default function LearnerMessages() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
             <Megaphone className="h-10 w-10 text-muted-foreground/50 mb-3" />
-            <h3 className="text-base font-semibold mb-1">No school messages yet</h3>
+            <h3 className="text-base font-semibold mb-1">{translatePage("No school messages yet")}</h3>
             <p className="text-sm text-muted-foreground">
-              Messages the school sends to parents will appear here.
+
+              {translatePage("Messages the school sends to parents will appear here.")}
             </p>
           </CardContent>
         </Card>
@@ -257,7 +260,8 @@ export default function LearnerMessages() {
               </div>
               <p className="text-sm whitespace-pre-wrap break-words text-foreground/90">{msg.message}</p>
               <p className="text-[11px] text-muted-foreground">
-                Sent to {audienceLabel(msg.recipient_type)}
+
+                {translatePage("Sent to")} {audienceLabel(msg.recipient_type)}
               </p>
             </CardContent>
           </Card>
@@ -270,9 +274,10 @@ export default function LearnerMessages() {
     <Card>
       <CardContent className="flex flex-col items-center justify-center py-12 text-center">
         <MessageCircle className="h-12 w-12 text-muted-foreground mb-4" />
-        <h3 className="text-lg font-semibold mb-2">No Class Teacher Assigned</h3>
+        <h3 className="text-lg font-semibold mb-2">{translatePage("No Class Teacher Assigned")}</h3>
         <p className="text-muted-foreground text-sm">
-          Your stream does not have a class teacher assigned yet. Please contact the school administration.
+
+          {translatePage("Your stream does not have a class teacher assigned yet. Please contact the school administration.")}
         </p>
       </CardContent>
     </Card>
@@ -293,7 +298,8 @@ export default function LearnerMessages() {
                 {classTeacher.first_name} {classTeacher.last_name}
               </CardTitle>
               <p className="text-xs text-muted-foreground">
-                Class Teacher • {classTeacher.grade_name} - {classTeacher.stream_name}
+
+                {translatePage("Class Teacher •")} {classTeacher.grade_name} - {classTeacher.stream_name}
               </p>
             </div>
           </div>
@@ -304,7 +310,7 @@ export default function LearnerMessages() {
           {messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center">
               <MessageCircle className="h-10 w-10 text-muted-foreground/40 mb-3" />
-              <p className="text-sm text-muted-foreground">No messages yet. Start the conversation!</p>
+              <p className="text-sm text-muted-foreground">{translatePage("No messages yet. Start the conversation!")}</p>
             </div>
           ) : (
             messages.map((msg) => (
@@ -348,7 +354,7 @@ export default function LearnerMessages() {
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Type a message..."
+              placeholder={translatePage("Type a message...")}
               className="min-h-[44px] max-h-[120px] resize-none text-sm"
               rows={1}
             />
@@ -378,7 +384,8 @@ export default function LearnerMessages() {
             value="school"
             className="flex min-h-12 items-center justify-center gap-2 rounded-none border-b-2 border-transparent px-3 py-2.5 text-xs font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-primary sm:text-sm"
           >
-            School Messages
+
+            {translatePage("School Messages")}
             {unreadCount > 0 && (
               <span className="ml-2 rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">
                 {unreadCount}
@@ -389,7 +396,8 @@ export default function LearnerMessages() {
             value="teacher"
             className="flex min-h-12 items-center justify-center gap-2 rounded-none border-b-2 border-transparent px-3 py-2.5 text-xs font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-primary sm:text-sm"
           >
-            Class Teacher
+
+            {translatePage("Class Teacher")}
           </TabsTrigger>
         </TabsList>
         <TabsContent value="school" className="mt-3">{schoolMessagesPanel}</TabsContent>

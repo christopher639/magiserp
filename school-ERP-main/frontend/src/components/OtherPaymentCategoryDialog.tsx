@@ -19,6 +19,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useGrades } from "@/hooks/useGrades";
 import { formatCurrency } from "@/lib/currency";
 import type { OtherPaymentCategory } from "@/hooks/useOtherPaymentCategories";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface GradeAmountEntry {
   gradeId: string;
@@ -46,6 +47,7 @@ export function OtherPaymentCategoryDialog({
   category,
   onSave,
 }: OtherPaymentCategoryDialogProps) {
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState("");
   const [defaultAmount, setDefaultAmount] = useState("");
@@ -149,9 +151,10 @@ export function OtherPaymentCategoryDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[95vw] max-w-xl sm:max-w-2xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden">
         <DialogHeader className="px-4 pt-4 pb-2 sm:px-6 sm:pt-6 shrink-0">
-          <DialogTitle className="text-base sm:text-lg">{category ? "Edit" : "Create"} Payment Category</DialogTitle>
+          <DialogTitle className="text-base sm:text-lg">{category ? "Edit" : "Create"}  {t("Payment Category")}</DialogTitle>
           <DialogDescription className="text-xs sm:text-sm">
-            Define a payment category. Select which grades it applies to and set custom amounts per grade.
+
+            {t("Define a payment category. Select which grades it applies to and set custom amounts per grade.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -159,19 +162,19 @@ export function OtherPaymentCategoryDialog({
           <ScrollArea className="flex-1 px-4 sm:px-6">
             <div className="space-y-3 sm:space-y-4 pb-4 pt-2">
               <div className="space-y-1.5">
-                <Label htmlFor="name" className="text-sm">Category Name *</Label>
+                <Label htmlFor="name" className="text-sm">{t("Category Name *")}</Label>
                 <Input
                   id="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g., Transport Fee, Book Fee"
+                  placeholder={t("e.g., Transport Fee, Book Fee")}
                   className="h-9"
                   required
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="amount" className="text-sm">Default Amount (KSh) *</Label>
+                <Label htmlFor="amount" className="text-sm">{t("Default Amount (KSh) *")}</Label>
                 <Input
                   id="amount"
                   type="number"
@@ -179,22 +182,23 @@ export function OtherPaymentCategoryDialog({
                   step="0.01"
                   value={defaultAmount}
                   onChange={(e) => setDefaultAmount(e.target.value)}
-                  placeholder="Enter default amount"
+                  placeholder={t("Enter default amount")}
                   className="h-9"
                   required
                 />
                 <p className="text-xs text-muted-foreground">
-                  Used when "All Grades" is selected or as fallback
+
+                  {t("Used when \"All Grades\" is selected or as fallback")}
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="description" className="text-sm">Description</Label>
+                <Label htmlFor="description" className="text-sm">{t("Description")}</Label>
                 <Textarea
                   id="description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Optional description"
+                  placeholder={t("Optional description")}
                   rows={2}
                   className="min-h-[60px] resize-none"
                 />
@@ -203,10 +207,12 @@ export function OtherPaymentCategoryDialog({
               <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
                 <div>
                   <Label htmlFor="is_per_term" className="cursor-pointer">
-                    Per Term Fee
+
+                    {t("Per Term Fee")}
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    If enabled, this fee applies each term instead of once per year
+
+                    {t("If enabled, this fee applies each term instead of once per year")}
                   </p>
                 </div>
                 <Switch
@@ -219,9 +225,10 @@ export function OtherPaymentCategoryDialog({
               {/* Grade Applicability */}
               <div className="border rounded-lg">
                 <div className="p-3 border-b bg-muted/50">
-                  <Label className="font-medium">Applies To</Label>
+                  <Label className="font-medium">{t("Applies To")}</Label>
                   <p className="text-xs text-muted-foreground">
-                    Select which grades this fee category applies to
+
+                    {t("Select which grades this fee category applies to")}
                   </p>
                 </div>
                 
@@ -238,7 +245,8 @@ export function OtherPaymentCategoryDialog({
                       }}
                     />
                     <Label htmlFor="all-grades" className="cursor-pointer text-sm">
-                      All Grades (default amount: {formatCurrency(parseFloat(defaultAmount) || 0)})
+
+                      {t("All Grades (default amount:")} {formatCurrency(parseFloat(defaultAmount) || 0)})
                     </Label>
                   </div>
                   
@@ -254,7 +262,8 @@ export function OtherPaymentCategoryDialog({
                       }}
                     />
                     <Label htmlFor="specific-grades" className="cursor-pointer text-sm">
-                      Specific Grades Only
+
+                      {t("Specific Grades Only")}
                     </Label>
                   </div>
                 </div>
@@ -288,7 +297,8 @@ export function OtherPaymentCategoryDialog({
                             </div>
                           ) : grades.length === 0 ? (
                             <p className="text-sm text-muted-foreground text-center py-2">
-                              No grades found
+
+                              {t("No grades found")}
                             </p>
                           ) : (
                             gradeAmounts.map((ga) => (
@@ -311,7 +321,7 @@ export function OtherPaymentCategoryDialog({
                                 </Label>
                                 {ga.enabled && (
                                   <div className="flex items-center gap-1 shrink-0">
-                                    <span className="text-xs text-muted-foreground hidden sm:inline">KSh</span>
+                                    <span className="text-xs text-muted-foreground hidden sm:inline">{t("KSh")}</span>
                                     <Input
                                       type="number"
                                       min="0"
@@ -339,7 +349,8 @@ export function OtherPaymentCategoryDialog({
               {gradeApplicability === "specific" && enabledGradesCount > 0 && (
                 <div className="p-3 bg-muted/50 rounded-lg space-y-1">
                   <p className="text-xs font-medium text-muted-foreground mb-2">
-                    This fee applies only to:
+
+                    {t("This fee applies only to:")}
                   </p>
                   {gradeAmounts
                     .filter((ga) => ga.enabled)
@@ -358,7 +369,8 @@ export function OtherPaymentCategoryDialog({
 
           <DialogFooter className="px-4 py-3 sm:px-6 border-t flex-row gap-2 sm:gap-0 shrink-0 bg-background">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="flex-1 sm:flex-none h-9">
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={loading || !name.trim() || !defaultAmount || (gradeApplicability === "specific" && enabledGradesCount === 0)} className="flex-1 sm:flex-none h-9">
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

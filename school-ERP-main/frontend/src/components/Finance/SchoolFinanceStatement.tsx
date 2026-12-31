@@ -14,6 +14,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { useGrades } from "@/hooks/useGrades";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface StatementLine {
   id: string;
@@ -64,6 +65,7 @@ const termLabel = (t?: string | null) =>
   t ? t.replace("term_", "Term ") : "General";
 
 export function SchoolFinanceStatement() {
+  const { t } = useLanguage();
   const { schoolInfo } = useSchoolInfo();
   const { grades } = useGrades();
   const { academicYears, currentYear } = useAcademicYears();
@@ -287,10 +289,12 @@ export function SchoolFinanceStatement() {
           </Button>
           <Button onClick={handleCsv} variant="outline" size="sm" className="gap-2">
             <FileSpreadsheet className="h-4 w-4" />
-            CSV
+
+            {t("CSV")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setShowFilters((prev) => !prev)}>
-            Filters
+
+            {t("Filters")}
           </Button>
         </div>
       </div>
@@ -299,11 +303,11 @@ export function SchoolFinanceStatement() {
         <Card>
           <CardContent className="p-3 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="space-y-1">
-              <Label className="text-xs">Academic Year</Label>
+              <Label className="text-xs">{t("Academic Year")}</Label>
               <Select value={year} onValueChange={setYear}>
                 <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Years</SelectItem>
+                  <SelectItem value="all">{t("All Years")}</SelectItem>
                   {academicYears.map((y: any) => (
                     <SelectItem key={y.id} value={String(y.year)}>{y.year}</SelectItem>
                   ))}
@@ -311,23 +315,23 @@ export function SchoolFinanceStatement() {
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Term</Label>
+              <Label className="text-xs">{t("Term")}</Label>
               <Select value={term} onValueChange={setTerm}>
                 <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Terms</SelectItem>
-                  <SelectItem value="term_1">Term 1</SelectItem>
-                  <SelectItem value="term_2">Term 2</SelectItem>
-                  <SelectItem value="term_3">Term 3</SelectItem>
+                  <SelectItem value="all">{t("All Terms")}</SelectItem>
+                  <SelectItem value="term_1">{t("Term 1")}</SelectItem>
+                  <SelectItem value="term_2">{t("Term 2")}</SelectItem>
+                  <SelectItem value="term_3">{t("Term 3")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Grade</Label>
+              <Label className="text-xs">{t("Grade")}</Label>
               <Select value={gradeId} onValueChange={setGradeId}>
                 <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Grades</SelectItem>
+                  <SelectItem value="all">{t("All Grades")}</SelectItem>
                   {grades.map((g: any) => (
                     <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>
                   ))}
@@ -335,20 +339,20 @@ export function SchoolFinanceStatement() {
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">From</Label>
+              <Label className="text-xs">{t("From")}</Label>
               <Input type="date" className="h-8 text-xs" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">To</Label>
+              <Label className="text-xs">{t("To")}</Label>
               <Input type="date" className="h-8 text-xs" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Learners</Label>
+              <Label className="text-xs">{t("Learners")}</Label>
               <Select value={scope} onValueChange={setScope}>
                 <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="active">Active only</SelectItem>
-                  <SelectItem value="all">All learners</SelectItem>
+                  <SelectItem value="active">{t("Active only")}</SelectItem>
+                  <SelectItem value="all">{t("All learners")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -385,47 +389,50 @@ export function SchoolFinanceStatement() {
               </div>
 
               <h3 className="text-center text-base font-bold uppercase tracking-wide mb-1">
-                School Financial Statement
+
+                {t("School Financial Statement")}
               </h3>
               <p className="text-center text-xs text-muted-foreground mb-4">
-                {periodLabel} · Generated {format(new Date(), "dd/MM/yyyy HH:mm")}
+                {periodLabel}  {t("· Generated")} {format(new Date(), "dd/MM/yyyy HH:mm")}
               </p>
 
               {/* General summary only */}
               <div className="mt-4 rounded-md border border-border bg-muted/20 p-3">
-                <p className="text-xs md:text-sm font-bold uppercase tracking-wide mb-3">General Summary</p>
+                <p className="text-xs md:text-sm font-bold uppercase tracking-wide mb-3">{t("General Summary")}</p>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-2 text-xs md:text-sm">
-                  <div><span className="font-semibold uppercase">Opening: </span>{money(summary?.opening_balance || 0)}</div>
-                  <div><span className="font-semibold uppercase">Debited: </span>{money(summary?.total_charged || 0)}</div>
-                  <div><span className="font-semibold uppercase">Credited: </span>{money(summary?.total_paid || 0)}</div>
-                  <div><span className="font-semibold uppercase">Discounts: </span>{money(summary?.total_discounts || 0)}</div>
-                  <div><span className="font-semibold uppercase">Write-offs: </span>{money(summary?.total_written_off || 0)}</div>
-                  <div><span className="font-semibold uppercase">Closing: </span>{money(summary?.closing_balance || 0)}</div>
+                  <div><span className="font-semibold uppercase">{t("Opening:")} </span>{money(summary?.opening_balance || 0)}</div>
+                  <div><span className="font-semibold uppercase">{t("Debited:")} </span>{money(summary?.total_charged || 0)}</div>
+                  <div><span className="font-semibold uppercase">{t("Credited:")} </span>{money(summary?.total_paid || 0)}</div>
+                  <div><span className="font-semibold uppercase">{t("Discounts:")} </span>{money(summary?.total_discounts || 0)}</div>
+                  <div><span className="font-semibold uppercase">{t("Write-offs:")} </span>{money(summary?.total_written_off || 0)}</div>
+                  <div><span className="font-semibold uppercase">{t("Closing:")} </span>{money(summary?.closing_balance || 0)}</div>
                 </div>
               </div>
 
               {/* Period breakdown */}
               <p className="text-xs md:text-sm font-bold uppercase tracking-wide mt-6 mb-2">
-                Summary by Year, Term and Grade
+
+                {t("Summary by Year, Term and Grade")}
               </p>
               <div className="w-full max-w-full overflow-x-auto overscroll-x-contain print:overflow-visible">
                 <table className="w-full min-w-[680px] print:min-w-0 border-collapse text-xs md:text-sm">
                   <thead>
                     <tr className="bg-muted/60">
-                      <th className="border border-border px-2 py-1.5 text-left">Year</th>
-                      <th className="border border-border px-2 py-1.5 text-left">Term</th>
-                      <th className="border border-border px-2 py-1.5 text-left">Grade</th>
-                      <th className="border border-border px-2 py-1.5 text-right">Debited (KES)</th>
-                      <th className="border border-border px-2 py-1.5 text-right">Credited (KES)</th>
-                      <th className="border border-border px-2 py-1.5 text-right">Discounts (KES)</th>
-                      <th className="border border-border px-2 py-1.5 text-right">Balance (KES)</th>
+                      <th className="border border-border px-2 py-1.5 text-left">{t("Year")}</th>
+                      <th className="border border-border px-2 py-1.5 text-left">{t("Term")}</th>
+                      <th className="border border-border px-2 py-1.5 text-left">{t("Grade")}</th>
+                      <th className="border border-border px-2 py-1.5 text-right">{t("Debited (KES)")}</th>
+                      <th className="border border-border px-2 py-1.5 text-right">{t("Credited (KES)")}</th>
+                      <th className="border border-border px-2 py-1.5 text-right">{t("Discounts (KES)")}</th>
+                      <th className="border border-border px-2 py-1.5 text-right">{t("Balance (KES)")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {breakdown.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="border border-border px-2 py-6 text-center text-muted-foreground">
-                          Nothing to summarise yet
+
+                          {t("Nothing to summarise yet")}
                         </td>
                       </tr>
                     ) : (
@@ -446,7 +453,8 @@ export function SchoolFinanceStatement() {
               </div>
 
               <p className="text-[11px] text-muted-foreground mt-5">
-                Entries shown: {lines.length} of {summary?.entry_count || 0} · Learners covered: {summary?.learner_count || 0}
+
+                {t("Entries shown:")} {lines.length}  {t("of")} {summary?.entry_count || 0}  {t("· Learners covered:")} {summary?.learner_count || 0}
                 {(summary?.entry_count || 0) > lines.length ? " · Narrow the filters to see the remaining entries." : ""}
               </p>
             </div>

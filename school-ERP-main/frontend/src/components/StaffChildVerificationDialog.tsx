@@ -8,6 +8,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { useDiscountSettings } from "@/hooks/useDiscountSettings";
 import { Loader2, CheckCircle, XCircle, UserCheck } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface StaffChildVerificationDialogProps {
   open: boolean;
@@ -22,6 +23,7 @@ export function StaffChildVerificationDialog({
   onVerified,
   onCancel,
 }: StaffChildVerificationDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { settings } = useDiscountSettings();
   const [employeeNumber, setEmployeeNumber] = useState("");
@@ -41,8 +43,8 @@ export function StaffChildVerificationDialog({
   const handleVerify = async () => {
     if (!employeeNumber.trim()) {
       toast({
-        title: "Error",
-        description: "Please enter an employee number",
+        title: t("Error"),
+        description: t("Please enter an employee number"),
         variant: "destructive",
       });
       return;
@@ -97,7 +99,7 @@ export function StaffChildVerificationDialog({
       });
     } catch (error: any) {
       toast({
-        title: "Verification Error",
+        title: t("Verification Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -140,10 +142,12 @@ export function StaffChildVerificationDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <UserCheck className="h-5 w-5" />
-            Verify Staff Parent
+
+            {t("Verify Staff Parent")}
           </DialogTitle>
           <DialogDescription>
-            Enter the employee number to verify the staff member and apply the staff parent discount.
+
+            {t("Enter the employee number to verify the staff member and apply the staff parent discount.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -152,7 +156,8 @@ export function StaffChildVerificationDialog({
           {isDiscountEnabled && discountPercentage > 0 && (
             <Alert className="bg-primary/10 border-primary/20">
               <AlertDescription className="text-sm">
-                Staff parent discount of <strong>{discountPercentage}%</strong> will be applied to all future term fees.
+
+                {t("Staff parent discount of")} <strong>{discountPercentage}%</strong>  {t("will be applied to all future term fees.")}
               </AlertDescription>
             </Alert>
           )}
@@ -160,18 +165,19 @@ export function StaffChildVerificationDialog({
           {!isDiscountEnabled && (
             <Alert className="bg-warning/10 border-warning/20">
               <AlertDescription className="text-sm text-warning">
-                Staff parent discount is currently disabled in settings. Enable it in Fee Management → Discount Settings.
+
+                {t("Staff parent discount is currently disabled in settings. Enable it in Fee Management → Discount Settings.")}
               </AlertDescription>
             </Alert>
           )}
 
           {/* Employee Number Input */}
           <div className="space-y-2">
-            <Label htmlFor="employeeNumber">Employee Number</Label>
+            <Label htmlFor="employeeNumber">{t("Employee Number")}</Label>
             <div className="flex gap-2">
               <Input
                 id="employeeNumber"
-                placeholder="e.g., EMP24001"
+                placeholder={t("e.g., EMP24001")}
                 value={employeeNumber}
                 onChange={(e) => {
                   setEmployeeNumber(e.target.value);
@@ -209,7 +215,7 @@ export function StaffChildVerificationDialog({
                 <div className="flex-1">
                   {verificationResult.verified ? (
                     <>
-                      <p className="font-semibold text-success">Staff Member Verified</p>
+                      <p className="font-semibold text-success">{t("Staff Member Verified")}</p>
                       <p className="text-sm text-muted-foreground mt-1">
                         <strong>{verificationResult.staffName}</strong>
                       </p>
@@ -219,7 +225,7 @@ export function StaffChildVerificationDialog({
                     </>
                   ) : (
                     <>
-                      <p className="font-semibold text-destructive">Verification Failed</p>
+                      <p className="font-semibold text-destructive">{t("Verification Failed")}</p>
                       <p className="text-sm text-muted-foreground mt-1">
                         {verificationResult.message}
                       </p>
@@ -233,13 +239,15 @@ export function StaffChildVerificationDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={handleCancel}>
-            Cancel
+
+            {t("Cancel")}
           </Button>
           <Button 
             onClick={handleConfirm} 
             disabled={!verificationResult?.verified}
           >
-            Confirm Staff Child
+
+            {t("Confirm Staff Child")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Download, Loader2 } from "lucide-react";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface StatementRow {
   date: string;
@@ -52,6 +53,7 @@ export function LearnerFeeStatement({
   admissionYear,
   elementId = "learner-fee-statement",
 }: LearnerFeeStatementProps) {
+  const { t } = useLanguage();
   const { schoolInfo } = useSchoolInfo();
   const [downloading, setDownloading] = useState(false);
 
@@ -182,7 +184,7 @@ export function LearnerFeeStatement({
                     .join("  |  ")}
                 </p>
               )}
-              <h3 className="text-sm sm:text-base font-bold uppercase tracking-wide mt-1">Fee Statement</h3>
+              <h3 className="text-sm sm:text-base font-bold uppercase tracking-wide mt-1">{t("Fee Statement")}</h3>
             </div>
             <Button
               onClick={handleDownload}
@@ -198,26 +200,26 @@ export function LearnerFeeStatement({
           {/* Learner details */}
           <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:text-xs md:text-sm border border-border p-2 sm:p-3 mb-4 sm:mb-6">
             <div className="min-w-0 flex gap-1 sm:gap-2">
-              <span className="font-semibold uppercase shrink-0">Name:</span>
+              <span className="font-semibold uppercase shrink-0">{t("Name:")}</span>
               <span className="text-muted-foreground truncate">{learnerName}</span>
             </div>
             <div className="min-w-0 flex gap-1 sm:gap-2">
-              <span className="font-semibold uppercase shrink-0">Adm:</span>
+              <span className="font-semibold uppercase shrink-0">{t("Adm:")}</span>
               <span className="text-muted-foreground truncate">{admissionNumber}</span>
             </div>
             <div className="min-w-0 flex gap-1 sm:gap-2">
-              <span className="font-semibold uppercase shrink-0">Grade:</span>
+              <span className="font-semibold uppercase shrink-0">{t("Grade:")}</span>
               <span className="text-muted-foreground truncate">
                 {gradeName || "-"}{streamName ? ` · ${streamName}` : ""}
               </span>
             </div>
             <div className="min-w-0 flex gap-1 sm:gap-2">
-              <span className="font-semibold uppercase shrink-0">Category:</span>
+              <span className="font-semibold uppercase shrink-0">{t("Category:")}</span>
               <span className="text-muted-foreground truncate">{boardingLabel || "-"}</span>
             </div>
             {admissionYear && (
               <div className="flex gap-2">
-                <span className="font-semibold uppercase">Admission Year:</span>
+                <span className="font-semibold uppercase">{t("Admission Year:")}</span>
                 <span className="text-muted-foreground">{admissionYear}</span>
               </div>
             )}
@@ -225,7 +227,7 @@ export function LearnerFeeStatement({
 
           {/* Period tables */}
           {groups.length === 0 ? (
-            <p className="text-center text-sm text-muted-foreground py-8">No statement entries yet</p>
+            <p className="text-center text-sm text-muted-foreground py-8">{t("No statement entries yet")}</p>
           ) : (
             groups.map((group) => (
               <div key={group.label} className="mb-6">
@@ -234,13 +236,13 @@ export function LearnerFeeStatement({
                   <table className="w-full min-w-[680px] print:min-w-0 border-collapse text-xs md:text-sm">
                     <thead>
                       <tr className="bg-muted/60">
-                        <th className="border border-border px-2 py-1.5 text-left w-10">No</th>
-                        <th className="border border-border px-2 py-1.5 text-left w-28">Date</th>
-                        <th className="border border-border px-2 py-1.5 text-left w-32">Ref</th>
-                        <th className="border border-border px-2 py-1.5 text-left">Description</th>
-                        <th className="border border-border px-2 py-1.5 text-right w-32">Debit (KES)</th>
-                        <th className="border border-border px-2 py-1.5 text-right w-32">Credit (KES)</th>
-                        <th className="border border-border px-2 py-1.5 text-right w-32">Balance (KES)</th>
+                        <th className="border border-border px-2 py-1.5 text-left w-10">{t("No")}</th>
+                        <th className="border border-border px-2 py-1.5 text-left w-28">{t("Date")}</th>
+                        <th className="border border-border px-2 py-1.5 text-left w-32">{t("Ref")}</th>
+                        <th className="border border-border px-2 py-1.5 text-left">{t("Description")}</th>
+                        <th className="border border-border px-2 py-1.5 text-right w-32">{t("Debit (KES)")}</th>
+                        <th className="border border-border px-2 py-1.5 text-right w-32">{t("Credit (KES)")}</th>
+                        <th className="border border-border px-2 py-1.5 text-right w-32">{t("Balance (KES)")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -272,14 +274,14 @@ export function LearnerFeeStatement({
 
           {/* Totals */}
           <div className="mt-6">
-            <p className="text-xs md:text-sm font-bold uppercase tracking-wide mb-2">Total</p>
+            <p className="text-xs md:text-sm font-bold uppercase tracking-wide mb-2">{t("Total")}</p>
             <div className="w-full max-w-full overflow-x-auto overscroll-x-contain print:overflow-visible">
               <table className="w-full min-w-[420px] print:min-w-0 border-collapse text-xs md:text-sm">
                 <thead>
                   <tr className="bg-muted/60">
-                    <th className="border border-border px-2 py-1.5 text-right">Debit (KES)</th>
-                    <th className="border border-border px-2 py-1.5 text-right">Credit (KES)</th>
-                    <th className="border border-border px-2 py-1.5 text-right">Balance (KES)</th>
+                    <th className="border border-border px-2 py-1.5 text-right">{t("Debit (KES)")}</th>
+                    <th className="border border-border px-2 py-1.5 text-right">{t("Credit (KES)")}</th>
+                    <th className="border border-border px-2 py-1.5 text-right">{t("Balance (KES)")}</th>
                   </tr>
                 </thead>
                 <tbody>

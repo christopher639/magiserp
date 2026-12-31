@@ -27,8 +27,10 @@ import { useToast } from "@/hooks/use-toast";
 import { azureApi } from "@/integrations/azure/client";
 import { GradeSelect } from "@/components/GradeSelect";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const Grades = () => {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const { schoolInfo } = useSchoolInfo();
   const { toast } = useToast();
@@ -101,15 +103,15 @@ const Grades = () => {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Grade deleted successfully",
+        title: translatePage("Success"),
+        description: translatePage("Grade deleted successfully"),
       });
       fetchGrades();
       setDeleteGradeDialogOpen(false);
       setSelectedGrade(null);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -127,8 +129,8 @@ const Grades = () => {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Stream deleted successfully",
+        title: translatePage("Success"),
+        description: translatePage("Stream deleted successfully"),
       });
       fetchManageStreams();
       fetchGrades();
@@ -136,7 +138,7 @@ const Grades = () => {
       setSelectedStream(null);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -146,8 +148,8 @@ const Grades = () => {
   const handleDownloadPDF = async () => {
     if (!selectedGradeId || learners.length === 0) {
       toast({
-        title: "No data to download",
-        description: "Please select a grade with learners first",
+        title: translatePage("No data to download"),
+        description: translatePage("Please select a grade with learners first"),
         variant: "destructive",
       });
       return;
@@ -284,14 +286,14 @@ const Grades = () => {
       doc.save(fileName);
 
       toast({
-        title: "PDF Downloaded",
+        title: translatePage("PDF Downloaded"),
         description: `Learner list for ${gradeName} has been downloaded`,
       });
     } catch (error) {
       console.error("Error generating PDF:", error);
       toast({
-        title: "Error",
-        description: "Failed to generate PDF",
+        title: translatePage("Error"),
+        description: translatePage("Failed to generate PDF"),
         variant: "destructive",
       });
     }
@@ -303,8 +305,8 @@ const Grades = () => {
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-xl font-bold text-foreground">Grades & Streams</h1>
-            <p className="text-sm text-muted-foreground">Filter by grade and stream to manage learners</p>
+            <h1 className="text-xl font-bold text-foreground">{translatePage("Grades & Streams")}</h1>
+            <p className="text-sm text-muted-foreground">{translatePage("Filter by grade and stream to manage learners")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" size="icon" onClick={() => navigate("/settings")}>
@@ -312,11 +314,13 @@ const Grades = () => {
             </Button>
             <Button className="gap-2" onClick={() => setAddStreamDialogOpen(true)}>
               <Plus className="h-4 w-4" />
-              Add New Stream
+
+              {translatePage("Add New Stream")}
             </Button>
             <Button variant="outline" className="gap-2" onClick={() => setFilterDialogOpen(true)}>
               <Filter className="h-4 w-4" />
-              Filter learners
+
+              {translatePage("Filter learners")}
             </Button>
           </div>
         </div>
@@ -328,12 +332,12 @@ const Grades = () => {
             <table className="min-w-full">
               <thead className="border-b border-border bg-muted/50">
                 <tr className="text-left font-medium text-muted-foreground text-sm">
-                  <th className="px-2.5 py-2">Grade</th>
-                  <th className="px-2.5 py-2 hidden sm:table-cell">Level</th>
-                  <th className="px-2.5 py-2 text-center">Learners</th>
-                  <th className="px-2.5 py-2 text-center hidden md:table-cell">Streams</th>
-                  <th className="px-2.5 py-2 hidden lg:table-cell">Status</th>
-                  <th className="px-2.5 py-2 text-right">Actions</th>
+                  <th className="px-2.5 py-2">{translatePage("Grade")}</th>
+                  <th className="px-2.5 py-2 hidden sm:table-cell">{translatePage("Level")}</th>
+                  <th className="px-2.5 py-2 text-center">{translatePage("Learners")}</th>
+                  <th className="px-2.5 py-2 text-center hidden md:table-cell">{translatePage("Streams")}</th>
+                  <th className="px-2.5 py-2 hidden lg:table-cell">{translatePage("Status")}</th>
+                  <th className="px-2.5 py-2 text-right">{translatePage("Actions")}</th>
                 </tr>
               </thead>
             </table>
@@ -386,7 +390,7 @@ const Grades = () => {
                         </td>
                         <td className="px-2.5 py-1.5 hidden lg:table-cell">
                           {grade.is_last_grade ? (
-                            <Badge variant="secondary" className="text-[10px] font-semibold uppercase tracking-wide">Final</Badge>
+                            <Badge variant="secondary" className="text-[10px] font-semibold uppercase tracking-wide">{translatePage("Final")}</Badge>
                           ) : (
                             <span className="text-xs text-muted-foreground">—</span>
                           )}
@@ -400,7 +404,7 @@ const Grades = () => {
                               className="h-6 px-2.5 text-xs gap-1 rounded-full font-medium"
                             >
                               <Users className="h-3 w-3" />
-                              <span className="hidden sm:inline">Learners</span>
+                              <span className="hidden sm:inline">{translatePage("Learners")}</span>
                             </Button>
                             <Button
                               variant="outline"
@@ -412,7 +416,7 @@ const Grades = () => {
                               className="h-6 px-2.5 text-xs gap-1 rounded-full font-medium"
                             >
                               <Pencil className="h-3 w-3" />
-                              <span className="hidden sm:inline">Manage</span>
+                              <span className="hidden sm:inline">{translatePage("Manage")}</span>
                             </Button>
                           </div>
                         </td>
@@ -432,8 +436,8 @@ const Grades = () => {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 {/* Left: title + inline filters */}
                 <div className="flex flex-wrap items-center gap-4">
-                  <DialogTitle className="text-lg font-semibold flex-shrink-0">Filter Learners</DialogTitle>
-                  <DialogDescription className="sr-only">Choose a grade and stream to narrow down the learner list.</DialogDescription>
+                  <DialogTitle className="text-lg font-semibold flex-shrink-0">{translatePage("Filter Learners")}</DialogTitle>
+                  <DialogDescription className="sr-only">{translatePage("Choose a grade and stream to narrow down the learner list.")}</DialogDescription>
 
                   {/* Grade select */}
                   <div className="flex-shrink-0">
@@ -441,7 +445,7 @@ const Grades = () => {
                       grades={grades}
                       value={selectedGradeId}
                       onValueChange={(val) => { setSelectedGradeId(val); setSelectedLearners([]); }}
-                      placeholder="Select grade"
+                      placeholder={translatePage("Select grade")}
                       className="h-10 w-44"
                       showCounts
                     />
@@ -458,7 +462,7 @@ const Grades = () => {
                         <SelectValue placeholder={selectedGradeId ? "All streams" : "—"} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Streams</SelectItem>
+                        <SelectItem value="all">{translatePage("All Streams")}</SelectItem>
                         {streams.map((s) => (
                           <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                         ))}
@@ -470,7 +474,7 @@ const Grades = () => {
                   {selectedGradeId && (
                     <Badge variant="secondary" className="text-sm px-3 py-1 flex-shrink-0">
                       <Users className="mr-1.5 h-3.5 w-3.5" />
-                      {learners.length} learner{learners.length !== 1 ? 's' : ''}
+                      {learners.length}  {translatePage("learner")}{learners.length !== 1 ? 's' : ''}
                     </Badge>
                   )}
                 </div>
@@ -481,18 +485,21 @@ const Grades = () => {
                     <>
                       <Button size="default" variant="outline" onClick={() => setPromoteDialogOpen(true)} className="gap-2">
                         <ArrowUp className="h-4 w-4" />
-                        Promote ({selectedLearners.length})
+
+                        {translatePage("Promote (")}{selectedLearners.length})
                       </Button>
                       <Button size="default" variant="outline" onClick={() => navigate("/performance")} className="gap-2">
                         <FileDown className="h-4 w-4" />
-                        Performance
+
+                        {translatePage("Performance")}
                       </Button>
                     </>
                   )}
                   {learners.length > 0 && (
                     <Button variant="outline" size="default" onClick={handleDownloadPDF} className="gap-2">
                       <Download className="h-4 w-4" />
-                      Download PDF
+
+                      {translatePage("Download PDF")}
                     </Button>
                   )}
                 </div>
@@ -518,13 +525,15 @@ const Grades = () => {
 
               {!selectedGradeId ? (
                 <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
-                  Select a grade to view learners
+
+                  {translatePage("Select a grade to view learners")}
                 </div>
               ) : loading ? (
                 <div className="p-6"><Skeleton className="h-64 w-full" /></div>
               ) : learners.length === 0 ? (
                 <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
-                  No learners found for the selected filters
+
+                  {translatePage("No learners found for the selected filters")}
                 </div>
               ) : (
                 <div className="flex-1 min-h-0 overflow-y-scroll relative z-10 scrollbar-always">
@@ -544,12 +553,12 @@ const Grades = () => {
                               onCheckedChange={handleSelectAll}
                             />
                           </th>
-                          <th className="pb-3 pt-3 pr-4">Admission #</th>
-                          <th className="pb-3 pt-3 pr-4">Name</th>
-                          <th className="pb-3 pt-3 pr-4 hidden sm:table-cell">Gender</th>
-                          <th className="pb-3 pt-3 pr-4 hidden md:table-cell">Stream</th>
-                          <th className="pb-3 pt-3 pr-4 hidden md:table-cell">Boarding</th>
-                          <th className="pb-3 pt-3 pr-6">Status</th>
+                          <th className="pb-3 pt-3 pr-4">{translatePage("Admission #")}</th>
+                          <th className="pb-3 pt-3 pr-4">{translatePage("Name")}</th>
+                          <th className="pb-3 pt-3 pr-4 hidden sm:table-cell">{translatePage("Gender")}</th>
+                          <th className="pb-3 pt-3 pr-4 hidden md:table-cell">{translatePage("Stream")}</th>
+                          <th className="pb-3 pt-3 pr-4 hidden md:table-cell">{translatePage("Boarding")}</th>
+                          <th className="pb-3 pt-3 pr-6">{translatePage("Status")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border">
@@ -588,7 +597,7 @@ const Grades = () => {
             </div>
 
             <div className="px-6 py-3 border-t border-border flex-shrink-0 flex justify-end">
-              <Button variant="outline" onClick={() => setFilterDialogOpen(false)}>Close</Button>
+              <Button variant="outline" onClick={() => setFilterDialogOpen(false)}>{translatePage("Close")}</Button>
             </div>
           </DialogContent>
         </Dialog>
@@ -600,15 +609,16 @@ const Grades = () => {
         }}>
           <DialogContent className="max-w-2xl space-y-6">
             <DialogHeader>
-              <DialogTitle>Manage {managedGrade?.name || "Grade"} streams</DialogTitle>
+              <DialogTitle>{translatePage("Manage")} {managedGrade?.name || "Grade"}  {translatePage("streams")}</DialogTitle>
               <DialogDescription className="text-sm text-muted-foreground">
-                Edit grade settings, promote it to final, or update the streams listed below.
+
+                {translatePage("Edit grade settings, promote it to final, or update the streams listed below.")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
                 <p className="text-xs text-amber-800 dark:text-amber-200">
-                  <strong>Warning:</strong> Changes here affect all learners tied to this grade. Grades or streams that still have learners cannot be deleted.
+                  <strong>{translatePage("Warning:")}</strong>  {translatePage("Changes here affect all learners tied to this grade. Grades or streams that still have learners cannot be deleted.")}
                 </p>
               </div>
               <div className="space-y-3 rounded-lg border border-border p-4">
@@ -617,11 +627,11 @@ const Grades = () => {
                     <p className="font-medium text-sm flex items-center gap-2">
                       {managedGrade?.name}
                       {managedGrade?.is_last_grade && (
-                        <Badge variant="secondary" className="text-xs">Final Grade</Badge>
+                        <Badge variant="secondary" className="text-xs">{translatePage("Final Grade")}</Badge>
                       )}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {managedGrade?.learner_count || 0} learners • {managedGrade?.stream_count || 0} streams
+                      {managedGrade?.learner_count || 0}  {translatePage("learners •")} {managedGrade?.stream_count || 0}  {translatePage("streams")}
                     </p>
                   </div>
                 </div>
@@ -635,7 +645,8 @@ const Grades = () => {
                     }}
                   >
                     <Pencil className="h-4 w-4 mr-1" />
-                    Edit grade
+
+                    {translatePage("Edit grade")}
                   </Button>
                   <Button
                     variant={managedGrade?.is_last_grade ? "secondary" : "outline"}
@@ -657,21 +668,22 @@ const Grades = () => {
                     }}
                   >
                     <Trash2 className="h-4 w-4 mr-1" />
-                    Delete
+
+                    {translatePage("Delete")}
                   </Button>
                 </div>
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Streams in this grade</p>
-                  <span className="text-xs text-muted-foreground">{manageStreams.length} stream{manageStreams.length === 1 ? "" : "s"}</span>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">{translatePage("Streams in this grade")}</p>
+                  <span className="text-xs text-muted-foreground">{manageStreams.length}  {translatePage("stream")}{manageStreams.length === 1 ? "" : "s"}</span>
                 </div>
                 {manageStreamsLoading ? (
                   <Skeleton className="h-20 w-full" />
                 ) : manageStreams.length === 0 ? (
                   <div className="rounded-lg border border-border/60 p-3 text-sm text-muted-foreground flex items-center gap-2">
                     <XCircle className="h-4 w-4 text-muted-foreground" />
-                    <span>No streams added yet for this grade.</span>
+                    <span>{translatePage("No streams added yet for this grade.")}</span>
                   </div>
                 ) : (
                   <div className="space-y-2 max-h-52 overflow-y-auto">
@@ -680,7 +692,8 @@ const Grades = () => {
                         <div>
                           <p className="font-medium text-sm">{stream.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            Capacity: {stream.capacity || "Unlimited"}
+
+                            {translatePage("Capacity:")} {stream.capacity || "Unlimited"}
                           </p>
                         </div>
                         <div className="flex gap-2">
@@ -693,7 +706,8 @@ const Grades = () => {
                             }}
                           >
                             <Pencil className="h-4 w-4 mr-1" />
-                            Edit
+
+                            {translatePage("Edit")}
                           </Button>
                           <Button
                             variant="destructive"
@@ -704,7 +718,8 @@ const Grades = () => {
                             }}
                           >
                             <Trash2 className="h-4 w-4 mr-1" />
-                            Delete
+
+                            {translatePage("Delete")}
                           </Button>
                         </div>
                       </div>
@@ -714,7 +729,7 @@ const Grades = () => {
               </div>
             </div>
             <DialogFooter className="pt-3">
-              <Button onClick={closeManageStreamsModal}>Close</Button>
+              <Button onClick={closeManageStreamsModal}>{translatePage("Close")}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -762,16 +777,17 @@ const Grades = () => {
         <AlertDialog open={deleteGradeDialogOpen} onOpenChange={setDeleteGradeDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete Grade</AlertDialogTitle>
+              <AlertDialogTitle>{translatePage("Delete Grade")}</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you sure you want to delete "{selectedGrade?.name}"? This action cannot be undone.
-                Note: Grades with learners cannot be deleted.
+
+                {translatePage("Are you sure you want to delete \"")}{selectedGrade?.name}{translatePage("\"? This action cannot be undone.\n                Note: Grades with learners cannot be deleted.")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{translatePage("Cancel")}</AlertDialogCancel>
               <AlertDialogAction onClick={handleDeleteGrade} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                Delete
+
+                {translatePage("Delete")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -780,16 +796,17 @@ const Grades = () => {
         <AlertDialog open={deleteStreamDialogOpen} onOpenChange={setDeleteStreamDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete Stream</AlertDialogTitle>
+              <AlertDialogTitle>{translatePage("Delete Stream")}</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you sure you want to delete "{selectedStream?.name}"? This action cannot be undone.
-                Note: Streams with learners cannot be deleted.
+
+                {translatePage("Are you sure you want to delete \"")}{selectedStream?.name}{translatePage("\"? This action cannot be undone.\n                Note: Streams with learners cannot be deleted.")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{translatePage("Cancel")}</AlertDialogCancel>
               <AlertDialogAction onClick={handleDeleteStream} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                Delete
+
+                {translatePage("Delete")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

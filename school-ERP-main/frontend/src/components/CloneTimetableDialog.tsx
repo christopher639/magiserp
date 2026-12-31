@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useAcademicYears } from "@/hooks/useAcademicYears";
 import { useGrades } from "@/hooks/useGrades";
 import { Copy } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CloneTimetableDialogProps {
   open: boolean;
@@ -23,6 +24,7 @@ interface CloneTimetableDialogProps {
 const TERMS = ['Term 1', 'Term 2', 'Term 3'];
 
 export function CloneTimetableDialog({ open, onOpenChange, onClone, isLoading }: CloneTimetableDialogProps) {
+  const { t } = useLanguage();
   const { academicYears } = useAcademicYears();
   const { grades } = useGrades();
 
@@ -51,24 +53,26 @@ export function CloneTimetableDialog({ open, onOpenChange, onClone, isLoading }:
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg">
             <Copy className="h-5 w-5" />
-            Clone Timetable
+
+            {t("Clone Timetable")}
           </DialogTitle>
           <DialogDescription className="text-sm">
-            Copy timetable entries from one term to another. You can optionally filter by grade.
+
+            {t("Copy timetable entries from one term to another. You can optionally filter by grade.")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-3">
-            <h4 className="font-medium text-sm">Source (Copy From)</h4>
+            <h4 className="font-medium text-sm">{t("Source (Copy From)")}</h4>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label className="text-sm">Academic Year</Label>
+                <Label className="text-sm">{t("Academic Year")}</Label>
                 <Select
                   value={formData.sourceAcademicYear}
                   onValueChange={(value) => setFormData({ ...formData, sourceAcademicYear: value })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select year" />
+                    <SelectValue placeholder={t("Select year")} />
                   </SelectTrigger>
                   <SelectContent>
                     {academicYears.map(year => (
@@ -80,13 +84,13 @@ export function CloneTimetableDialog({ open, onOpenChange, onClone, isLoading }:
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-sm">Term</Label>
+                <Label className="text-sm">{t("Term")}</Label>
                 <Select
                   value={formData.sourceTerm}
                   onValueChange={(value) => setFormData({ ...formData, sourceTerm: value })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select term" />
+                    <SelectValue placeholder={t("Select term")} />
                   </SelectTrigger>
                   <SelectContent>
                     {TERMS.map(term => (
@@ -101,16 +105,16 @@ export function CloneTimetableDialog({ open, onOpenChange, onClone, isLoading }:
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-medium text-sm">Target (Copy To)</h4>
+            <h4 className="font-medium text-sm">{t("Target (Copy To)")}</h4>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label className="text-sm">Academic Year</Label>
+                <Label className="text-sm">{t("Academic Year")}</Label>
                 <Select
                   value={formData.targetAcademicYear}
                   onValueChange={(value) => setFormData({ ...formData, targetAcademicYear: value })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select year" />
+                    <SelectValue placeholder={t("Select year")} />
                   </SelectTrigger>
                   <SelectContent>
                     {academicYears.map(year => (
@@ -122,13 +126,13 @@ export function CloneTimetableDialog({ open, onOpenChange, onClone, isLoading }:
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-sm">Term</Label>
+                <Label className="text-sm">{t("Term")}</Label>
                 <Select
                   value={formData.targetTerm}
                   onValueChange={(value) => setFormData({ ...formData, targetTerm: value })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select term" />
+                    <SelectValue placeholder={t("Select term")} />
                   </SelectTrigger>
                   <SelectContent>
                     {TERMS.map(term => (
@@ -143,16 +147,16 @@ export function CloneTimetableDialog({ open, onOpenChange, onClone, isLoading }:
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm">Grade (Optional - leave empty to clone all)</Label>
+            <Label className="text-sm">{t("Grade (Optional - leave empty to clone all)")}</Label>
             <Select
               value={formData.gradeId}
               onValueChange={(value) => setFormData({ ...formData, gradeId: value === 'all' ? '' : value })}
             >
               <SelectTrigger>
-                <SelectValue placeholder="All grades" />
+                <SelectValue placeholder={t("All grades")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Grades</SelectItem>
+                <SelectItem value="all">{t("All Grades")}</SelectItem>
                 {grades.map(grade => (
                   <SelectItem key={grade.id} value={grade.id}>
                     {grade.name}
@@ -164,7 +168,8 @@ export function CloneTimetableDialog({ open, onOpenChange, onClone, isLoading }:
 
           <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button
               type="submit"

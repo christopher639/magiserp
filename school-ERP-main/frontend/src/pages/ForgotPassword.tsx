@@ -8,8 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { School, Loader2, ArrowLeft, KeyRound, Mail, Phone, Shield } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function ForgotPassword() {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const { schoolInfo, loading: schoolLoading } = usePublicSchoolInfo();
   const { toast } = useToast();
@@ -22,8 +24,8 @@ export default function ForgotPassword() {
     
     if (!identifier.trim()) {
       toast({ 
-        title: "Error", 
-        description: "Please enter your identifier", 
+        title: translatePage("Error"),
+        description: translatePage("Please enter your identifier"),
         variant: "destructive" 
       });
       return;
@@ -71,13 +73,13 @@ export default function ForgotPassword() {
         });
         
         toast({ 
-          title: "OTP Sent", 
+          title: translatePage("OTP Sent"),
           description: response.data.message || "Verification code sent successfully" 
         });
       } else if (response.data?.no_phone) {
         toast({ 
-          title: "Cannot Reset Password", 
-          description: "No phone number or email associated with this account. Please contact the administrator.",
+          title: translatePage("Cannot Reset Password"),
+          description: translatePage("No phone number or email associated with this account. Please contact the administrator."),
           variant: "destructive" 
         });
       } else {
@@ -90,8 +92,8 @@ export default function ForgotPassword() {
     } catch (error: any) {
       console.error("Forgot password error:", error);
       toast({ 
-        title: "Error", 
-        description: "Unable to process your request. Please try again.",
+        title: translatePage("Error"),
+        description: translatePage("Unable to process your request. Please try again."),
         variant: "destructive" 
       });
     } finally {
@@ -104,7 +106,7 @@ export default function ForgotPassword() {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-muted-foreground">{translatePage("Loading...")}</p>
         </div>
       </div>
     );
@@ -119,7 +121,7 @@ export default function ForgotPassword() {
             {schoolInfo?.logo_url ? (
               <img 
                 src={schoolInfo.logo_url} 
-                alt="School Logo" 
+                alt={translatePage("School Logo")}
                 className="mx-auto h-auto w-[200px] object-contain"
               />
             ) : (
@@ -138,9 +140,10 @@ export default function ForgotPassword() {
             <div className="mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-3">
               <KeyRound className="h-6 w-6 text-primary" />
             </div>
-            <CardTitle className="text-xl">Forgot Password?</CardTitle>
+            <CardTitle className="text-xl">{translatePage("Forgot Password?")}</CardTitle>
             <CardDescription className="text-sm">
-              Enter your identifier to receive a verification code
+
+              {translatePage("Enter your identifier to receive a verification code")}
             </CardDescription>
           </CardHeader>
           
@@ -148,14 +151,15 @@ export default function ForgotPassword() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="identifier" className="text-sm font-medium">
-                  Email or Phone Number
+
+                  {translatePage("Email or Phone Number")}
                 </Label>
                 <Input
                   id="identifier"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   className="h-11 rounded-lg"
-                  placeholder="enter email or phone number"
+                  placeholder={translatePage("enter email or phone number")}
                   disabled={isSubmitting}
                 />
               </div>
@@ -168,12 +172,14 @@ export default function ForgotPassword() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Processing...
+
+                    {translatePage("Processing...")}
                   </>
                 ) : (
                   <>
                     <Shield className="mr-2 h-4 w-4" />
-                    Send Verification Code
+
+                    {translatePage("Send Verification Code")}
                   </>
                 )}
               </Button>
@@ -183,11 +189,11 @@ export default function ForgotPassword() {
             <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Phone className="h-3.5 w-3.5" />
-                <span>SMS</span>
+                <span>{translatePage("SMS")}</span>
               </div>
               <div className="flex items-center gap-1">
                 <Mail className="h-3.5 w-3.5" />
-                <span>Email</span>
+                <span>{translatePage("Email")}</span>
               </div>
             </div>
             
@@ -197,7 +203,8 @@ export default function ForgotPassword() {
                 className="inline-flex items-center text-sm text-primary hover:underline"
               >
                 <ArrowLeft className="mr-1.5 h-4 w-4" />
-                Back to Sign In
+
+                {translatePage("Back to Sign In")}
               </Link>
             </div>
           </CardContent>

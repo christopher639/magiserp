@@ -59,6 +59,7 @@ import {
   TableIcon,
   X,
 } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface OutletContext {
   teacher: any;
@@ -95,6 +96,7 @@ const CHART_COLORS = [
 
 // Custom tooltip for the trend chart
 const TrendTooltip = ({ active, payload, label }: any) => {
+  const { t: translatePage } = useLanguage();
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-lg border border-border/50 bg-background px-3 py-2 text-xs shadow-xl">
@@ -111,6 +113,7 @@ const TrendTooltip = ({ active, payload, label }: any) => {
 };
 
 export default function TeacherMyClass() {
+  const { t: translatePage } = useLanguage();
   const { toast } = useToast();
   const context = useOutletContext<OutletContext>();
   const teacher = context?.teacher;
@@ -202,7 +205,7 @@ export default function TeacherMyClass() {
           setClassStream(streams[0]);
         }
       } catch (err: any) {
-        toast({ title: "Error", description: err.message, variant: "destructive" });
+        toast({ title: translatePage("Error"), description: err.message, variant: "destructive" });
       } finally {
         setLoadingStream(false);
       }
@@ -218,7 +221,7 @@ export default function TeacherMyClass() {
     const fetchLearners = async () => {
       const sessionToken = localStorage.getItem(TEACHER_SESSION_KEY);
       if (!sessionToken) {
-        toast({ title: "Session error", description: "No active session found.", variant: "destructive" });
+        toast({ title: translatePage("Session error"), description: translatePage("No active session found."), variant: "destructive" });
         return;
       }
       try {
@@ -237,7 +240,7 @@ export default function TeacherMyClass() {
         setHasQueriedSummary(false);
         setSheetRecords([]);
       } catch (err: any) {
-        toast({ title: "Error loading learners", description: err.message, variant: "destructive" });
+        toast({ title: translatePage("Error loading learners"), description: err.message, variant: "destructive" });
       }
     };
 
@@ -308,8 +311,8 @@ export default function TeacherMyClass() {
   const handleQueryPerformance = async () => {
     if (!classStream || !selectedYear || !selectedTerm) {
       toast({
-        title: "Missing filters",
-        description: "Please select academic year and term.",
+        title: translatePage("Missing filters"),
+        description: translatePage("Please select academic year and term."),
         variant: "destructive",
       });
       return;
@@ -335,7 +338,7 @@ export default function TeacherMyClass() {
       setPerformanceRecords(Array.isArray(records) ? records : []);
       setHasQueried(true);
     } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: err.message, variant: "destructive" });
     } finally {
       setQueryLoading(false);
     }
@@ -344,8 +347,8 @@ export default function TeacherMyClass() {
   const handleQuerySummary = async () => {
     if (!classStream || !summaryYear || !summaryTerm) {
       toast({
-        title: "Missing filters",
-        description: "Please select academic year and term for the summary.",
+        title: translatePage("Missing filters"),
+        description: translatePage("Please select academic year and term for the summary."),
         variant: "destructive",
       });
       return;
@@ -370,7 +373,7 @@ export default function TeacherMyClass() {
       setSummaryRecords(Array.isArray(records) ? records : []);
       setHasQueriedSummary(true);
     } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: err.message, variant: "destructive" });
     } finally {
       setSummaryLoading(false);
     }
@@ -401,7 +404,7 @@ export default function TeacherMyClass() {
       });
       setAttendanceMap(map);
     } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: err.message, variant: "destructive" });
     } finally {
       setAttendanceLoading(false);
     }
@@ -442,14 +445,14 @@ export default function TeacherMyClass() {
       const absentCount = Object.values(attendanceMap).filter((s) => s === "absent").length;
       const lateCount = Object.values(attendanceMap).filter((s) => s === "late").length;
       toast({
-        title: "Attendance Saved",
+        title: translatePage("Attendance Saved"),
         description: `${presentCount} present · ${lateCount} late · ${absentCount} absent — ${attendanceDate}`,
       });
       setAttendanceDialogOpen(false);
       // Refresh the attendance sheet
       loadSheetAttendance(sheetWeekDates);
     } catch (err: any) {
-      toast({ title: "Error saving attendance", description: err.message, variant: "destructive" });
+      toast({ title: translatePage("Error saving attendance"), description: err.message, variant: "destructive" });
     } finally {
       setSavingAttendance(false);
     }
@@ -493,7 +496,7 @@ export default function TeacherMyClass() {
       if (error) throw error;
       setSheetRecords(data || []);
     } catch (err: any) {
-      toast({ title: "Error loading attendance sheet", description: err.message, variant: "destructive" });
+      toast({ title: translatePage("Error loading attendance sheet"), description: err.message, variant: "destructive" });
     } finally {
       setSheetLoading(false);
     }
@@ -920,9 +923,10 @@ export default function TeacherMyClass() {
         <div className="h-20 w-20 rounded-full bg-muted flex items-center justify-center">
           <GraduationCap className="h-10 w-10 text-muted-foreground" />
         </div>
-        <h2 className="text-xl font-bold text-foreground">No Class Assigned</h2>
+        <h2 className="text-xl font-bold text-foreground">{translatePage("No Class Assigned")}</h2>
         <p className="text-muted-foreground max-w-sm">
-          You haven't been assigned as a class teacher to any stream yet. Please contact the administrator.
+
+          {translatePage("You haven't been assigned as a class teacher to any stream yet. Please contact the administrator.")}
         </p>
       </div>
     );
@@ -936,14 +940,15 @@ export default function TeacherMyClass() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-muted-foreground text-xs sm:text-sm">
-            Class teacher — {classStream.grade?.name} {classStream.name} Stream
+
+            {translatePage("Class teacher —")} {classStream.grade?.name} {classStream.name}  {translatePage("Stream")}
           </p>
         </div>
 
         {/* Stream switcher — only shown when assigned to multiple streams */}
         {allStreams.length > 1 && (
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs text-muted-foreground font-medium">Switch stream:</span>
+            <span className="text-xs text-muted-foreground font-medium">{translatePage("Switch stream:")}</span>
             {allStreams.map((s) => (
               <button
                 key={s.id}
@@ -965,7 +970,7 @@ export default function TeacherMyClass() {
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Card>
           <CardContent className="p-3 sm:p-4">
-            <p className="text-[10px] sm:text-xs text-muted-foreground">Total Learners</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground">{translatePage("Total Learners")}</p>
             <p className="text-2xl sm:text-3xl font-bold mt-1">{learners.length}</p>
             <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 truncate">
               {classStream.grade?.name} {classStream.name}
@@ -974,20 +979,20 @@ export default function TeacherMyClass() {
         </Card>
         <Card>
           <CardContent className="p-3 sm:p-4">
-            <p className="text-[10px] sm:text-xs text-muted-foreground">Male</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground">{translatePage("Male")}</p>
             <p className="text-2xl sm:text-3xl font-bold mt-1">
               {learners.filter((l) => l.gender === "male").length}
             </p>
-            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">Male learners</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">{translatePage("Male learners")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-3 sm:p-4">
-            <p className="text-[10px] sm:text-xs text-muted-foreground">Female</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground">{translatePage("Female")}</p>
             <p className="text-2xl sm:text-3xl font-bold mt-1">
               {learners.filter((l) => l.gender === "female").length}
             </p>
-            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">Female learners</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">{translatePage("Female learners")}</p>
           </CardContent>
         </Card>
       </div>
@@ -997,20 +1002,22 @@ export default function TeacherMyClass() {
         <CardHeader className="pb-2 px-3 sm:px-6">
           <CardTitle className="text-sm sm:text-base flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-            Performance Query
+
+            {translatePage("Performance Query")}
           </CardTitle>
           <CardDescription className="text-xs">
-            Select filters to view learner performance rankings for your class
+
+            {translatePage("Select filters to view learner performance rankings for your class")}
           </CardDescription>
         </CardHeader>
         <CardContent className="px-3 sm:px-6">
           <div className="flex items-end justify-between gap-2 sm:gap-3">
             <div className="flex min-w-0 flex-1 flex-wrap items-end gap-2 sm:gap-3">
               <div className="min-w-[100px] space-y-1">
-              <Label className="text-[10px] sm:text-xs">Academic Year</Label>
+              <Label className="text-[10px] sm:text-xs">{translatePage("Academic Year")}</Label>
               <Select value={selectedYear} onValueChange={setSelectedYear}>
                 <SelectTrigger className="w-full sm:w-32 h-8 text-xs">
-                  <SelectValue placeholder="Year" />
+                  <SelectValue placeholder={translatePage("Year")} />
                 </SelectTrigger>
                 <SelectContent>
                   {academicYears.map((y: any) => (
@@ -1021,10 +1028,10 @@ export default function TeacherMyClass() {
               </div>
 
               <div className="min-w-[82px] space-y-1">
-              <Label className="text-[10px] sm:text-xs">Term</Label>
+              <Label className="text-[10px] sm:text-xs">{translatePage("Term")}</Label>
               <Select value={selectedTerm} onValueChange={setSelectedTerm}>
                 <SelectTrigger className="w-full sm:w-28 h-8 text-xs">
-                  <SelectValue placeholder="Term" />
+                  <SelectValue placeholder={translatePage("Term")} />
                 </SelectTrigger>
                 <SelectContent>
                   {TERMS.map((t) => (
@@ -1035,13 +1042,13 @@ export default function TeacherMyClass() {
               </div>
 
               <div className="min-w-[120px] space-y-1">
-              <Label className="text-[10px] sm:text-xs">Exam Type</Label>
+              <Label className="text-[10px] sm:text-xs">{translatePage("Exam Type")}</Label>
               <Select value={selectedExamType} onValueChange={setSelectedExamType}>
                 <SelectTrigger className="w-full sm:w-40 h-8 text-xs">
-                  <SelectValue placeholder="Exam type" />
+                  <SelectValue placeholder={translatePage("Exam type")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All exam types</SelectItem>
+                  <SelectItem value="all">{translatePage("All exam types")}</SelectItem>
                   {activeExamTypes.map((et) => (
                     <SelectItem key={et.id} value={et.name}>
                       {et.name}
@@ -1076,19 +1083,21 @@ export default function TeacherMyClass() {
               <div>
                 <CardTitle className="text-sm sm:text-base flex items-center gap-2 flex-wrap">
                   <Medal className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                  Performance Rankings
+
+                  {translatePage("Performance Rankings")}
                   <span className="text-xs font-normal text-muted-foreground">
                     {selectedYear} · {getTermLabel(selectedTerm)}
                   </span>
                 </CardTitle>
                 <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
-                  Tap a learner to view subject breakdown
+
+                  {translatePage("Tap a learner to view subject breakdown")}
                 </p>
               </div>
               <div className="relative w-full sm:w-52">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
                 <Input
-                  placeholder="Search learner..."
+                  placeholder={translatePage("Search learner...")}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-7 h-8 text-xs"
@@ -1103,13 +1112,14 @@ export default function TeacherMyClass() {
                   <TableHeader>
                     <TableRow className="sticky top-0 z-20 bg-background/90 backdrop-blur-sm border-b border-border/70">
                     <TableHead className="w-10 pl-3 text-xs">#</TableHead>
-                    <TableHead className="hidden sm:table-cell text-xs">Admission</TableHead>
+                    <TableHead className="hidden sm:table-cell text-xs">{translatePage("Admission")}</TableHead>
                     <TableHead className="text-xs whitespace-nowrap" style={{ minWidth: "220px" }}>
-                      Learner
+
+                      {translatePage("Learner")}
                     </TableHead>
-                    <TableHead className="hidden sm:table-cell text-xs">Gender</TableHead>
-                    <TableHead className="text-xs">Avg %</TableHead>
-                    <TableHead className="text-xs">Grade</TableHead>
+                    <TableHead className="hidden sm:table-cell text-xs">{translatePage("Gender")}</TableHead>
+                    <TableHead className="text-xs">{translatePage("Avg %")}</TableHead>
+                    <TableHead className="text-xs">{translatePage("Grade")}</TableHead>
                     {matrixAreas.map((area) => (
                       <TableHead
                         key={`rank-area-${area.name}`}
@@ -1126,7 +1136,8 @@ export default function TeacherMyClass() {
                   {filteredRanked.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={7 + matrixAreas.length} className="text-center py-8 text-muted-foreground text-xs sm:text-sm">
-                        No performance records found for the selected filters.
+
+                        {translatePage("No performance records found for the selected filters.")}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -1168,7 +1179,8 @@ export default function TeacherMyClass() {
                                 variant="outline"
                                 className="mt-0.5 text-[10px] sm:hidden"
                               >
-                                Top {rank}
+
+                                {translatePage("Top")} {rank}
                               </Badge>
                             )}
                           </TableCell>
@@ -1225,10 +1237,11 @@ export default function TeacherMyClass() {
           <DialogHeader className="px-4 pt-4 pb-3 border-b shrink-0">
             <DialogTitle className="flex items-center gap-2 text-base">
               <CalendarCheck className="h-4 w-4 text-muted-foreground" />
-              Attendance Register
+
+              {translatePage("Attendance Register")}
             </DialogTitle>
             <p className="text-xs text-muted-foreground mt-0.5">
-              {classStream?.grade?.name} {classStream?.name} — Mark daily attendance
+              {classStream?.grade?.name} {classStream?.name}  {translatePage("— Mark daily attendance")}
             </p>
           </DialogHeader>
 
@@ -1236,7 +1249,7 @@ export default function TeacherMyClass() {
           <div className="px-4 py-3 border-b shrink-0">
             <div className="flex items-center gap-2">
               <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-              <Label className="text-xs text-muted-foreground">Date</Label>
+              <Label className="text-xs text-muted-foreground">{translatePage("Date")}</Label>
               <input
                 type="date"
                 value={attendanceDate}
@@ -1249,13 +1262,13 @@ export default function TeacherMyClass() {
 
           {/* Legend */}
           <div className="px-4 py-2 border-b shrink-0 flex items-center gap-3 text-[10px] text-muted-foreground">
-            <span className="font-medium">Quick mark:</span>
+            <span className="font-medium">{translatePage("Quick mark:")}</span>
             <span style={{ display:"inline-flex" }}><svg width="18" height="18" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="10" fill="#dcfce7" stroke="#86efac" strokeWidth="1.5"/><polyline points="6,11 9.5,14.5 16,8" stroke="#16a34a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></span>
-            <span>Present</span>
+            <span>{translatePage("Present")}</span>
             <span style={{ display:"inline-flex" }}><svg width="18" height="18" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="10" fill="#fef9c3" stroke="#fde047" strokeWidth="1.5"/><circle cx="11" cy="11" r="7" stroke="#b45309" strokeWidth="1.5" fill="none"/><line x1="11" y1="7" x2="11" y2="11.5" stroke="#b45309" strokeWidth="2" strokeLinecap="round"/><line x1="11" y1="11.5" x2="13.5" y2="13.5" stroke="#b45309" strokeWidth="2" strokeLinecap="round"/></svg></span>
-            <span>Late</span>
+            <span>{translatePage("Late")}</span>
             <span style={{ display:"inline-flex" }}><svg width="18" height="18" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="10" fill="#fee2e2" stroke="#fca5a5" strokeWidth="1.5"/><line x1="7" y1="7" x2="15" y2="15" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round"/><line x1="15" y1="7" x2="7" y2="15" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round"/></svg></span>
-            <span>Absent</span>
+            <span>{translatePage("Absent")}</span>
           </div>
 
           {/* Summary bar */}
@@ -1263,18 +1276,18 @@ export default function TeacherMyClass() {
             <div className="px-4 py-2 border-b shrink-0 flex items-center gap-4 text-xs">
               <span className="flex items-center gap-1 text-green-700 font-medium">
                 <CheckCircle2 className="h-3 w-3" />
-                {Object.values(attendanceMap).filter((s) => s === "present").length} Present
+                {Object.values(attendanceMap).filter((s) => s === "present").length}  {translatePage("Present")}
               </span>
               <span className="flex items-center gap-1 text-amber-600 font-medium">
                 <Clock className="h-3 w-3" />
-                {Object.values(attendanceMap).filter((s) => s === "late").length} Late
+                {Object.values(attendanceMap).filter((s) => s === "late").length}  {translatePage("Late")}
               </span>
               <span className="flex items-center gap-1 text-red-600 font-medium">
                 <XCircle className="h-3 w-3" />
-                {Object.values(attendanceMap).filter((s) => s === "absent").length} Absent
+                {Object.values(attendanceMap).filter((s) => s === "absent").length}  {translatePage("Absent")}
               </span>
               <span className="ml-auto text-muted-foreground">
-                {learners.length} total
+                {learners.length}  {translatePage("total")}
               </span>
             </div>
           )}
@@ -1323,7 +1336,8 @@ export default function TeacherMyClass() {
           {/* Footer actions */}
           <div className="px-4 py-3 border-t shrink-0 flex gap-2 justify-end">
             <Button variant="outline" size="sm" className="text-xs h-8" onClick={() => setAttendanceDialogOpen(false)}>
-              Cancel
+
+              {translatePage("Cancel")}
             </Button>
             <Button
               size="sm"
@@ -1345,10 +1359,12 @@ export default function TeacherMyClass() {
             <div>
               <CardTitle className="text-sm sm:text-base flex items-center gap-2">
                 <TableIcon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                Attendance Sheet
+
+                {translatePage("Attendance Sheet")}
               </CardTitle>
               <CardDescription className="text-xs mt-0.5">
-                Weekly view — {classStream?.grade?.name} {classStream?.name}
+
+                {translatePage("Weekly view —")} {classStream?.grade?.name} {classStream?.name}
               </CardDescription>
             </div>
             {/* Week navigation */}
@@ -1365,7 +1381,8 @@ export default function TeacherMyClass() {
                 <ChevronRight className="h-3.5 w-3.5" />
               </Button>
               <Button size="sm" variant="ghost" className="h-7 px-2 text-xs text-foreground" onClick={goToCurrentWeek}>
-                Today
+
+                {translatePage("Today")}
               </Button>
               <Button
                 size="sm"
@@ -1374,7 +1391,7 @@ export default function TeacherMyClass() {
                 onClick={handleOpenAttendance}
               >
                 <CalendarCheck className="h-3.5 w-3.5" />
-                <span>Mark Today</span>
+                <span>{translatePage("Mark Today")}</span>
               </Button>
             </div>
           </div>
@@ -1385,14 +1402,15 @@ export default function TeacherMyClass() {
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : learners.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground text-xs">No learners in this class.</div>
+            <div className="text-center py-8 text-muted-foreground text-xs">{translatePage("No learners in this class.")}</div>
           ) : (
             <div className="overflow-x-auto scrollbar-visible" style={{ maxWidth: "100%" }}>
               <table className="text-xs border-collapse" style={{ minWidth: 520 }}>
                 <thead>
                   <tr className="bg-muted/40 border-b border-border">
                     <th className="sticky left-0 z-10 bg-muted/40 text-left font-semibold px-3 py-2.5 min-w-[140px] sm:min-w-[180px] border-r border-border text-[10px] sm:text-xs">
-                      Learner
+
+                      {translatePage("Learner")}
                     </th>
                     {sheetWeekDates.map((date, idx) => {
                       const d = new Date(date + "T00:00:00");
@@ -1445,21 +1463,21 @@ export default function TeacherMyClass() {
                               className={`text-center py-1.5 px-1 border-r border-border/40 last:border-r-0 ${isToday ? "bg-blue-50 dark:bg-blue-950/20" : ""}`}
                             >
                               {!status ? (
-                                <span title="Not recorded" style={{ color: "#d1d5db", display: "inline-flex" }}>
+                                <span title={translatePage("Not recorded")} style={{ color: "#d1d5db", display: "inline-flex" }}>
                                   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="10" cy="10" r="8" stroke="#d1d5db" strokeWidth="1.5" fill="none"/>
                                     <circle cx="10" cy="10" r="1.5" fill="#d1d5db"/>
                                   </svg>
                                 </span>
                               ) : status === "present" ? (
-                                <span title="Present" style={{ display: "inline-flex" }}>
+                                <span title={translatePage("Present")} style={{ display: "inline-flex" }}>
                                   <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="11" cy="11" r="10" fill="#dcfce7" stroke="#86efac" strokeWidth="1.5"/>
                                     <polyline points="6,11 9.5,14.5 16,8" stroke="#16a34a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
                                   </svg>
                                 </span>
                               ) : status === "late" ? (
-                                <span title="Late" style={{ display: "inline-flex" }}>
+                                <span title={translatePage("Late")} style={{ display: "inline-flex" }}>
                                   <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="11" cy="11" r="10" fill="#fef9c3" stroke="#fde047" strokeWidth="1.5"/>
                                     <circle cx="11" cy="11" r="7" stroke="#b45309" strokeWidth="1.5" fill="none"/>
@@ -1468,7 +1486,7 @@ export default function TeacherMyClass() {
                                   </svg>
                                 </span>
                               ) : (
-                                <span title="Absent" style={{ display: "inline-flex" }}>
+                                <span title={translatePage("Absent")} style={{ display: "inline-flex" }}>
                                   <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="11" cy="11" r="10" fill="#fee2e2" stroke="#fca5a5" strokeWidth="1.5"/>
                                     <line x1="7" y1="7" x2="15" y2="15" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round"/>
@@ -1495,7 +1513,8 @@ export default function TeacherMyClass() {
                 <tfoot>
                   <tr className="border-t-2 border-border bg-muted/30">
                     <td className="sticky left-0 z-10 bg-muted/30 px-3 py-2 font-semibold text-[10px] sm:text-xs border-r border-border text-muted-foreground">
-                      Day Summary
+
+                      {translatePage("Day Summary")}
                     </td>
                     {sheetDaySummary.map((day) => (
                       <td key={day.date} className="text-center py-2 px-1 border-r border-border/40 last:border-r-0">
@@ -1504,8 +1523,8 @@ export default function TeacherMyClass() {
                         ) : (
                           <div className="flex flex-col items-center gap-0.5">
                             <span className="text-green-600 font-bold text-[10px]">{day.present}</span>
-                            {day.late > 0 && <span className="text-amber-500 text-[9px]">+{day.late}L</span>}
-                            {day.absent > 0 && <span className="text-red-500 text-[9px]">{day.absent}A</span>}
+                            {day.late > 0 && <span className="text-amber-500 text-[9px]">+{day.late}{translatePage("L")}</span>}
+                            {day.absent > 0 && <span className="text-red-500 text-[9px]">{day.absent}{translatePage("A")}</span>}
                           </div>
                         )}
                       </td>
@@ -1518,20 +1537,23 @@ export default function TeacherMyClass() {
           )}
           {/* Legend */}
           <div className="flex items-center gap-3 px-4 py-2.5 border-t border-border/50 text-[10px] text-muted-foreground flex-wrap">
-            <span className="font-medium">Legend:</span>
+            <span className="font-medium">{translatePage("Legend:")}</span>
             <span className="flex items-center gap-1">
               <span style={{ display:"inline-flex" }}><svg width="16" height="16" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="10" fill="#dcfce7" stroke="#86efac" strokeWidth="1.5"/><polyline points="6,11 9.5,14.5 16,8" stroke="#16a34a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg></span>
-              Present
+
+              {translatePage("Present")}
             </span>
             <span className="flex items-center gap-1">
               <span style={{ display:"inline-flex" }}><svg width="16" height="16" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="10" fill="#fef9c3" stroke="#fde047" strokeWidth="1.5"/><circle cx="11" cy="11" r="7" stroke="#b45309" strokeWidth="1.5" fill="none"/><line x1="11" y1="7" x2="11" y2="11.5" stroke="#b45309" strokeWidth="2" strokeLinecap="round"/><line x1="11" y1="11.5" x2="13.5" y2="13.5" stroke="#b45309" strokeWidth="2" strokeLinecap="round"/></svg></span>
-              Late
+
+              {translatePage("Late")}
             </span>
             <span className="flex items-center gap-1">
               <span style={{ display:"inline-flex" }}><svg width="16" height="16" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="10" fill="#fee2e2" stroke="#fca5a5" strokeWidth="1.5"/><line x1="7" y1="7" x2="15" y2="15" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round"/><line x1="15" y1="7" x2="7" y2="15" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round"/></svg></span>
-              Absent
+
+              {translatePage("Absent")}
             </span>
-            <span className="flex items-center gap-1 opacity-50">· Not recorded</span>
+            <span className="flex items-center gap-1 opacity-50">{translatePage("· Not recorded")}</span>
           </div>
         </CardContent>
       </Card>
@@ -1542,10 +1564,12 @@ export default function TeacherMyClass() {
           <CardHeader className="pb-2 px-3 sm:px-6">
             <CardTitle className="text-sm sm:text-base flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-              Grade Subjects ({learningAreas.length})
+
+              {translatePage("Grade Subjects (")}{learningAreas.length})
             </CardTitle>
             <CardDescription className="text-xs">
-              Learning areas registered for {classStream.grade?.name}
+
+              {translatePage("Learning areas registered for")} {classStream.grade?.name}
             </CardDescription>
           </CardHeader>
           <CardContent className="px-3 sm:px-6 pb-4">
@@ -1569,10 +1593,12 @@ export default function TeacherMyClass() {
           <CardHeader className="pb-2 px-3 sm:px-6">
             <CardTitle className="text-sm sm:text-base flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-              Subject Summary
+
+              {translatePage("Subject Summary")}
             </CardTitle>
             <CardDescription className="text-xs">
-              Class average per learning area for a selected period
+
+              {translatePage("Class average per learning area for a selected period")}
             </CardDescription>
           </CardHeader>
           <CardContent className="px-3 sm:px-6 pb-4 space-y-3">
@@ -1580,10 +1606,10 @@ export default function TeacherMyClass() {
             <div className="flex items-end justify-between gap-2 sm:gap-3">
               <div className="flex min-w-0 flex-1 flex-wrap items-end gap-2 sm:gap-3">
               <div className="min-w-[100px] space-y-1">
-                <Label className="text-[10px] sm:text-xs">Academic Year</Label>
+                <Label className="text-[10px] sm:text-xs">{translatePage("Academic Year")}</Label>
                 <Select value={summaryYear} onValueChange={setSummaryYear}>
                   <SelectTrigger className="w-full sm:w-32 h-8 text-xs">
-                    <SelectValue placeholder="Year" />
+                    <SelectValue placeholder={translatePage("Year")} />
                   </SelectTrigger>
                   <SelectContent>
                     {academicYears.map((y: any) => (
@@ -1593,10 +1619,10 @@ export default function TeacherMyClass() {
                 </Select>
               </div>
               <div className="min-w-[82px] space-y-1">
-                <Label className="text-[10px] sm:text-xs">Term</Label>
+                <Label className="text-[10px] sm:text-xs">{translatePage("Term")}</Label>
                 <Select value={summaryTerm} onValueChange={setSummaryTerm}>
                   <SelectTrigger className="w-full sm:w-28 h-8 text-xs">
-                    <SelectValue placeholder="Term" />
+                    <SelectValue placeholder={translatePage("Term")} />
                   </SelectTrigger>
                   <SelectContent>
                     {TERMS.map((t) => (
@@ -1606,13 +1632,13 @@ export default function TeacherMyClass() {
                 </Select>
               </div>
               <div className="min-w-[120px] space-y-1">
-                <Label className="text-[10px] sm:text-xs">Exam Type</Label>
+                <Label className="text-[10px] sm:text-xs">{translatePage("Exam Type")}</Label>
                 <Select value={summaryExamType} onValueChange={setSummaryExamType}>
                   <SelectTrigger className="w-full sm:w-32 h-8 text-xs">
-                    <SelectValue placeholder="Exam Type" />
+                    <SelectValue placeholder={translatePage("Exam Type")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Exams</SelectItem>
+                    <SelectItem value="all">{translatePage("All Exams")}</SelectItem>
                     {activeExamTypes.map((et) => (
                       <SelectItem key={et.id} value={et.name}>{et.name}</SelectItem>
                     ))}
@@ -1638,7 +1664,8 @@ export default function TeacherMyClass() {
             {hasQueriedSummary && (
               subjectSummaryData.rows.length === 0 ? (
                 <div className="text-center py-6 text-muted-foreground text-xs">
-                  No performance records found for the selected filters.
+
+                  {translatePage("No performance records found for the selected filters.")}
                 </div>
               ) : (
                 <div className="overflow-x-auto rounded-md border border-border/50">
@@ -1649,7 +1676,8 @@ export default function TeacherMyClass() {
                           #
                         </TableHead>
                         <TableHead className="sticky left-0 bg-muted/30 z-10 text-[10px] sm:text-xs font-semibold py-2 px-2 sm:px-3 min-w-[110px] sm:min-w-[140px]">
-                          Subject
+
+                          {translatePage("Subject")}
                         </TableHead>
                         {subjectSummaryData.examTypeCols.map((et) => (
                           <TableHead key={et} className="text-center text-[10px] sm:text-xs font-semibold py-2 px-1 sm:px-2 min-w-[55px]">
@@ -1657,13 +1685,16 @@ export default function TeacherMyClass() {
                           </TableHead>
                         ))}
                         <TableHead className="text-center text-[10px] sm:text-xs font-semibold py-2 px-1 sm:px-2 min-w-[60px]">
-                          Avg
+
+                          {translatePage("Avg")}
                         </TableHead>
                         <TableHead className="text-center text-[10px] sm:text-xs font-semibold py-2 px-1 sm:px-2 min-w-[50px]">
-                          Grade
+
+                          {translatePage("Grade")}
                         </TableHead>
                         <TableHead className="text-[10px] sm:text-xs font-semibold py-2 px-2 sm:px-3 min-w-[100px]">
-                          Teacher
+
+                          {translatePage("Teacher")}
                         </TableHead>
                       </TableRow>
                     </TableHeader>
@@ -1755,7 +1786,7 @@ export default function TeacherMyClass() {
               <button
                 onClick={() => setDialogOpen(false)}
                 className="rounded-full p-1.5 hover:bg-muted transition-colors flex-shrink-0"
-                aria-label="Close"
+                aria-label={translatePage("Close")}
               >
                 <X className="h-5 w-5 text-muted-foreground" />
               </button>
@@ -1791,7 +1822,8 @@ export default function TeacherMyClass() {
                   </span>
                   {avg !== null && (
                     <Badge variant="outline" className="text-foreground text-xs">
-                      Overall: {avg}%
+
+                      {translatePage("Overall:")} {avg}%
                     </Badge>
                   )}
                   {gradeInfo && (
@@ -1803,7 +1835,8 @@ export default function TeacherMyClass() {
 
                 {!hasAnyData ? (
                   <div className="text-center py-8 text-muted-foreground text-xs">
-                    No performance records for this learner in the selected period.
+
+                    {translatePage("No performance records for this learner in the selected period.")}
                   </div>
                 ) : (
                   <div className="overflow-x-auto rounded-md border border-border/50 -mx-1 sm:mx-0 min-w-full">
@@ -1811,7 +1844,8 @@ export default function TeacherMyClass() {
                       <TableHeader>
                         <TableRow className="bg-muted/30">
                           <TableHead className="sticky left-0 bg-muted/30 z-10 min-w-[100px] sm:min-w-[130px] text-[10px] sm:text-xs font-semibold py-2 px-2 sm:px-3">
-                            Subject
+
+                            {translatePage("Subject")}
                           </TableHead>
                           {activeExamTypes.map((et) => (
                             <TableHead key={et.id} className="text-center text-[10px] sm:text-xs font-semibold min-w-[60px] sm:min-w-[70px] py-2 px-1 sm:px-2">
@@ -1819,13 +1853,16 @@ export default function TeacherMyClass() {
                             </TableHead>
                           ))}
                           <TableHead className="text-center text-[10px] sm:text-xs font-semibold min-w-[45px] sm:min-w-[55px] py-2 px-1 sm:px-2">
-                             Avg
+
+                             {translatePage("Avg")}
                           </TableHead>
                           <TableHead className="text-center text-[10px] sm:text-xs font-semibold min-w-[40px] sm:min-w-[50px] py-2 px-1 sm:px-2">
-                             Pos
+
+                             {translatePage("Pos")}
                           </TableHead>
                           <TableHead className="text-center text-[10px] sm:text-xs font-semibold min-w-[45px] sm:min-w-[55px] py-2 px-1 sm:px-2">
-                             Grade
+
+                             {translatePage("Grade")}
                           </TableHead>
                         </TableRow>
                       </TableHeader>
@@ -1906,7 +1943,8 @@ export default function TeacherMyClass() {
                         {/* Overall average row */}
                         <TableRow className="bg-muted/40 border-t-2 border-border font-semibold">
                            <TableCell className="sticky left-0 z-10 text-[10px] sm:text-xs py-2 px-2 sm:px-3 bg-muted/40 font-bold">
-                            Overall Avg
+
+                            {translatePage("Overall Avg")}
                           </TableCell>
                            {activeExamTypes.map((et) => {
                             const scores = overallScores[et.name];
@@ -1971,7 +2009,8 @@ export default function TeacherMyClass() {
               className="w-full max-w-xs flex items-center justify-center gap-2 bg-muted hover:bg-muted/80 text-foreground rounded-md py-2.5 px-6 text-sm font-medium transition-colors"
             >
               <X className="h-4 w-4" />
-              Close
+
+              {translatePage("Close")}
             </button>
           </div>
         </DialogContent>

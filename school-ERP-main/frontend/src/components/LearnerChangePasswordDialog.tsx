@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { azureApi } from "@/integrations/azure/client";
 import { LEARNER_SESSION_KEY } from "@/constants/sessionKeys";
 import { Eye, EyeOff } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface LearnerChangePasswordDialogProps {
   open: boolean;
@@ -19,6 +20,7 @@ export function LearnerChangePasswordDialog({
   onOpenChange,
   learnerId,
 }: LearnerChangePasswordDialogProps) {
+  const { t } = useLanguage();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -33,8 +35,8 @@ export function LearnerChangePasswordDialog({
 
     if (newPassword !== confirmPassword) {
       toast({
-        title: "Error",
-        description: "New passwords do not match",
+        title: t("Error"),
+        description: t("New passwords do not match"),
         variant: "destructive",
       });
       return;
@@ -42,8 +44,8 @@ export function LearnerChangePasswordDialog({
 
     if (newPassword.length < 6) {
       toast({
-        title: "Error",
-        description: "Password must be at least 6 characters",
+        title: t("Error"),
+        description: t("Password must be at least 6 characters"),
         variant: "destructive",
       });
       return;
@@ -64,8 +66,8 @@ export function LearnerChangePasswordDialog({
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Password changed successfully",
+        title: t("Success"),
+        description: t("Password changed successfully"),
       });
 
       setCurrentPassword("");
@@ -74,7 +76,7 @@ export function LearnerChangePasswordDialog({
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -87,14 +89,15 @@ export function LearnerChangePasswordDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Change Password</DialogTitle>
+          <DialogTitle>{t("Change Password")}</DialogTitle>
           <DialogDescription>
-            Update your login credentials. You'll use this to log in next time.
+
+            {t("Update your login credentials. You'll use this to log in next time.")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="currentPassword">Current Password</Label>
+            <Label htmlFor="currentPassword">{t("Current Password")}</Label>
             <div className="relative">
               <Input
                 id="currentPassword"
@@ -116,7 +119,7 @@ export function LearnerChangePasswordDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="newPassword">New Password</Label>
+            <Label htmlFor="newPassword">{t("New Password")}</Label>
             <div className="relative">
               <Input
                 id="newPassword"
@@ -138,7 +141,7 @@ export function LearnerChangePasswordDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm New Password</Label>
+            <Label htmlFor="confirmPassword">{t("Confirm New Password")}</Label>
             <div className="relative">
               <Input
                 id="confirmPassword"
@@ -161,7 +164,8 @@ export function LearnerChangePasswordDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={loading}>
               {loading ? "Updating..." : "Change Password"}

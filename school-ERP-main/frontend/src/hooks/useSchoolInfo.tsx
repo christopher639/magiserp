@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export const fetchSchoolInfoData = async () => {
   const { data, error } = await azureApi
@@ -23,6 +24,7 @@ export const fetchSchoolInfoData = async () => {
 
 
 export function useSchoolInfo() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -57,12 +59,12 @@ export function useSchoolInfo() {
 
       queryClient.invalidateQueries({ queryKey: ['schoolInfo'] });
       toast({
-        title: "Success",
-        description: "School information updated successfully",
+        title: t("Success"),
+        description: t("School information updated successfully"),
       });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

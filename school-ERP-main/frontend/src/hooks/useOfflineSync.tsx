@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PendingRequest {
   id: string;
@@ -10,6 +11,7 @@ interface PendingRequest {
 }
 
 export function useOfflineSync() {
+  const { t } = useLanguage();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [pendingRequests, setPendingRequests] = useState<PendingRequest[]>([]);
   const { toast } = useToast();
@@ -67,8 +69,8 @@ export function useOfflineSync() {
     savePendingRequests(updated);
 
     toast({
-      title: "Offline Mode",
-      description: "Your changes will be synced when you're back online.",
+      title: t("Offline Mode"),
+      description: t("Your changes will be synced when you're back online."),
     });
   };
 
@@ -76,8 +78,8 @@ export function useOfflineSync() {
     if (pendingRequests.length === 0) return;
 
     toast({
-      title: "Syncing...",
-      description: `Syncing ${pendingRequests.length} pending changes`,
+      title: t("Syncing..."),
+      description: `${t("Syncing")} ${pendingRequests.length} ${t("pending changes")}`,
     });
 
     const failed: PendingRequest[] = [];
@@ -105,13 +107,13 @@ export function useOfflineSync() {
 
     if (failed.length === 0) {
       toast({
-        title: "Sync Complete",
-        description: "All changes have been synced successfully!",
+        title: t("Sync Complete"),
+        description: t("All changes have been synced successfully!"),
       });
     } else {
       toast({
-        title: "Partial Sync",
-        description: `${pendingRequests.length - failed.length} changes synced. ${failed.length} failed.`,
+        title: t("Partial Sync"),
+        description: `${pendingRequests.length - failed.length} ${t("changes synced.")} ${failed.length} ${t("failed.")}`,
         variant: "destructive",
       });
     }

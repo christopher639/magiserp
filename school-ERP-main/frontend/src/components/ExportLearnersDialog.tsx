@@ -11,6 +11,7 @@ import { useAcademicPeriods } from "@/hooks/useAcademicPeriods";
 import { formatCurrency } from "@/lib/currency";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Learner {
   id: string;
@@ -86,6 +87,7 @@ const EXPORT_FIELDS = [
 ];
 
 export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, streamName }: ExportLearnersDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { currentPeriod } = useAcademicPeriods();
   const [exportFormat, setExportFormat] = useState<"csv" | "pdf">("csv");
@@ -338,8 +340,8 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
   const handleExport = async () => {
     if (selectedFields.length === 0) {
       toast({
-        title: "No fields selected",
-        description: "Please select at least one field to export",
+        title: t("No fields selected"),
+        description: t("Please select at least one field to export"),
         variant: "destructive",
       });
       return;
@@ -347,8 +349,8 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
 
     if (hasFinancialFields && loadingFees) {
       toast({
-        title: "Loading fee data",
-        description: "Please wait while fee data is being loaded",
+        title: t("Loading fee data"),
+        description: t("Please wait while fee data is being loaded"),
       });
       return;
     }
@@ -362,14 +364,14 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
       }
       
       toast({
-        title: "Export successful",
+        title: t("Export successful"),
         description: `Exported ${learners.length} learners to ${exportFormat.toUpperCase()}`,
       });
       onOpenChange(false);
     } catch (error) {
       toast({
-        title: "Export failed",
-        description: "There was an error exporting the data",
+        title: t("Export failed"),
+        description: t("There was an error exporting the data"),
         variant: "destructive",
       });
     } finally {
@@ -387,16 +389,17 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[95vw] max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Export Learners</DialogTitle>
+          <DialogTitle>{t("Export Learners")}</DialogTitle>
           <DialogDescription>
-            Select the format and fields to include in the export
+
+            {t("Select the format and fields to include in the export")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
           {/* Export Format */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium">Export Format</Label>
+            <Label className="text-sm font-medium">{t("Export Format")}</Label>
             <RadioGroup
               value={exportFormat}
               onValueChange={(value) => setExportFormat(value as "csv" | "pdf")}
@@ -406,14 +409,16 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
                 <RadioGroupItem value="csv" id="csv" />
                 <Label htmlFor="csv" className="flex items-center gap-2 cursor-pointer">
                   <Table2 className="h-4 w-4" />
-                  CSV (Excel)
+
+                  {t("CSV (Excel)")}
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="pdf" id="pdf" />
                 <Label htmlFor="pdf" className="flex items-center gap-2 cursor-pointer">
                   <FileText className="h-4 w-4" />
-                  PDF Document
+
+                  {t("PDF Document")}
                 </Label>
               </div>
             </RadioGroup>
@@ -422,20 +427,22 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
           {/* Field Selection */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-sm font-medium">Fields to Export</Label>
+              <Label className="text-sm font-medium">{t("Fields to Export")}</Label>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={selectAll}>
-                  Select All
+
+                  {t("Select All")}
                 </Button>
                 <Button variant="outline" size="sm" onClick={selectNone}>
-                  Clear
+
+                  {t("Clear")}
                 </Button>
               </div>
             </div>
             
             {/* Basic Info */}
             <div className="space-y-2">
-              <Label className="text-xs text-muted-foreground font-medium uppercase">Basic Information</Label>
+              <Label className="text-xs text-muted-foreground font-medium uppercase">{t("Basic Information")}</Label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 border rounded-lg bg-muted/50">
                 {basicFields.map((field) => (
                   <div key={field.key} className="flex items-center space-x-2">
@@ -445,7 +452,7 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
                       onCheckedChange={() => toggleField(field.key)}
                     />
                     <Label htmlFor={field.key} className="text-sm cursor-pointer">
-                      {field.label}
+                      {t(field.label)}
                     </Label>
                   </div>
                 ))}
@@ -454,7 +461,7 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
 
             {/* Transport */}
             <div className="space-y-2">
-              <Label className="text-xs text-muted-foreground font-medium uppercase">Transport</Label>
+              <Label className="text-xs text-muted-foreground font-medium uppercase">{t("Transport")}</Label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 border rounded-lg bg-muted/50">
                 {transportFields.map((field) => (
                   <div key={field.key} className="flex items-center space-x-2">
@@ -464,7 +471,7 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
                       onCheckedChange={() => toggleField(field.key)}
                     />
                     <Label htmlFor={field.key} className="text-sm cursor-pointer">
-                      {field.label}
+                      {t(field.label)}
                     </Label>
                   </div>
                 ))}
@@ -473,7 +480,7 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
 
             {/* Parent Info */}
             <div className="space-y-2">
-              <Label className="text-xs text-muted-foreground font-medium uppercase">Parent Information</Label>
+              <Label className="text-xs text-muted-foreground font-medium uppercase">{t("Parent Information")}</Label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 border rounded-lg bg-muted/50">
                 {parentFields.map((field) => (
                   <div key={field.key} className="flex items-center space-x-2">
@@ -483,7 +490,7 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
                       onCheckedChange={() => toggleField(field.key)}
                     />
                     <Label htmlFor={field.key} className="text-sm cursor-pointer">
-                      {field.label}
+                      {t(field.label)}
                     </Label>
                   </div>
                 ))}
@@ -492,7 +499,7 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
 
             {/* Financial Info */}
             <div className="space-y-2">
-              <Label className="text-xs text-muted-foreground font-medium uppercase">Financial Information</Label>
+              <Label className="text-xs text-muted-foreground font-medium uppercase">{t("Financial Information")}</Label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 border rounded-lg bg-muted/50">
                 {financeFields.map((field) => (
                   <div key={field.key} className="flex items-center space-x-2">
@@ -502,7 +509,7 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
                       onCheckedChange={() => toggleField(field.key)}
                     />
                     <Label htmlFor={field.key} className="text-sm cursor-pointer">
-                      {field.label}
+                      {t(field.label)}
                     </Label>
                   </div>
                 ))}
@@ -510,7 +517,8 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
               {hasFinancialFields && loadingFees && (
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  Loading fee data...
+
+                  {t("Loading fee data...")}
                 </p>
               )}
             </div>
@@ -518,15 +526,16 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
 
           <div className="p-3 bg-muted rounded-lg">
             <p className="text-sm text-muted-foreground">
-              <span className="font-medium">{learners.length}</span> learners will be exported with{" "}
-              <span className="font-medium">{selectedFields.length}</span> selected fields
+              <span className="font-medium">{learners.length}</span>  {t("learners will be exported with")}{" "}
+              <span className="font-medium">{selectedFields.length}</span>  {t("selected fields")}
             </p>
           </div>
         </div>
 
         <DialogFooter className="flex-col sm:flex-row gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)} className="w-full sm:w-auto">
-            Cancel
+
+            {t("Cancel")}
           </Button>
           <Button 
             onClick={handleExport} 
@@ -536,12 +545,14 @@ export function ExportLearnersDialog({ open, onOpenChange, learners, gradeName, 
             {exporting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Exporting...
+
+                {t("Exporting...")}
               </>
             ) : (
               <>
                 <Download className="mr-2 h-4 w-4" />
-                Export
+
+                {t("Export")}
               </>
             )}
           </Button>

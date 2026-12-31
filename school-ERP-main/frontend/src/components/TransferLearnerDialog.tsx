@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { azureApi } from "@/integrations/azure/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface TransferLearnerDialogProps {
   open: boolean;
@@ -20,6 +21,7 @@ export function TransferLearnerDialog({
   learner,
   onSuccess,
 }: TransferLearnerDialogProps) {
+  const { t } = useLanguage();
   const [destinationSchool, setDestinationSchool] = useState("");
   const [reason, setReason] = useState("");
   const [transferDate, setTransferDate] = useState(
@@ -31,8 +33,8 @@ export function TransferLearnerDialog({
   const handleTransfer = async () => {
     if (!destinationSchool.trim()) {
       toast({
-        title: "Validation Error",
-        description: "Please enter the destination school",
+        title: t("Validation Error"),
+        description: t("Please enter the destination school"),
         variant: "destructive",
       });
       return;
@@ -62,15 +64,15 @@ export function TransferLearnerDialog({
       if (updateError) throw updateError;
 
       toast({
-        title: "Success",
-        description: "Learner marked as transferred and set to inactive",
+        title: t("Success"),
+        description: t("Learner marked as transferred and set to inactive"),
       });
 
       onOpenChange(false);
       if (onSuccess) onSuccess();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -83,26 +85,26 @@ export function TransferLearnerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Transfer Learner</DialogTitle>
+          <DialogTitle>{t("Transfer Learner")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <Label>Learner</Label>
+            <Label>{t("Learner")}</Label>
             <p className="text-sm text-muted-foreground">
               {learner?.first_name} {learner?.last_name} ({learner?.admission_number})
             </p>
           </div>
           <div>
-            <Label htmlFor="destination_school">Destination School *</Label>
+            <Label htmlFor="destination_school">{t("Destination School *")}</Label>
             <Input
               id="destination_school"
               value={destinationSchool}
               onChange={(e) => setDestinationSchool(e.target.value)}
-              placeholder="Enter destination school name"
+              placeholder={t("Enter destination school name")}
             />
           </div>
           <div>
-            <Label htmlFor="transfer_date">Transfer Date</Label>
+            <Label htmlFor="transfer_date">{t("Transfer Date")}</Label>
             <Input
               id="transfer_date"
               type="date"
@@ -111,12 +113,12 @@ export function TransferLearnerDialog({
             />
           </div>
           <div>
-            <Label htmlFor="reason">Reason</Label>
+            <Label htmlFor="reason">{t("Reason")}</Label>
             <Textarea
               id="reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Enter reason for transfer (optional)"
+              placeholder={t("Enter reason for transfer (optional)")}
               rows={3}
             />
           </div>
@@ -126,7 +128,8 @@ export function TransferLearnerDialog({
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
             >
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button onClick={handleTransfer} disabled={isSubmitting}>
               {isSubmitting ? "Processing..." : "Transfer Learner"}

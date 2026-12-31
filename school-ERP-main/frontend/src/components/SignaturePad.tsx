@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Pencil, Upload, Trash2, Check } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface SignaturePadProps {
   currentSignatureUrl?: string;
@@ -19,6 +20,7 @@ export function SignaturePad({
   title = "Electronic Signature",
   description = "Draw or upload your signature",
 }: SignaturePadProps) {
+  const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [hasDrawn, setHasDrawn] = useState(false);
@@ -128,11 +130,11 @@ export function SignaturePad({
       <CardContent className="space-y-4">
         {currentSignatureUrl && (
           <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">Current Signature</p>
+            <p className="text-sm font-medium text-muted-foreground">{t("Current Signature")}</p>
             <div className="border rounded-lg p-3 bg-white flex items-center justify-between">
               <img
                 src={currentSignatureUrl}
-                alt="Current signature"
+                alt={t("Current signature")}
                 className="h-16 object-contain"
               />
               {onRemove && (
@@ -147,10 +149,10 @@ export function SignaturePad({
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="w-full">
             <TabsTrigger value="draw" className="flex-1 gap-1">
-              <Pencil className="h-3 w-3" /> Draw
+              <Pencil className="h-3 w-3" />  {t("Draw")}
             </TabsTrigger>
             <TabsTrigger value="upload" className="flex-1 gap-1">
-              <Upload className="h-3 w-3" /> Upload
+              <Upload className="h-3 w-3" />  {t("Upload")}
             </TabsTrigger>
           </TabsList>
           <TabsContent value="draw" className="space-y-3">
@@ -171,7 +173,7 @@ export function SignaturePad({
             </div>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={clearCanvas} disabled={!hasDrawn}>
-                <Trash2 className="h-3 w-3 mr-1" /> Clear
+                <Trash2 className="h-3 w-3 mr-1" />  {t("Clear")}
               </Button>
               <Button size="sm" onClick={saveDrawing} disabled={!hasDrawn || saving}>
                 <Check className="h-3 w-3 mr-1" /> {saving ? "Saving..." : "Save Signature"}
@@ -182,7 +184,8 @@ export function SignaturePad({
             <div className="border-2 border-dashed rounded-lg p-6 text-center">
               <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
               <p className="text-sm text-muted-foreground mb-2">
-                Upload a PNG or JPG image of your signature
+
+                {t("Upload a PNG or JPG image of your signature")}
               </p>
               <input
                 type="file"

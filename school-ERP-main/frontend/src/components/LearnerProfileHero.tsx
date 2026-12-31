@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Building2, GraduationCap, Home } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 function getStatusColor(status?: string) {
   switch (status?.toLowerCase()) {
@@ -35,6 +36,7 @@ export default function LearnerProfileHero({
   summary,
   navigation,
 }: LearnerProfileHeroProps) {
+  const { t } = useLanguage();
   const fullName = `${learnerDetails?.first_name || ""} ${learnerDetails?.last_name || ""}`.trim() || "Learner";
 
   return (
@@ -79,7 +81,8 @@ export default function LearnerProfileHero({
             <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
               {learnerDetails?.academic_stage && (
                 <Badge className="border-white/30 bg-white/20 text-white backdrop-blur-sm">
-                  Stage: {learnerDetails.academic_stage}
+
+                  {t("Stage:")} {learnerDetails.academic_stage}
                 </Badge>
               )}
               <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
@@ -113,7 +116,7 @@ export default function LearnerProfileHero({
           <div className="grid gap-3 border-t border-white/20 pt-3 xl:grid-cols-2">
             {personalInfo && (
               <section className="min-w-0">
-                <h2 className="mb-1 text-[10px] font-semibold text-white/70">Personal information</h2>
+                <h2 className="mb-1 text-[10px] font-semibold text-white/70">{t("Personal information")}</h2>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-4">{personalInfo}</div>
               </section>
             )}

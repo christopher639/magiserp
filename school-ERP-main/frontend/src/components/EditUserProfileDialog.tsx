@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface EditUserProfileDialogProps {
   open: boolean;
@@ -22,6 +23,7 @@ export function EditUserProfileDialog({
   userName,
   onSuccess 
 }: EditUserProfileDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -57,7 +59,7 @@ export function EditUserProfileDialog({
     } catch (error: any) {
       console.error("Profile load error:", error);
       toast({
-        title: "Error loading profile",
+        title: t("Error loading profile"),
         description: error.message || "Failed to load user profile",
         variant: "destructive",
       });
@@ -85,8 +87,8 @@ export function EditUserProfileDialog({
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "User profile updated successfully",
+        title: t("Success"),
+        description: t("User profile updated successfully"),
       });
 
       onSuccess();
@@ -94,7 +96,7 @@ export function EditUserProfileDialog({
     } catch (error: any) {
       console.error("Profile update error:", error);
       toast({
-        title: "Error updating profile",
+        title: t("Error updating profile"),
         description: error.message || "Failed to update user profile",
         variant: "destructive",
       });
@@ -107,40 +109,43 @@ export function EditUserProfileDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit User Profile</DialogTitle>
+          <DialogTitle>{t("Edit User Profile")}</DialogTitle>
           <DialogDescription>
-            Update profile details for {userName}
+
+            {t("Update profile details for")} {userName}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="fullName">Full Name</Label>
+            <Label htmlFor="fullName">{t("Full Name")}</Label>
             <Input
               id="fullName"
-              placeholder="Enter full name"
+              placeholder={t("Enter full name")}
               value={formData.fullName}
               onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
               required
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="phoneNumber">Phone Number</Label>
+            <Label htmlFor="phoneNumber">{t("Phone Number")}</Label>
             <Input
               id="phoneNumber"
-              placeholder="Enter phone number"
+              placeholder={t("Enter phone number")}
               value={formData.phoneNumber}
               onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
             />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={loading}>
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Updating...
+
+                  {t("Updating...")}
                 </>
               ) : (
                 "Update Profile"

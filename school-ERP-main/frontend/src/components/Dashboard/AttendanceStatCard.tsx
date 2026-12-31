@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { azureApi } from "@/integrations/azure/client";
 import { ClipboardCheck } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Row {
   attendance_date: string;
@@ -13,6 +14,7 @@ interface Row {
 }
 
 export function AttendanceStatCard() {
+  const { t } = useLanguage();
   const [rate, setRate] = useState<number | null>(null);
   const [present, setPresent] = useState(0);
   const [total, setTotal] = useState(0);
@@ -89,14 +91,15 @@ export function AttendanceStatCard() {
           <div className="flex-1 min-w-0">
             <p className="text-xs sm:text-sm font-medium text-muted-foreground truncate flex items-center gap-1">
               <ClipboardCheck className="h-3.5 w-3.5" />
-              Attendance Today
+
+              {t("Attendance Today")}
             </p>
             <h3 className="mt-1 text-lg sm:text-xl font-bold text-foreground leading-tight">
               {loading ? "..." : rate === null ? "No data" : `${displayRate}%`}
             </h3>
             {total > 0 && (
               <p className="mt-1 text-xs font-medium text-muted-foreground">
-                {present} / {total} learners
+                {present} / {total}  {t("learners")}
               </p>
             )}
           </div>

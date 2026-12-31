@@ -6,6 +6,7 @@ import { normalizeApiError } from "./errors.mjs";
 const port = Number(process.env.PORT || process.env.BACKEND_PORT || 3001);
 const localDevPortSet = new Set(["4173", "5173", "8080"]);
 const trustedOrigins = new Set([
+  "https://magis-bnfg.onrender.com",
   "http://localhost:8080",
   "http://localhost:5173",
   "http://localhost:4173",

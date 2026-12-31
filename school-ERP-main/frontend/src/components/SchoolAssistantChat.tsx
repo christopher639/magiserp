@@ -7,6 +7,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { Bot, X, Send, Loader2, Minimize2, Maximize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Message {
   role: "user" | "assistant";
@@ -14,6 +15,7 @@ interface Message {
 }
 
 export function SchoolAssistantChat() {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
@@ -62,8 +64,8 @@ export function SchoolAssistantChat() {
     } catch (error) {
       console.error("Error sending message:", error);
       toast({
-        title: "Error",
-        description: "Failed to get response from assistant. Please try again.",
+        title: t("Error"),
+        description: t("Failed to get response from assistant. Please try again."),
         variant: "destructive",
       });
     } finally {
@@ -102,7 +104,7 @@ export function SchoolAssistantChat() {
       <CardHeader className="flex flex-row items-center justify-between p-3 border-b">
         <div className="flex items-center gap-2">
           <Bot className="h-5 w-5 text-muted-foreground" />
-          <CardTitle className="text-sm font-medium">School Assistant</CardTitle>
+          <CardTitle className="text-sm font-medium">{t("School Assistant")}</CardTitle>
         </div>
         <div className="flex items-center gap-1">
           <Button
@@ -165,7 +167,7 @@ export function SchoolAssistantChat() {
           <div className="p-3 border-t">
             <div className="flex gap-2">
               <Input
-                placeholder="Ask me anything..."
+                placeholder={t("Ask me anything...")}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}

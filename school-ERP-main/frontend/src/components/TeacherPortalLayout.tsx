@@ -23,6 +23,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { PortalFooter } from "@/components/PortalFooter";
+import { LanguageSelector } from "@/components/LanguageSelector";
 import { SCHOOL_NAME, SCHOOL_LOGO } from "@/constants/school";
 import { useUIStyles } from "@/hooks/useUIStyles";
 import {
@@ -39,6 +40,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useParentTeacherMessageNotifications } from "@/hooks/useParentTeacherMessageNotifications";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const navItems = [
   { path: "/teacher-portal", icon: Home, label: "Home" },
@@ -51,6 +53,7 @@ const navItems = [
 ];
 
 function TeacherSidebar({ schoolInfo }: { schoolInfo: any }) {
+  const { language, t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const { state, setOpenMobile, isMobile } = useSidebar();
@@ -72,7 +75,12 @@ function TeacherSidebar({ schoolInfo }: { schoolInfo: any }) {
   };
 
   return (
-    <Sidebar collapsible="icon" className={cn("relative overflow-hidden border-r", getSidebarClass())} style={getSidebarStyle()}>
+    <Sidebar
+      side={language === "ar" ? "right" : "left"}
+      collapsible="icon"
+      className={cn("relative overflow-hidden", getSidebarClass(), language === "ar" ? "border-l" : "border-r")}
+      style={getSidebarStyle()}
+    >
 
 
       
@@ -111,12 +119,12 @@ function TeacherSidebar({ schoolInfo }: { schoolInfo: any }) {
                           onClick={() => handleNavigate(item.path)}
                         >
                           <item.icon className="h-5 w-5" />
-                          <span>{item.label}</span>
+                          <span>{t(item.label)}</span>
                         </SidebarMenuButton>
                       </TooltipTrigger>
                       {collapsed && (
-                        <TooltipContent side="right">
-                          {item.label}
+                        <TooltipContent side={language === "ar" ? "left" : "right"}>
+                          {t(item.label)}
                         </TooltipContent>
                       )}
                     </Tooltip>
@@ -133,6 +141,7 @@ function TeacherSidebar({ schoolInfo }: { schoolInfo: any }) {
 }
 
 export function TeacherPortalLayout() {
+  const { t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -171,8 +180,8 @@ export function TeacherPortalLayout() {
       setTeacher(teacherData);
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to load teacher data",
+        title: t("Error"),
+        description: t("Failed to load teacher data"),
         variant: "destructive",
       });
     } finally {
@@ -230,7 +239,7 @@ export function TeacherPortalLayout() {
                 <div className="h-9 w-9 md:h-10 md:w-10 lg:h-16 lg:w-16 overflow-hidden rounded-t-none rounded-b-[2rem] flex-shrink-0 bg-background/20">
                   <img
                     src={schoolLogo}
-                    alt="School Logo"
+                    alt={t("School Logo")}
                     className="h-full w-full object-contain p-0"
                   />
                 </div>
@@ -239,18 +248,19 @@ export function TeacherPortalLayout() {
                   <h1 className="text-xs sm:text-sm md:text-base font-bold leading-tight text-foreground truncate">
                     {SCHOOL_NAME}
                   </h1>
-                  <p className="hidden md:block text-xs text-muted-foreground">Teacher Portal</p>
+                  <p className="hidden md:block text-xs text-muted-foreground">{t("Teacher Portal")}</p>
                 </div>
               </div>
 
               {/* Right - Teacher Avatar Dropdown */}
               <div className="flex items-center gap-2 flex-shrink-0">
+                <LanguageSelector />
                 <Button
                   variant="ghost"
                   size="icon"
                   className="relative h-9 w-9 rounded-full"
                   onClick={() => navigate("/teacher-portal/messages")}
-                  aria-label="Messages"
+                  aria-label={t("Messages")}
                 >
                   <MessageCircle className="h-4 w-4" />
                   {teacherMessageCount > 0 && (
@@ -282,16 +292,19 @@ export function TeacherPortalLayout() {
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => navigate("/teacher-portal/profile")}>
                       <User className="mr-2 h-4 w-4" />
-                      Profile
+
+                      {t("Profile")}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => navigate("/teacher-portal/settings")}>
                       <Settings className="mr-2 h-4 w-4" />
-                      Settings
+
+                      {t("Settings")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                       <LogOut className="mr-2 h-4 w-4" />
-                      Logout
+
+                      {t("Logout")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -331,7 +344,7 @@ export function TeacherPortalLayout() {
                     )}
                   >
                     <item.icon className={cn("h-5 w-5 transition-transform", isActive(item.path) && "scale-110")} />
-                    <span className="max-w-full truncate">{item.label}</span>
+                    <span className="max-w-full truncate">{t(item.label)}</span>
                   </Button>
                 ))}
             </div>

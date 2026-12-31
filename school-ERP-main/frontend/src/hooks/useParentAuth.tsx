@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { generateUUID } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const SESSION_KEY = "learner_session";
 
 export function useParentAuth() {
+  const { t } = useLanguage();
   const [learner, setLearner] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -59,8 +61,8 @@ export function useParentAuth() {
       const loginResult = loginRows?.[0] || null;
       if (!loginResult?.learner) {
         toast({
-          title: "Login Failed",
-          description: "Invalid admission number or password",
+          title: t("Login Failed"),
+          description: t("Invalid admission number or password"),
           variant: "destructive",
         });
         return false;
@@ -70,14 +72,14 @@ export function useParentAuth() {
       setLearner(loginResult.learner);
 
       toast({
-        title: "Success",
-        description: "Welcome to the Parent Portal",
+        title: t("Success"),
+        description: t("Welcome to the Parent Portal"),
       });
 
       return true;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -98,8 +100,8 @@ export function useParentAuth() {
       localStorage.removeItem(SESSION_KEY);
       setLearner(null);
       toast({
-        title: "Logged Out",
-        description: "You have been logged out successfully",
+        title: t("Logged Out"),
+        description: t("You have been logged out successfully"),
       });
     } catch (error: any) {
       console.error("Logout error:", error);

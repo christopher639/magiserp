@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Plus, Trash2, FileText, Home, Building2, RefreshCw } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Database } from "@/integrations/azure/types";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type Term = Database["public"]["Enums"]["term"];
 type BoardingStatus = Database["public"]["Enums"]["boarding_status"];
@@ -42,6 +43,7 @@ export function SetFeeStructureDialogEnhanced({
   onSuccess,
   existingStructure,
 }: SetFeeStructureDialogEnhancedProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [grades, setGrades] = useState<any[]>([]);
@@ -190,8 +192,8 @@ export function SetFeeStructureDialogEnhanced({
   const handleSubmit = async () => {
     if (!selectedGrade || !selectedYear) {
       toast({
-        title: "Error",
-        description: "Please select grade and academic year",
+        title: t("Error"),
+        description: t("Please select grade and academic year"),
         variant: "destructive",
       });
       return;
@@ -207,8 +209,8 @@ export function SetFeeStructureDialogEnhanced({
         
         if (items.length === 0) {
           toast({
-            title: "Error",
-            description: "Please add at least one fee item",
+            title: t("Error"),
+            description: t("Please add at least one fee item"),
             variant: "destructive",
           });
           setLoading(false);
@@ -253,8 +255,8 @@ export function SetFeeStructureDialogEnhanced({
         if (itemsError) throw itemsError;
 
         toast({
-          title: "Success",
-          description: "Fee structure updated successfully",
+          title: t("Success"),
+          description: t("Fee structure updated successfully"),
         });
       } else {
         // Create or Update fee structures for each term (upsert logic)
@@ -378,7 +380,7 @@ export function SetFeeStructureDialogEnhanced({
         }
 
         toast({
-          title: "Success",
+          title: t("Success"),
           description: regenerateInvoices 
             ? "Fee structures saved and invoices regenerated successfully" 
             : "Fee structures saved successfully",
@@ -390,7 +392,7 @@ export function SetFeeStructureDialogEnhanced({
       resetForm();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -420,7 +422,8 @@ export function SetFeeStructureDialogEnhanced({
             {termLabel}
           </span>
           <span className="font-mono text-sm">
-            Total: KSh {calculateTermTotal(term).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+
+            {t("Total: KSh")} {calculateTermTotal(term).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </CardTitle>
       </CardHeader>
@@ -429,16 +432,16 @@ export function SetFeeStructureDialogEnhanced({
           <div key={index} className="grid gap-4 p-4 border border-border rounded-lg bg-background">
             <div className="grid gap-4 md:grid-cols-3">
               <div className="space-y-2">
-                <Label className="text-foreground">Fee Item *</Label>
+                <Label className="text-foreground">{t("Fee Item *")}</Label>
                 <Input
-                  placeholder="e.g., Tuition Fee"
+                  placeholder={t("e.g., Tuition Fee")}
                   value={item.item_name}
                   onChange={(e) => updateFeeItem(term, index, "item_name", e.target.value)}
                   className="text-foreground"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-foreground">Amount *</Label>
+                <Label className="text-foreground">{t("Amount *")}</Label>
                 <Input
                   type="number"
                   placeholder="0.00"
@@ -448,9 +451,9 @@ export function SetFeeStructureDialogEnhanced({
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-foreground">Description</Label>
+                <Label className="text-foreground">{t("Description")}</Label>
                 <Input
-                  placeholder="Optional details"
+                  placeholder={t("Optional details")}
                   value={item.description}
                   onChange={(e) => updateFeeItem(term, index, "description", e.target.value)}
                   className="text-foreground"
@@ -466,7 +469,8 @@ export function SetFeeStructureDialogEnhanced({
                 className="w-fit text-destructive"
               >
                 <Trash2 className="h-4 w-4 mr-2" />
-                Remove
+
+                {t("Remove")}
               </Button>
             )}
           </div>
@@ -478,7 +482,8 @@ export function SetFeeStructureDialogEnhanced({
           className="w-full"
         >
           <Plus className="h-4 w-4 mr-2" />
-          Add Fee Item
+
+          {t("Add Fee Item")}
         </Button>
       </CardContent>
     </Card>
@@ -503,14 +508,14 @@ export function SetFeeStructureDialogEnhanced({
           {/* Grade, Year and Boarding Status Selection */}
           <div className="grid gap-4 md:grid-cols-3 p-4 border border-border rounded-lg bg-muted/30">
             <div className="space-y-2">
-              <Label className="text-foreground">Grade / Class *</Label>
+              <Label className="text-foreground">{t("Grade / Class *")}</Label>
               <Select 
                 value={selectedGrade} 
                 onValueChange={setSelectedGrade}
                 disabled={!!existingStructure}
               >
                 <SelectTrigger className="text-foreground">
-                  <SelectValue placeholder="Select grade" />
+                  <SelectValue placeholder={t("Select grade")} />
                 </SelectTrigger>
                 <SelectContent>
                   {grades.map((grade) => (
@@ -522,14 +527,14 @@ export function SetFeeStructureDialogEnhanced({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-foreground">Academic Year *</Label>
+              <Label className="text-foreground">{t("Academic Year *")}</Label>
               <Select 
                 value={selectedYear} 
                 onValueChange={setSelectedYear}
                 disabled={!!existingStructure}
               >
                 <SelectTrigger className="text-foreground">
-                  <SelectValue placeholder="Select year" />
+                  <SelectValue placeholder={t("Select year")} />
                 </SelectTrigger>
                 <SelectContent>
                   {academicYears.map((year) => (
@@ -541,31 +546,31 @@ export function SetFeeStructureDialogEnhanced({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-foreground">Student Type *</Label>
+              <Label className="text-foreground">{t("Student Type *")}</Label>
               <Select 
                 value={selectedBoardingStatus} 
                 onValueChange={setSelectedBoardingStatus}
                 disabled={!!existingStructure}
               >
                 <SelectTrigger className="text-foreground">
-                  <SelectValue placeholder="Select type" />
+                  <SelectValue placeholder={t("Select type")} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">
                     <div className="flex items-center gap-2">
-                      <span>All Students</span>
+                      <span>{t("All Students")}</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="day_scholar">
                     <div className="flex items-center gap-2">
                       <Home className="h-4 w-4 text-blue-500" />
-                      <span>Day Scholar</span>
+                      <span>{t("Day Scholar")}</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="boarder">
                     <div className="flex items-center gap-2">
                       <Building2 className="h-4 w-4 text-purple-500" />
-                      <span>Boarder</span>
+                      <span>{t("Boarder")}</span>
                     </div>
                   </SelectItem>
                 </SelectContent>
@@ -586,12 +591,12 @@ export function SetFeeStructureDialogEnhanced({
               {selectedBoardingStatus === "day_scholar" ? (
                 <>
                   <Home className="h-4 w-4 text-blue-500" />
-                  <span className="text-sm font-medium">Creating fee structure for <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">Day Scholars</Badge></span>
+                  <span className="text-sm font-medium">{t("Creating fee structure for")} <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">{t("Day Scholars")}</Badge></span>
                 </>
               ) : (
                 <>
                   <Building2 className="h-4 w-4 text-purple-500" />
-                  <span className="text-sm font-medium">Creating fee structure for <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">Boarders</Badge></span>
+                  <span className="text-sm font-medium">{t("Creating fee structure for")} <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">{t("Boarders")}</Badge></span>
                 </>
               )}
             </div>
@@ -619,9 +624,10 @@ export function SetFeeStructureDialogEnhanced({
             <Card className="border border-border bg-muted/30">
               <CardContent className="pt-6">
                 <div className="flex justify-between items-center">
-                  <span className="text-base font-semibold text-foreground">TOTAL ANNUAL FEES</span>
+                  <span className="text-base font-semibold text-foreground">{t("TOTAL ANNUAL FEES")}</span>
                   <span className="text-xl font-bold text-foreground font-mono">
-                    KSh {(calculateTermTotal("term_1") + calculateTermTotal("term_2") + calculateTermTotal("term_3")).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+
+                    {t("KSh")} {(calculateTermTotal("term_1") + calculateTermTotal("term_2") + calculateTermTotal("term_3")).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
               </CardContent>
@@ -640,10 +646,12 @@ export function SetFeeStructureDialogEnhanced({
                 htmlFor="regenerate-invoices"
                 className="text-sm font-medium leading-none cursor-pointer"
               >
-                Regenerate affected invoices
+
+                {t("Regenerate affected invoices")}
               </label>
               <p className="text-xs text-muted-foreground mt-1">
-                Automatically update existing invoices for learners in this grade with the new fee amounts
+
+                {t("Automatically update existing invoices for learners in this grade with the new fee amounts")}
               </p>
             </div>
             <RefreshCw className="h-4 w-4 text-muted-foreground" />
@@ -652,7 +660,8 @@ export function SetFeeStructureDialogEnhanced({
           {/* Actions */}
           <div className="flex justify-end gap-4">
             <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button onClick={handleSubmit} disabled={loading}>
               {loading ? "Saving..." : "Save Fee Structure"}

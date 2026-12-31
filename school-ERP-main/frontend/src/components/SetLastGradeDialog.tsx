@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { azureApi } from "@/integrations/azure/client";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface SetLastGradeDialogProps {
   open: boolean;
@@ -23,6 +24,7 @@ export function SetLastGradeDialog({
   isCurrentlyLastGrade,
   onSuccess,
 }: SetLastGradeDialogProps) {
+  const { t } = useLanguage();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
@@ -38,7 +40,7 @@ export function SetLastGradeDialog({
       if (error) throw error;
 
       toast({
-        title: "Success",
+        title: t("Success"),
         description: `${gradeName} has been ${!isCurrentlyLastGrade ? "set as" : "removed from"} the last grade`,
       });
 
@@ -46,7 +48,7 @@ export function SetLastGradeDialog({
       if (onSuccess) onSuccess();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -78,7 +80,8 @@ export function SetLastGradeDialog({
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
             >
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button onClick={handleToggle} disabled={isSubmitting}>
               {isSubmitting ? "Processing..." : isCurrentlyLastGrade ? "Remove Last Grade" : "Set as Last Grade"}

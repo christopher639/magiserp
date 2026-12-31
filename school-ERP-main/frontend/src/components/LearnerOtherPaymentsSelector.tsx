@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/lib/currency";
 import { useOtherPaymentCategories } from "@/hooks/useOtherPaymentCategories";
 import { AlertTriangle } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface LearnerOtherPaymentsSelectorProps {
   selectedCategoryIds: string[];
@@ -19,6 +20,7 @@ export function LearnerOtherPaymentsSelector({
   showTransportReminder = false,
   gradeId,
 }: LearnerOtherPaymentsSelectorProps) {
+  const { t } = useLanguage();
   const { categories, loading, getAmountForGrade, isCategoryApplicableToGrade } = useOtherPaymentCategories();
 
   // Ensure selectedCategoryIds is always an array
@@ -63,10 +65,12 @@ export function LearnerOtherPaymentsSelector({
     return (
       <div className="p-4 bg-muted/50 rounded-lg border">
         <p className="text-sm text-muted-foreground text-center">
-          No other payment categories created yet.
+
+          {t("No other payment categories created yet.")}
         </p>
         <p className="text-xs text-muted-foreground text-center mt-1">
-          Create them in Finance → Other Payments.
+
+          {t("Create them in Finance → Other Payments.")}
         </p>
       </div>
     );
@@ -76,7 +80,8 @@ export function LearnerOtherPaymentsSelector({
     return (
       <div className="p-4 bg-muted/50 rounded-lg border">
         <p className="text-sm text-muted-foreground text-center">
-          No additional fee categories available for this grade.
+
+          {t("No additional fee categories available for this grade.")}
         </p>
       </div>
     );
@@ -85,22 +90,24 @@ export function LearnerOtherPaymentsSelector({
   return (
     <div className="p-4 bg-muted/50 rounded-lg border space-y-3">
       <div className="flex items-center justify-between">
-        <Label className="font-medium text-sm">Additional Fees</Label>
+        <Label className="font-medium text-sm">{t("Additional Fees")}</Label>
         {totalAmount > 0 && (
           <span className="text-xs font-medium text-foreground">
-            Total: {formatCurrency(totalAmount)}
+
+            {t("Total:")} {formatCurrency(totalAmount)}
           </span>
         )}
       </div>
       <p className="text-xs text-muted-foreground">
-        Select additional fee categories that apply to this learner
+
+        {t("Select additional fee categories that apply to this learner")}
       </p>
       
       {showTransportReminder && (
         <div className="flex items-start gap-2 p-2 bg-warning/10 border border-warning/30 rounded-md">
           <AlertTriangle className="h-4 w-4 text-warning mt-0.5 flex-shrink-0" />
           <p className="text-xs text-warning-foreground">
-            <span className="font-medium">Reminder:</span> This learner uses school bus transport. Please select the appropriate transport fee from the list below.
+            <span className="font-medium">{t("Reminder:")}</span>  {t("This learner uses school bus transport. Please select the appropriate transport fee from the list below.")}
           </p>
         </div>
       )}
@@ -141,7 +148,7 @@ export function LearnerOtherPaymentsSelector({
                     <p className="text-xs text-muted-foreground">{category.description}</p>
                   )}
                     {isDisabled && (
-                      <p className="text-xs text-muted-foreground">Inactive</p>
+                      <p className="text-xs text-muted-foreground">{t("Inactive")}</p>
                     )}
                 </div>
               </div>
@@ -150,10 +157,10 @@ export function LearnerOtherPaymentsSelector({
                     {formatCurrency(displayAmount)}
                   </span>
                 {hasGradeSpecificAmount && (
-                  <p className="text-xs text-muted-foreground">grade rate</p>
+                  <p className="text-xs text-muted-foreground">{t("grade rate")}</p>
                 )}
                 {category.is_per_term && (
-                  <p className="text-xs text-muted-foreground">per term</p>
+                  <p className="text-xs text-muted-foreground">{t("per term")}</p>
                 )}
               </div>
             </div>

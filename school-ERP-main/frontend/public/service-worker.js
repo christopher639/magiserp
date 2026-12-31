@@ -1,4 +1,4 @@
-const CACHE_NAME = 'school-management-v3';
+const CACHE_NAME = 'school-management-v4';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to cache immediately for faster offline loading
@@ -76,8 +76,16 @@ self.addEventListener('fetch', (event) => {
   // Handle navigation requests
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => {
-        return caches.match(OFFLINE_URL);
+      fetch(request).then(async (response) => {
+        if (response.status !== 404) {
+          return response;
+        }
+
+        const appShell = await caches.match('/index.html') || await fetch('/index.html');
+        return appShell.ok ? appShell : response;
+      }).catch(async () => {
+        const offlinePage = await caches.match(OFFLINE_URL);
+        return offlinePage || new Response('Offline', { status: 503 });
       })
     );
     return;

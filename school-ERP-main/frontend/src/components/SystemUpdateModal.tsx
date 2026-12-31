@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Megaphone } from "lucide-react";
 import { azureApi } from "@/integrations/azure/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PendingUpdate {
   id: string;
@@ -17,6 +18,7 @@ interface PendingUpdate {
  * visitors, developers) once. Dismissing it marks the update as seen.
  */
 export function SystemUpdateModal() {
+  const { t } = useLanguage();
   const { user } = useAuth();
   const [update, setUpdate] = useState<PendingUpdate | null>(null);
   const [open, setOpen] = useState(false);
@@ -78,7 +80,8 @@ export function SystemUpdateModal() {
             <div className="text-left min-w-0">
               <DialogTitle className="text-base sm:text-lg leading-tight">{update.title}</DialogTitle>
               <DialogDescription className="text-xs sm:text-sm">
-                System update · {new Date(update.created_at).toLocaleString()}
+
+                {t("System update ·")} {new Date(update.created_at).toLocaleString()}
               </DialogDescription>
             </div>
           </div>
@@ -87,7 +90,7 @@ export function SystemUpdateModal() {
           <p className="whitespace-pre-wrap text-sm sm:text-base text-foreground leading-relaxed">{update.message}</p>
         </div>
         <DialogFooter className="px-6 pb-6 pt-2">
-          <Button onClick={markSeen} className="w-full sm:w-auto">Close</Button>
+          <Button onClick={markSeen} className="w-full sm:w-auto">{t("Close")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

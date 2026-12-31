@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { azureApi } from "@/integrations/azure/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Signout() {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function Signout() {
   return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center">
-        <p className="text-muted-foreground">Signing out...</p>
+        <p className="text-muted-foreground">{translatePage("Signing out...")}</p>
       </div>
     </div>
   );

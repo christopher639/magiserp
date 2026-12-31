@@ -13,8 +13,10 @@ import { useNotifications } from "@/hooks/useNotifications";
 import { LearnerQuickViewDialog } from "@/components/LearnerQuickViewDialog";
 import { formatDistanceToNow } from "date-fns";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function NotificationsDropdown() {
+  const { t } = useLanguage();
   const { notifications, loading, unreadCount, markAsRead, markAllAsRead, deleteNotification } = useNotifications();
   const navigate = useNavigate();
   const [quickViewLearnerId, setQuickViewLearnerId] = useState<string | null>(null);
@@ -73,7 +75,7 @@ export function NotificationsDropdown() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-[calc(100vw-2rem)] max-w-96 sm:w-96">
           <div className="flex items-center justify-between px-3 sm:px-4 py-2 border-b">
-            <h3 className="font-semibold text-sm sm:text-base">Notifications</h3>
+            <h3 className="font-semibold text-sm sm:text-base">{t("Notifications")}</h3>
             {unreadCount > 0 && (
               <Button
                 variant="ghost"
@@ -82,18 +84,19 @@ export function NotificationsDropdown() {
                 className="h-auto p-1 text-xs"
               >
                 <CheckCheck className="h-3 w-3 mr-1" />
-                Mark all read
+
+                {t("Mark all read")}
               </Button>
             )}
           </div>
 
           <ScrollArea className="h-[60vh] max-h-[400px]">
             {loading ? (
-              <div className="p-4 text-center text-sm text-muted-foreground">Loading notifications...</div>
+              <div className="p-4 text-center text-sm text-muted-foreground">{t("Loading notifications...")}</div>
             ) : notifications.length === 0 ? (
               <div className="p-8 text-center">
                 <Bell className="h-12 w-12 mx-auto mb-2 text-muted-foreground opacity-50" />
-                <p className="text-sm text-muted-foreground">No notifications yet</p>
+                <p className="text-sm text-muted-foreground">{t("No notifications yet")}</p>
               </div>
             ) : (
               <div className="divide-y">
@@ -131,7 +134,7 @@ export function NotificationsDropdown() {
                                   markAsRead(notification.id);
                                 }}
                                 className="h-6 w-6 p-0"
-                                title="Mark as read"
+                                title={t("Mark as read")}
                               >
                                 <Check className="h-3 w-3" />
                               </Button>
@@ -144,7 +147,7 @@ export function NotificationsDropdown() {
                                 deleteNotification(notification.id);
                               }}
                               className="h-6 w-6 p-0 text-destructive hover:text-destructive"
-                              title="Delete"
+                              title={t("Delete")}
                             >
                               <Trash2 className="h-3 w-3" />
                             </Button>
@@ -167,7 +170,8 @@ export function NotificationsDropdown() {
                   className="w-full text-xs"
                   onClick={() => navigate('/notifications')}
                 >
-                  View all notifications
+
+                  {t("View all notifications")}
                 </Button>
               </div>
             </>

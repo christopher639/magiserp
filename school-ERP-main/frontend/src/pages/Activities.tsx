@@ -33,8 +33,10 @@ import {
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { StatCard } from "@/components/Dashboard/StatCard";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const Activities = () => {
+  const { t: translatePage } = useLanguage();
   const [activities, setActivities] = useState<any[]>([]);
   const [chartData, setChartData] = useState<{ date: string; actions: number; logins: number }[]>([]);
   const [loading, setLoading] = useState(true);
@@ -140,7 +142,7 @@ const Activities = () => {
       setActivities(data || []);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -369,15 +371,15 @@ const Activities = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-foreground">Activity Center</h1>
-            <p className="text-sm text-muted-foreground">Monitor and track all system activities in real-time</p>
+            <h1 className="text-xl font-bold text-foreground">{translatePage("Activity Center")}</h1>
+            <p className="text-sm text-muted-foreground">{translatePage("Monitor and track all system activities in real-time")}</p>
           </div>
         </div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
-            title="Today's Activities"
+            title={translatePage("Today's Activities")}
             value={stats.todayActivities}
             icon={Zap}
             trend={stats.activityChange !== 0 ? {
@@ -388,21 +390,21 @@ const Activities = () => {
             shadow={false}
           />
           <StatCard
-            title="Today's Logins"
+            title={translatePage("Today's Logins")}
             value={stats.todayLogins}
             icon={LogIn}
             colorClass="text-blue-500"
             shadow={false}
           />
           <StatCard
-            title="Unique Visitors"
+            title={translatePage("Unique Visitors")}
             value={visitorCount.toLocaleString()}
             icon={Eye}
             colorClass="text-emerald-500"
             shadow={false}
           />
           <StatCard
-            title="Active Users"
+            title={translatePage("Active Users")}
             value={stats.uniqueUsers}
             icon={Users}
             colorClass="text-amber-500"
@@ -420,12 +422,12 @@ const Activities = () => {
                     <TrendingUp className="h-4 w-4 text-primary" />
                   </div>
                   <div>
-                    <CardTitle className="text-sm font-semibold">Activity Trend</CardTitle>
-                    <p className="text-xs text-muted-foreground">Daily activities over last 30 days</p>
+                    <CardTitle className="text-sm font-semibold">{translatePage("Activity Trend")}</CardTitle>
+                    <p className="text-xs text-muted-foreground">{translatePage("Daily activities over last 30 days")}</p>
                   </div>
                 </div>
                 <Badge variant="secondary" className="text-xs">
-                  {activities.length} total
+                  {activities.length}  {translatePage("total")}
                 </Badge>
               </div>
             </CardHeader>
@@ -481,12 +483,12 @@ const Activities = () => {
                     <LogIn className="h-4 w-4 text-blue-500" />
                   </div>
                   <div>
-                    <CardTitle className="text-sm font-semibold">Login Trend</CardTitle>
-                    <p className="text-xs text-muted-foreground">Daily logins over last 30 days</p>
+                    <CardTitle className="text-sm font-semibold">{translatePage("Login Trend")}</CardTitle>
+                    <p className="text-xs text-muted-foreground">{translatePage("Daily logins over last 30 days")}</p>
                   </div>
                 </div>
                 <Badge variant="secondary" className="text-xs">
-                  {chartData.reduce((sum, d) => sum + d.logins, 0)} logins
+                  {chartData.reduce((sum, d) => sum + d.logins, 0)}  {translatePage("logins")}
                 </Badge>
               </div>
             </CardHeader>
@@ -541,9 +543,10 @@ const Activities = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <div>
-                  <CardTitle className="text-sm font-semibold">Activity Timeline</CardTitle>
+                  <CardTitle className="text-sm font-semibold">{translatePage("Activity Timeline")}</CardTitle>
                   <p className="text-xs text-muted-foreground">
-                    Showing {filteredActivities.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filteredActivities.length)} of {filteredActivities.length} activities
+
+                    {translatePage("Showing")} {filteredActivities.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filteredActivities.length)}  {translatePage("of")} {filteredActivities.length}  {translatePage("activities")}
                   </p>
                 </div>
               </div>
@@ -553,7 +556,7 @@ const Activities = () => {
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Search..."
+                    placeholder={translatePage("Search...")}
                     value={searchQuery}
                     onChange={(e) => handleSearchChange(e.target.value)}
                     className="pl-9 h-9 text-sm w-full sm:w-[180px]"
@@ -562,10 +565,10 @@ const Activities = () => {
                 <div className="flex gap-2">
                   <Select value={filterType} onValueChange={handleFilterChange(setFilterType)}>
                     <SelectTrigger className="h-9 text-sm w-full sm:w-[130px]">
-                      <SelectValue placeholder="Type" />
+                      <SelectValue placeholder={translatePage("Type")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Types</SelectItem>
+                      <SelectItem value="all">{translatePage("All Types")}</SelectItem>
                       {entityTypes.map(type => (
                         <SelectItem key={type} value={type}>
                           {formatEntityType(type)}
@@ -575,10 +578,10 @@ const Activities = () => {
                   </Select>
                   <Select value={filterAction} onValueChange={handleFilterChange(setFilterAction)}>
                     <SelectTrigger className="h-9 text-sm w-full sm:w-[120px]">
-                      <SelectValue placeholder="Action" />
+                      <SelectValue placeholder={translatePage("Action")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Actions</SelectItem>
+                      <SelectItem value="all">{translatePage("All Actions")}</SelectItem>
                       {actions.map(action => (
                         <SelectItem key={action} value={action} className="capitalize">
                           {action}
@@ -620,9 +623,10 @@ const Activities = () => {
                 <div className="p-4 rounded-full bg-muted/50 w-fit mx-auto mb-4">
                   <Activity className="h-8 w-8 text-muted-foreground" />
                 </div>
-                <h3 className="text-sm font-medium text-foreground mb-1">No activities found</h3>
+                <h3 className="text-sm font-medium text-foreground mb-1">{translatePage("No activities found")}</h3>
                 <p className="text-xs text-muted-foreground">
-                  Try adjusting your search or filter criteria
+
+                  {translatePage("Try adjusting your search or filter criteria")}
                 </p>
               </div>
             ) : (
@@ -630,10 +634,10 @@ const Activities = () => {
                 <Table>
                    <TableHeader>
                      <TableRow>
-                       <TableHead className="w-[130px]">Date & Time</TableHead>
-                       <TableHead className="w-[160px]">User</TableHead>
-                       <TableHead className="w-[120px]">Action</TableHead>
-                       <TableHead>Description</TableHead>
+                       <TableHead className="w-[130px]">{translatePage("Date & Time")}</TableHead>
+                       <TableHead className="w-[160px]">{translatePage("User")}</TableHead>
+                       <TableHead className="w-[120px]">{translatePage("Action")}</TableHead>
+                       <TableHead>{translatePage("Description")}</TableHead>
                      </TableRow>
                    </TableHeader>
                   <TableBody>
@@ -672,7 +676,8 @@ const Activities = () => {
             {!loading && filteredActivities.length > 0 && totalPages > 1 && (
               <div className="flex items-center justify-between pt-3 border-t border-border mt-2">
                 <p className="text-xs text-muted-foreground">
-                  Page {currentPage} of {totalPages}
+
+                  {translatePage("Page")} {currentPage}  {translatePage("of")} {totalPages}
                 </p>
                 <div className="flex items-center gap-1">
                   <Button

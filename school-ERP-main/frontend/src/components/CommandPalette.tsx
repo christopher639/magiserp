@@ -11,6 +11,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { Search, Sparkles } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type CommandAction = {
   label: string;
@@ -21,6 +22,7 @@ type CommandAction = {
 };
 
 export function CommandPalette() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -44,21 +46,21 @@ export function CommandPalette() {
 
   const routes = useMemo(
     () => [
-      { label: "Dashboard", path: "/dashboard" },
-      { label: "Learners", path: "/learners" },
-      { label: "Grades & Streams", path: "/grades" },
-      { label: "Learning Areas", path: "/learning-areas" },
-      { label: "Teachers", path: "/teachers" },
-      { label: "Departments", path: "/departments" },
-      { label: "Non-Teaching Staff", path: "/non-teaching-staff" },
-      { label: "Finance", path: "/fees" },
-      { label: "Communication", path: "/communication" },
-      { label: "Admissions", path: "/admissions" },
-      { label: "Applications", path: "/applications" },
-      { label: "Academic Settings", path: "/academic-settings" },
-      { label: "Timetable", path: "/timetable" },
-      { label: "Users & Roles", path: "/users" },
-      { label: "Settings", path: "/settings" },
+      { label: t("Dashboard"), path: "/dashboard" },
+      { label: t("Learners"), path: "/learners" },
+      { label: t("Grades & Streams"), path: "/grades" },
+      { label: t("Learning Areas"), path: "/learning-areas" },
+      { label: t("Teachers"), path: "/teachers" },
+      { label: t("Departments"), path: "/departments" },
+      { label: t("Non-Teaching Staff"), path: "/non-teaching-staff" },
+      { label: t("Finance"), path: "/fees" },
+      { label: t("Communication"), path: "/communication" },
+      { label: t("Admissions"), path: "/admissions" },
+      { label: t("Applications"), path: "/applications" },
+      { label: t("Academic Settings"), path: "/academic-settings" },
+      { label: t("Timetable"), path: "/timetable" },
+      { label: t("Users & Roles"), path: "/users" },
+      { label: t("Settings"), path: "/settings" },
     ],
     [],
   );
@@ -66,7 +68,7 @@ export function CommandPalette() {
   const actions: CommandAction[] = useMemo(
     () => [
       {
-        label: "Add Learner",
+        label: t("Add Learner"),
         keywords: "new learner admission student",
         shortcut: "A",
         onSelect: () => {
@@ -74,14 +76,14 @@ export function CommandPalette() {
         },
       },
       {
-        label: "Export Learners",
+        label: t("Export Learners"),
         keywords: "export learners csv pdf",
         onSelect: () => {
           window.dispatchEvent(new CustomEvent("admin:export-learners"));
         },
       },
       {
-        label: "Open Shortcut Help",
+        label: t("Open Shortcut Help"),
         keywords: "shortcuts help keyboard",
         shortcut: "?",
         onSelect: () => {
@@ -94,9 +96,9 @@ export function CommandPalette() {
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
-      <CommandInput placeholder="Search pages or actions..." />
+      <CommandInput placeholder={t("Search pages or actions...")} />
       <CommandList>
-        <CommandEmpty>No results found.</CommandEmpty>
+        <CommandEmpty>{t("No results found.")}</CommandEmpty>
         <CommandGroup heading="Pages">
           {routes.map((route) => (
             <CommandItem
@@ -110,7 +112,7 @@ export function CommandPalette() {
             >
               <Search className="mr-2 h-4 w-4" />
               <span>{route.label}</span>
-              <CommandShortcut>Go</CommandShortcut>
+              <CommandShortcut>{t("Go")}</CommandShortcut>
             </CommandItem>
           ))}
         </CommandGroup>

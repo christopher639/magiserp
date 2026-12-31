@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface AnalyticsFilters {
   academicYear?: string;
@@ -12,6 +13,7 @@ interface AnalyticsFilters {
 }
 
 export function usePerformanceAnalytics() {
+  const { t } = useLanguage();
   const [analytics, setAnalytics] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
@@ -111,7 +113,7 @@ export function usePerformanceAnalytics() {
       setAnalytics(rankedResults);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

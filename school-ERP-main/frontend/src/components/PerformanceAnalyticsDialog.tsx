@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { useReactToPrint } from "react-to-print";
 import { PrintablePerformanceAnalytics } from "./PrintablePerformanceAnalytics";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PerformanceAnalyticsDialogProps {
   open: boolean;
@@ -20,6 +21,7 @@ interface PerformanceAnalyticsDialogProps {
 }
 
 export const PerformanceAnalyticsDialog = ({ open, onOpenChange }: PerformanceAnalyticsDialogProps) => {
+  const { t } = useLanguage();
   const [filters, setFilters] = useState({
     academicYear: "",
     term: "",
@@ -73,7 +75,8 @@ export const PerformanceAnalyticsDialog = ({ open, onOpenChange }: PerformanceAn
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Trophy className="h-5 w-5" />
-              Performance Analytics
+
+              {t("Performance Analytics")}
             </DialogTitle>
           </DialogHeader>
 
@@ -81,16 +84,16 @@ export const PerformanceAnalyticsDialog = ({ open, onOpenChange }: PerformanceAn
             {/* Filters */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label>Academic Year</Label>
+                <Label>{t("Academic Year")}</Label>
                 <Select
                   value={filters.academicYear}
                   onValueChange={(value) => setFilters({ ...filters, academicYear: value })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select year" />
+                    <SelectValue placeholder={t("Select year")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Years</SelectItem>
+                    <SelectItem value="all">{t("All Years")}</SelectItem>
                     {academicYears.map((year) => (
                       <SelectItem key={year.id} value={year.year}>
                         {year.year} {year.is_active && "(Current)"}
@@ -101,53 +104,53 @@ export const PerformanceAnalyticsDialog = ({ open, onOpenChange }: PerformanceAn
               </div>
 
               <div className="space-y-2">
-                <Label>Term</Label>
+                <Label>{t("Term")}</Label>
                 <Select
                   value={filters.term}
                   onValueChange={(value) => setFilters({ ...filters, term: value })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select term" />
+                    <SelectValue placeholder={t("Select term")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Terms</SelectItem>
-                    <SelectItem value="term_1">Term 1</SelectItem>
-                    <SelectItem value="term_2">Term 2</SelectItem>
-                    <SelectItem value="term_3">Term 3</SelectItem>
+                    <SelectItem value="all">{t("All Terms")}</SelectItem>
+                    <SelectItem value="term_1">{t("Term 1")}</SelectItem>
+                    <SelectItem value="term_2">{t("Term 2")}</SelectItem>
+                    <SelectItem value="term_3">{t("Term 3")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
-                <Label>Exam Type</Label>
+                <Label>{t("Exam Type")}</Label>
                 <Select
                   value={filters.examType}
                   onValueChange={(value) => setFilters({ ...filters, examType: value })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select exam type" />
+                    <SelectValue placeholder={t("Select exam type")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Types</SelectItem>
-                    <SelectItem value="Midterm">Midterm</SelectItem>
-                    <SelectItem value="Endterm">Endterm</SelectItem>
-                    <SelectItem value="CAT">CAT</SelectItem>
-                    <SelectItem value="Assignment">Assignment</SelectItem>
+                    <SelectItem value="all">{t("All Types")}</SelectItem>
+                    <SelectItem value="Midterm">{t("Midterm")}</SelectItem>
+                    <SelectItem value="Endterm">{t("Endterm")}</SelectItem>
+                    <SelectItem value="CAT">{t("CAT")}</SelectItem>
+                    <SelectItem value="Assignment">{t("Assignment")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
-                <Label>Grade</Label>
+                <Label>{t("Grade")}</Label>
                 <Select
                   value={filters.gradeId}
                   onValueChange={(value) => setFilters({ ...filters, gradeId: value, streamId: "" })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select grade" />
+                    <SelectValue placeholder={t("Select grade")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Grades</SelectItem>
+                    <SelectItem value="all">{t("All Grades")}</SelectItem>
                     {grades.map((grade) => (
                       <SelectItem key={grade.id} value={grade.id}>
                         {grade.name}
@@ -158,17 +161,17 @@ export const PerformanceAnalyticsDialog = ({ open, onOpenChange }: PerformanceAn
               </div>
 
               <div className="space-y-2">
-                <Label>Stream</Label>
+                <Label>{t("Stream")}</Label>
                 <Select
                   value={filters.streamId}
                   onValueChange={(value) => setFilters({ ...filters, streamId: value })}
                   disabled={!filters.gradeId || filters.gradeId === "all"}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select stream" />
+                    <SelectValue placeholder={t("Select stream")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Streams</SelectItem>
+                    <SelectItem value="all">{t("All Streams")}</SelectItem>
                     {streams.map((stream) => (
                       <SelectItem key={stream.id} value={stream.id}>
                         {stream.name}
@@ -179,16 +182,16 @@ export const PerformanceAnalyticsDialog = ({ open, onOpenChange }: PerformanceAn
               </div>
 
               <div className="space-y-2">
-                <Label>Subject</Label>
+                <Label>{t("Subject")}</Label>
                 <Select
                   value={filters.learningAreaId}
                   onValueChange={(value) => setFilters({ ...filters, learningAreaId: value })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select subject" />
+                    <SelectValue placeholder={t("Select subject")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Subjects</SelectItem>
+                    <SelectItem value="all">{t("All Subjects")}</SelectItem>
                     {learningAreas.map((area) => (
                       <SelectItem key={area.id} value={area.id}>
                         {area.name}
@@ -208,7 +211,8 @@ export const PerformanceAnalyticsDialog = ({ open, onOpenChange }: PerformanceAn
               {analytics.length > 0 && (
                 <Button variant="outline" onClick={handlePrint}>
                   <Download className="h-4 w-4 mr-2" />
-                  Download PDF
+
+                  {t("Download PDF")}
                 </Button>
               )}
             </div>
@@ -224,17 +228,17 @@ export const PerformanceAnalyticsDialog = ({ open, onOpenChange }: PerformanceAn
               <div className="space-y-4">
                 <div className="grid grid-cols-3 gap-4">
                   <div className="p-4 border border-border rounded-lg">
-                    <p className="text-sm text-muted-foreground">Total Learners</p>
+                    <p className="text-sm text-muted-foreground">{t("Total Learners")}</p>
                     <p className="text-2xl font-bold">{analytics.length}</p>
                   </div>
                   <div className="p-4 border border-border rounded-lg">
-                    <p className="text-sm text-muted-foreground">Highest Average</p>
+                    <p className="text-sm text-muted-foreground">{t("Highest Average")}</p>
                     <p className="text-2xl font-bold text-success">
                       {analytics[0]?.average_marks.toFixed(2)}%
                     </p>
                   </div>
                   <div className="p-4 border border-border rounded-lg">
-                    <p className="text-sm text-muted-foreground">Class Average</p>
+                    <p className="text-sm text-muted-foreground">{t("Class Average")}</p>
                     <p className="text-2xl font-bold">
                       {(analytics.reduce((sum, r) => sum + r.average_marks, 0) / analytics.length).toFixed(2)}%
                     </p>
@@ -246,13 +250,13 @@ export const PerformanceAnalyticsDialog = ({ open, onOpenChange }: PerformanceAn
                     <table className="w-full">
                       <thead className="bg-muted">
                         <tr>
-                          <th className="text-left p-3 font-semibold">Rank</th>
-                          <th className="text-left p-3 font-semibold">Admission No.</th>
-                          <th className="text-left p-3 font-semibold">Learner</th>
-                          <th className="text-left p-3 font-semibold">Grade/Stream</th>
-                          <th className="text-right p-3 font-semibold">Subjects</th>
-                          <th className="text-right p-3 font-semibold">Total</th>
-                          <th className="text-right p-3 font-semibold">Average</th>
+                          <th className="text-left p-3 font-semibold">{t("Rank")}</th>
+                          <th className="text-left p-3 font-semibold">{t("Admission No.")}</th>
+                          <th className="text-left p-3 font-semibold">{t("Learner")}</th>
+                          <th className="text-left p-3 font-semibold">{t("Grade/Stream")}</th>
+                          <th className="text-right p-3 font-semibold">{t("Subjects")}</th>
+                          <th className="text-right p-3 font-semibold">{t("Total")}</th>
+                          <th className="text-right p-3 font-semibold">{t("Average")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -290,7 +294,8 @@ export const PerformanceAnalyticsDialog = ({ open, onOpenChange }: PerformanceAn
                   </div>
                   {analytics.length > 50 && (
                     <p className="p-3 text-sm text-muted-foreground text-center bg-muted">
-                      Showing top 50 of {analytics.length} learners
+
+                      {t("Showing top 50 of")} {analytics.length}  {t("learners")}
                     </p>
                   )}
                 </div>
@@ -299,7 +304,8 @@ export const PerformanceAnalyticsDialog = ({ open, onOpenChange }: PerformanceAn
               <div className="text-center py-12">
                 <Trophy className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
                 <p className="text-muted-foreground">
-                  Select filters and click Search to view performance analytics
+
+                  {t("Select filters and click Search to view performance analytics")}
                 </p>
               </div>
             )}

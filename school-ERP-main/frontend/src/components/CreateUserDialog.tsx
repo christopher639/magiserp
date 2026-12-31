@@ -8,6 +8,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { userSchema } from "@/lib/validations/user";
 import { useVisitorAccess } from "@/hooks/useVisitorAccess";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -16,6 +17,7 @@ interface CreateUserDialogProps {
 }
 
 export function CreateUserDialog({ open, onOpenChange, onSuccess }: CreateUserDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { checkAccess } = useVisitorAccess();
   const [loading, setLoading] = useState(false);
@@ -38,7 +40,7 @@ export function CreateUserDialog({ open, onOpenChange, onSuccess }: CreateUserDi
     if (!validationResult.success) {
       const firstError = validationResult.error.errors[0];
       toast({
-        title: "Validation Error",
+        title: t("Validation Error"),
         description: firstError.message,
         variant: "destructive",
       });
@@ -119,8 +121,8 @@ export function CreateUserDialog({ open, onOpenChange, onSuccess }: CreateUserDi
         }
 
         toast({
-          title: "Success",
-          description: "User created and activated successfully. Login credentials sent via email.",
+          title: t("Success"),
+          description: t("User created and activated successfully. Login credentials sent via email."),
         });
 
         setFormData({
@@ -136,7 +138,7 @@ export function CreateUserDialog({ open, onOpenChange, onSuccess }: CreateUserDi
       }
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -149,57 +151,58 @@ export function CreateUserDialog({ open, onOpenChange, onSuccess }: CreateUserDi
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create New User</DialogTitle>
+          <DialogTitle>{t("Create New User")}</DialogTitle>
           <DialogDescription>
-            Create a new user account with a specific role
+
+            {t("Create a new user account with a specific role")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="fullName">Full Name *</Label>
+            <Label htmlFor="fullName">{t("Full Name *")}</Label>
             <Input
               id="fullName"
-              placeholder="Enter full name"
+              placeholder={t("Enter full name")}
               value={formData.fullName}
               onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
               required
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email">Email *</Label>
+            <Label htmlFor="email">{t("Email *")}</Label>
             <Input
               id="email"
               type="email"
-              placeholder="Enter email"
+              placeholder={t("Enter email")}
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               required
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Password *</Label>
+            <Label htmlFor="password">{t("Password *")}</Label>
             <Input
               id="password"
               type="password"
-              placeholder="Enter password"
+              placeholder={t("Enter password")}
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
               required
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="phone">Phone Number (for 2FA)</Label>
+            <Label htmlFor="phone">{t("Phone Number (for 2FA)")}</Label>
             <Input
               id="phone"
               type="tel"
-              placeholder="e.g., 0712345678"
+              placeholder={t("e.g., 0712345678")}
               value={formData.phone}
               onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
             />
-            <p className="text-xs text-muted-foreground">Optional - Required for SMS-based 2FA verification</p>
+            <p className="text-xs text-muted-foreground">{t("Optional - Required for SMS-based 2FA verification")}</p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="role">Role *</Label>
+            <Label htmlFor="role">{t("Role *")}</Label>
             <Select 
               value={formData.role} 
               onValueChange={(value) => setFormData({ ...formData, role: value })}
@@ -208,18 +211,19 @@ export function CreateUserDialog({ open, onOpenChange, onSuccess }: CreateUserDi
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="admin">Administrator</SelectItem>
-                <SelectItem value="teacher">Teacher</SelectItem>
-                <SelectItem value="finance">Finance Officer</SelectItem>
-                <SelectItem value="parent">Parent</SelectItem>
-                <SelectItem value="learner">Learner</SelectItem>
-                <SelectItem value="developer">Developer</SelectItem>
+                <SelectItem value="admin">{t("Administrator")}</SelectItem>
+                <SelectItem value="teacher">{t("Teacher")}</SelectItem>
+                <SelectItem value="finance">{t("Finance Officer")}</SelectItem>
+                <SelectItem value="parent">{t("Parent")}</SelectItem>
+                <SelectItem value="learner">{t("Learner")}</SelectItem>
+                <SelectItem value="developer">{t("Developer")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={loading}>
               {loading ? "Creating..." : "Create User"}

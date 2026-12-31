@@ -8,8 +8,10 @@ import { useNavigate } from "react-router-dom";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Alumni() {
+  const { t: translatePage } = useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
   const [alumni, setAlumni] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -19,8 +21,8 @@ export default function Alumni() {
   const searchAlumni = async () => {
     if (!searchQuery.trim()) {
       toast({
-        title: "Search Required",
-        description: "Please enter an admission number to search",
+        title: translatePage("Search Required"),
+        description: translatePage("Please enter an admission number to search"),
         variant: "destructive",
       });
       return;
@@ -44,13 +46,13 @@ export default function Alumni() {
 
       if (!learnerData || learnerData.length === 0) {
         toast({
-          title: "No Results",
-          description: "No alumni found matching your search",
+          title: translatePage("No Results"),
+          description: translatePage("No alumni found matching your search"),
         });
       }
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -77,7 +79,7 @@ export default function Alumni() {
       setAlumni(data || []);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -94,31 +96,33 @@ export default function Alumni() {
     <DashboardLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold">Alumni</h1>
+          <h1 className="text-xl font-bold">{translatePage("Alumni")}</h1>
           <p className="text-sm text-muted-foreground">
-            View and search graduated learners
+
+            {translatePage("View and search graduated learners")}
           </p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Search Alumni</CardTitle>
+            <CardTitle>{translatePage("Search Alumni")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex gap-2">
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search by admission number or name..."
+                  placeholder={translatePage("Search by admission number or name...")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && searchAlumni()}
                   className="pl-9"
                 />
               </div>
-              <Button onClick={searchAlumni}>Search</Button>
+              <Button onClick={searchAlumni}>{translatePage("Search")}</Button>
               <Button variant="outline" onClick={fetchAllAlumni}>
-                View All
+
+                {translatePage("View All")}
               </Button>
             </div>
           </CardContent>
@@ -176,7 +180,7 @@ export default function Alumni() {
                       {alum.alumni?.[0] && (
                         <div className="flex items-center justify-center gap-2 text-muted-foreground">
                           <Calendar className="h-4 w-4" />
-                          <span>Graduated: {alum.alumni[0].graduation_year}</span>
+                          <span>{translatePage("Graduated:")} {alum.alumni[0].graduation_year}</span>
                         </div>
                       )}
                     </div>
@@ -189,9 +193,10 @@ export default function Alumni() {
           <Card>
             <CardContent className="p-12 text-center">
               <GraduationCap className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No Alumni Found</h3>
+              <h3 className="text-lg font-semibold mb-2">{translatePage("No Alumni Found")}</h3>
               <p className="text-muted-foreground">
-                Search for alumni by admission number or name
+
+                {translatePage("Search for alumni by admission number or name")}
               </p>
             </CardContent>
           </Card>

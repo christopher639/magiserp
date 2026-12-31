@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 
 interface RecentReport {
@@ -32,6 +33,7 @@ interface RecentReport {
 }
 
 const BulkLearnerReports = () => {
+  const { t: translatePage } = useLanguage();
   const [performanceReportOpen, setPerformanceReportOpen] = useState(false);
   const [prefilledFilters, setPrefilledFilters] = useState<{ academicYear?: string; term?: string; examType?: string } | undefined>(undefined);
   const [recentReports, setRecentReports] = useState<RecentReport[]>([]);
@@ -108,11 +110,12 @@ const BulkLearnerReports = () => {
           <CardHeader className="px-0 py-2 sm:px-0 sm:py-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <CardTitle>Recents</CardTitle>
+                <CardTitle>{translatePage("Recents")}</CardTitle>
               </div>
               <Button onClick={() => { setPrefilledFilters(undefined); setPerformanceReportOpen(true); }} className="shrink-0 gap-2">
                 <ClipboardList className="h-4 w-4" />
-                Search
+
+                {translatePage("Search")}
               </Button>
             </div>
           </CardHeader>
@@ -122,11 +125,11 @@ const BulkLearnerReports = () => {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-[40%]">Report</TableHead>
-                      <TableHead>Grade/Stream</TableHead>
-                      <TableHead>Learners</TableHead>
-                      <TableHead>Released</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead className="w-[40%]">{translatePage("Report")}</TableHead>
+                      <TableHead>{translatePage("Grade/Stream")}</TableHead>
+                      <TableHead>{translatePage("Learners")}</TableHead>
+                      <TableHead>{translatePage("Released")}</TableHead>
+                      <TableHead className="text-right">{translatePage("Actions")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -150,13 +153,15 @@ const BulkLearnerReports = () => {
             ) : recentReports.length === 0 ? (
               <div className="text-center py-12">
                 <FileText className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-                <h3 className="text-lg font-medium text-foreground mb-2">No Reports Yet</h3>
+                <h3 className="text-lg font-medium text-foreground mb-2">{translatePage("No Reports Yet")}</h3>
                 <p className="text-muted-foreground mb-4">
-                  Click the "Performance Report" button to generate your first report.
+
+                  {translatePage("Click the \"Performance Report\" button to generate your first report.")}
                 </p>
                 <Button onClick={() => { setPrefilledFilters(undefined); setPerformanceReportOpen(true); }} variant="outline">
                   <ClipboardList className="h-4 w-4 mr-2" />
-                  Create Report
+
+                  {translatePage("Create Report")}
                 </Button>
               </div>
             ) : (
@@ -165,11 +170,11 @@ const BulkLearnerReports = () => {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="w-[48%] sm:w-[40%]">Report</TableHead>
-                        <TableHead className="w-[18%] sm:w-auto">Term</TableHead>
-                        <TableHead className="hidden sm:table-cell">Learners</TableHead>
-                        <TableHead className="hidden sm:table-cell">Released</TableHead>
-                        <TableHead className="w-[20%] text-right sm:w-auto">Show</TableHead>
+                        <TableHead className="w-[48%] sm:w-[40%]">{translatePage("Report")}</TableHead>
+                        <TableHead className="w-[18%] sm:w-auto">{translatePage("Term")}</TableHead>
+                        <TableHead className="hidden sm:table-cell">{translatePage("Learners")}</TableHead>
+                        <TableHead className="hidden sm:table-cell">{translatePage("Released")}</TableHead>
+                        <TableHead className="w-[20%] text-right sm:w-auto">{translatePage("Show")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -221,7 +226,7 @@ const BulkLearnerReports = () => {
                                 setPerformanceReportOpen(true);
                               }}
                             >
-                              <span>Show</span>
+                              <span>{translatePage("Show")}</span>
                             </Button>
                           </TableCell>
                         </TableRow>

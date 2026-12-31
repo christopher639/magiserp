@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function useReportAnalytics() {
+  const { t } = useLanguage();
   const [analytics, setAnalytics] = useState({
     learnerStats: {
       total: 0,
@@ -99,7 +101,7 @@ export function useReportAnalytics() {
       });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

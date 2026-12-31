@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2, Check, Palette } from "lucide-react";
 import { useAppearanceSettings } from "@/hooks/useAppearanceSettings";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 function hslToHex(hsl: string): string {
   const parts = hsl.split(" ");
@@ -69,6 +70,7 @@ function hexToHsl(hex: string): string {
 }
 
 export function AppearanceSettingsCard() {
+  const { t } = useLanguage();
   const { settings, loading, saving, updateSettings, colorPresets } = useAppearanceSettings();
   const [selectedColor, setSelectedColor] = useState("210 85% 45%");
   const [customHex, setCustomHex] = useState("#3b82f6");
@@ -112,16 +114,18 @@ export function AppearanceSettingsCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Palette className="h-5 w-5" />
-          Primary Color
+
+          {t("Primary Color")}
         </CardTitle>
         <CardDescription>
-          Customize the primary color used throughout the application for buttons, links, and accents
+
+          {t("Customize the primary color used throughout the application for buttons, links, and accents")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Color Presets */}
         <div className="space-y-3">
-          <Label>Quick Presets</Label>
+          <Label>{t("Quick Presets")}</Label>
           <div className="grid grid-cols-4 sm:grid-cols-8 gap-3">
             {colorPresets.map((preset) => (
               <button
@@ -157,7 +161,7 @@ export function AppearanceSettingsCard() {
 
         {/* Custom Color Picker */}
         <div className="space-y-3">
-          <Label>Custom Color</Label>
+          <Label>{t("Custom Color")}</Label>
           <div className="flex items-center gap-4">
             <div className="relative">
               <Input
@@ -172,7 +176,7 @@ export function AppearanceSettingsCard() {
                 type="text"
                 value={customHex.toUpperCase()}
                 onChange={(e) => handleCustomColorChange(e.target.value)}
-                placeholder="#3B82F6"
+                placeholder={t("#3B82F6")}
                 className="font-mono"
               />
             </div>
@@ -181,25 +185,28 @@ export function AppearanceSettingsCard() {
 
         {/* Preview */}
         <div className="space-y-3">
-          <Label>Preview</Label>
+          <Label>{t("Preview")}</Label>
           <div className="flex flex-wrap items-center gap-3 p-4 rounded-lg border bg-muted/50">
             <Button
               style={{ backgroundColor: `hsl(${selectedColor})` }}
               className="text-white"
             >
-              Primary Button
+
+              {t("Primary Button")}
             </Button>
             <Button
               variant="outline"
               style={{ borderColor: `hsl(${selectedColor})`, color: `hsl(${selectedColor})` }}
             >
-              Outline Button
+
+              {t("Outline Button")}
             </Button>
             <span
               style={{ color: `hsl(${selectedColor})` }}
               className="font-medium"
             >
-              Link Text
+
+              {t("Link Text")}
             </span>
             <div
               className="h-8 w-8 rounded-full"
@@ -218,7 +225,8 @@ export function AppearanceSettingsCard() {
             {saving ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Saving...
+
+                {t("Saving...")}
               </>
             ) : (
               "Save Color"

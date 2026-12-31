@@ -44,8 +44,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function AcademicSettings() {
+  const { t: translatePage } = useLanguage();
   const { academicYears, currentYear, refetch: refetchYears } = useAcademicYears();
   const { academicPeriods, currentPeriod, refetch: refetchPeriods } = useAcademicPeriods();
   const { examTypes, addExamType, updateExamType, deleteExamType } = useExamTypes();
@@ -161,14 +163,14 @@ export default function AcademicSettings() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Active academic year updated successfully",
+        title: translatePage("Success"),
+        description: translatePage("Active academic year updated successfully"),
       });
 
       refetchYears();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -190,14 +192,14 @@ export default function AcademicSettings() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Active term updated successfully",
+        title: translatePage("Success"),
+        description: translatePage("Active term updated successfully"),
       });
 
       refetchPeriods();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -209,8 +211,8 @@ export default function AcademicSettings() {
   const handleCreateYear = async () => {
     if (!newYear) {
       toast({
-        title: "Error",
-        description: "Please enter an academic year",
+        title: translatePage("Error"),
+        description: translatePage("Please enter an academic year"),
         variant: "destructive",
       });
       return;
@@ -223,8 +225,8 @@ export default function AcademicSettings() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Academic year created successfully",
+        title: translatePage("Success"),
+        description: translatePage("Academic year created successfully"),
       });
 
       setNewYear("");
@@ -232,7 +234,7 @@ export default function AcademicSettings() {
       refetchYears();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -244,8 +246,8 @@ export default function AcademicSettings() {
   const handleCreateTerm = async () => {
     if (!newTermYear || !newStartDate || !newEndDate) {
       toast({
-        title: "Error",
-        description: "Please fill in all fields",
+        title: translatePage("Error"),
+        description: translatePage("Please fill in all fields"),
         variant: "destructive",
       });
       return;
@@ -264,8 +266,8 @@ export default function AcademicSettings() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Term created successfully",
+        title: translatePage("Success"),
+        description: translatePage("Term created successfully"),
       });
 
       setNewTermYear("");
@@ -275,7 +277,7 @@ export default function AcademicSettings() {
       refetchPeriods();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -287,8 +289,8 @@ export default function AcademicSettings() {
   const handleCreateExamType = async () => {
     if (!newExamTypeName.trim()) {
       toast({
-        title: "Error",
-        description: "Please enter an exam type name",
+        title: translatePage("Error"),
+        description: translatePage("Please enter an exam type name"),
         variant: "destructive",
       });
       return;
@@ -309,8 +311,8 @@ export default function AcademicSettings() {
   const handleUpdateExamType = async () => {
     if (!editingExamType || !editingExamType.name.trim()) {
       toast({
-        title: "Error",
-        description: "Please enter an exam type name",
+        title: translatePage("Error"),
+        description: translatePage("Please enter an exam type name"),
         variant: "destructive",
       });
       return;
@@ -329,8 +331,8 @@ export default function AcademicSettings() {
   const handleCreateGradingScale = async () => {
     if (!newGradeName.trim() || !newGradeMinPct || !newGradeMaxPct) {
       toast({
-        title: "Error",
-        description: "Please fill in grade name and percentage range",
+        title: translatePage("Error"),
+        description: translatePage("Please fill in grade name and percentage range"),
         variant: "destructive",
       });
       return;
@@ -355,8 +357,8 @@ export default function AcademicSettings() {
   const handleUpdateGradingScale = async () => {
     if (!editingGrade || !editingGrade.grade_name.trim()) {
       toast({
-        title: "Error",
-        description: "Please enter a grade name",
+        title: translatePage("Error"),
+        description: translatePage("Please enter a grade name"),
         variant: "destructive",
       });
       return;
@@ -375,13 +377,13 @@ export default function AcademicSettings() {
   };
 
   const handleDeleteGradingScale = async (id: string) => {
-    if (confirm("Are you sure you want to delete this grading scale?")) {
+    if (confirm(translatePage("Are you sure you want to delete this grading scale?"))) {
       await deleteGradingScale.mutateAsync(id);
     }
   };
 
   const handleDeleteExamType = async (id: string) => {
-    if (confirm("Are you sure you want to delete this exam type?")) {
+    if (confirm(translatePage("Are you sure you want to delete this exam type?"))) {
       await deleteExamType.mutateAsync(id);
     }
   };
@@ -397,8 +399,8 @@ export default function AcademicSettings() {
   const handleSearchLearner = async () => {
     if (!admissionNumberSearch.trim()) {
       toast({
-        title: "Error",
-        description: "Please enter an admission number",
+        title: translatePage("Error"),
+        description: translatePage("Please enter an admission number"),
         variant: "destructive",
       });
       return;
@@ -421,15 +423,15 @@ export default function AcademicSettings() {
         }
       } else {
         toast({
-          title: "Not Found",
-          description: "No learner found with that admission number",
+          title: translatePage("Not Found"),
+          description: translatePage("No learner found with that admission number"),
           variant: "destructive",
         });
         setFoundLearner(null);
       }
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -441,8 +443,8 @@ export default function AcademicSettings() {
   const handleRegisterGradeLearningAreas = async () => {
     if (!selectedRegGrade || !selectedRegYear || selectedRegLearningAreas.length === 0) {
       toast({
-        title: "Error",
-        description: "Please select grade, academic year, and at least one learning area",
+        title: translatePage("Error"),
+        description: translatePage("Please select grade, academic year, and at least one learning area"),
         variant: "destructive",
       });
       return;
@@ -464,8 +466,8 @@ export default function AcademicSettings() {
   const handleRegisterLearnerLearningAreas = async () => {
     if (!foundLearner || !selectedRegGrade || !selectedRegYear || selectedRegLearningAreas.length === 0) {
       toast({
-        title: "Error",
-        description: "Please find a learner and select academic year and learning areas",
+        title: translatePage("Error"),
+        description: translatePage("Please find a learner and select academic year and learning areas"),
         variant: "destructive",
       });
       return;
@@ -511,14 +513,14 @@ export default function AcademicSettings() {
     <DashboardLayout>
       <div className="space-y-4 sm:space-y-6 p-2 sm:p-0">
         <div>
-          <h1 className="text-xl font-bold">Academic Settings</h1>
+          <h1 className="text-xl font-bold">{translatePage("Academic Settings")}</h1>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-6 lg:min-h-[calc(100vh-8rem)]">
           <Card className="lg:w-56 shrink-0 lg:sticky lg:top-0 lg:self-start">
             <CardHeader className="p-4 pb-2">
-              <CardTitle className="text-base">Academic Sections</CardTitle>
-              <CardDescription className="text-xs">Quick navigation</CardDescription>
+              <CardTitle className="text-base">{translatePage("Academic Sections")}</CardTitle>
+              <CardDescription className="text-xs">{translatePage("Quick navigation")}</CardDescription>
             </CardHeader>
             <CardContent className="p-3 pt-0 space-y-3">
               <div className="relative">
@@ -526,7 +528,7 @@ export default function AcademicSettings() {
                 <Input
                   value={sectionSearch}
                   onChange={(e) => setSectionSearch(e.target.value)}
-                  placeholder="Search section..."
+                  placeholder={translatePage("Search section...")}
                   className="pl-9 h-9"
                 />
               </div>
@@ -548,7 +550,7 @@ export default function AcademicSettings() {
                   </button>
                 ))}
                 {filteredNav.length === 0 && (
-                  <p className="text-xs text-muted-foreground px-2 py-1">No sections found</p>
+                  <p className="text-xs text-muted-foreground px-2 py-1">{translatePage("No sections found")}</p>
                 )}
               </nav>
             </CardContent>
@@ -563,26 +565,28 @@ export default function AcademicSettings() {
                 <div>
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Calendar className="h-4 w-4 sm:h-5 sm:w-5" />
-                    Active Academic Year
+
+                    {translatePage("Active Academic Year")}
                   </CardTitle>
                 </div>
                 <Dialog open={yearDialogOpen} onOpenChange={setYearDialogOpen}>
                   <DialogTrigger asChild>
                     <Button size="sm" className="w-full sm:w-auto">
                       <Plus className="h-4 w-4 mr-2" />
-                      New Year
+
+                      {translatePage("New Year")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>Create Academic Year</DialogTitle>
-                      <DialogDescription>Add a new academic year to the system</DialogDescription>
+                      <DialogTitle>{translatePage("Create Academic Year")}</DialogTitle>
+                      <DialogDescription>{translatePage("Add a new academic year to the system")}</DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                       <div className="space-y-2">
-                        <Label>Academic Year</Label>
+                        <Label>{translatePage("Academic Year")}</Label>
                         <Input
-                          placeholder="e.g., 2024-2025"
+                          placeholder={translatePage("e.g., 2024-2025")}
                           value={newYear}
                           onChange={(e) => setNewYear(e.target.value)}
                         />
@@ -590,10 +594,12 @@ export default function AcademicSettings() {
                     </div>
                     <DialogFooter>
                       <Button variant="outline" onClick={() => setYearDialogOpen(false)}>
-                        Cancel
+
+                        {translatePage("Cancel")}
                       </Button>
                       <Button onClick={handleCreateYear} disabled={loading}>
-                        Create Year
+
+                        {translatePage("Create Year")}
                       </Button>
                     </DialogFooter>
                   </DialogContent>
@@ -602,10 +608,10 @@ export default function AcademicSettings() {
             </CardHeader>
             <CardContent className="space-y-4 p-4 sm:p-6 pt-0 sm:pt-0">
               <div className="space-y-2">
-                <Label>Select Academic Year</Label>
+                <Label>{translatePage("Select Academic Year")}</Label>
                 <Select value={currentYear?.id} onValueChange={handleSetActiveYear} disabled={loading}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select year" />
+                    <SelectValue placeholder={translatePage("Select year")} />
                   </SelectTrigger>
                   <SelectContent>
                     {academicYears.map((year) => (
@@ -620,7 +626,7 @@ export default function AcademicSettings() {
               {currentYear && (
                 <div className="flex items-center gap-2 p-3 bg-secondary/50 rounded-md">
                   <CheckCircle className="h-4 w-4 text-emerald-600" />
-                  <span className="text-sm font-medium">Current Year: {currentYear.year}</span>
+                  <span className="text-sm font-medium">{translatePage("Current Year:")} {currentYear.year}</span>
                 </div>
               )}
             </CardContent>
@@ -633,27 +639,29 @@ export default function AcademicSettings() {
                 <div>
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Calendar className="h-4 w-4 sm:h-5 sm:w-5" />
-                    Active Term
+
+                    {translatePage("Active Term")}
                   </CardTitle>
                 </div>
                 <Dialog open={termDialogOpen} onOpenChange={setTermDialogOpen}>
                   <DialogTrigger asChild>
                     <Button size="sm" className="w-full sm:w-auto">
                       <Plus className="h-4 w-4 mr-2" />
-                      New Term
+
+                      {translatePage("New Term")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>Create Term</DialogTitle>
-                      <DialogDescription>Add a new term to the academic calendar</DialogDescription>
+                      <DialogTitle>{translatePage("Create Term")}</DialogTitle>
+                      <DialogDescription>{translatePage("Add a new term to the academic calendar")}</DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                       <div className="space-y-2">
-                        <Label>Academic Year</Label>
+                        <Label>{translatePage("Academic Year")}</Label>
                         <Select value={newTermYear} onValueChange={setNewTermYear}>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select year" />
+                            <SelectValue placeholder={translatePage("Select year")} />
                           </SelectTrigger>
                           <SelectContent>
                             {academicYears.map((year) => (
@@ -665,35 +673,37 @@ export default function AcademicSettings() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label>Term</Label>
+                        <Label>{translatePage("Term")}</Label>
                         <Select value={newTerm} onValueChange={(val: any) => setNewTerm(val)}>
                           <SelectTrigger>
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="term_1">Term 1</SelectItem>
-                            <SelectItem value="term_2">Term 2</SelectItem>
-                            <SelectItem value="term_3">Term 3</SelectItem>
+                            <SelectItem value="term_1">{translatePage("Term 1")}</SelectItem>
+                            <SelectItem value="term_2">{translatePage("Term 2")}</SelectItem>
+                            <SelectItem value="term_3">{translatePage("Term 3")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Start Date</Label>
+                          <Label>{translatePage("Start Date")}</Label>
                           <Input type="date" value={newStartDate} onChange={(e) => setNewStartDate(e.target.value)} />
                         </div>
                         <div className="space-y-2">
-                          <Label>End Date</Label>
+                          <Label>{translatePage("End Date")}</Label>
                           <Input type="date" value={newEndDate} onChange={(e) => setNewEndDate(e.target.value)} />
                         </div>
                       </div>
                     </div>
                     <DialogFooter>
                       <Button variant="outline" onClick={() => setTermDialogOpen(false)}>
-                        Cancel
+
+                        {translatePage("Cancel")}
                       </Button>
                       <Button onClick={handleCreateTerm} disabled={loading}>
-                        Create Term
+
+                        {translatePage("Create Term")}
                       </Button>
                     </DialogFooter>
                   </DialogContent>
@@ -703,7 +713,7 @@ export default function AcademicSettings() {
             <CardContent className="space-y-4 p-4 sm:p-6 pt-0 sm:pt-0">
               {currentYear ? (
                 <div className="space-y-3">
-                  <Label className="text-xs sm:text-sm text-muted-foreground">Terms for {currentYear.year}</Label>
+                  <Label className="text-xs sm:text-sm text-muted-foreground">{translatePage("Terms for")} {currentYear.year}</Label>
                   {academicPeriods
                     .filter((p) => p.academic_year === currentYear?.year)
                     .sort((a, b) => a.term.localeCompare(b.term))
@@ -720,7 +730,8 @@ export default function AcademicSettings() {
                               </p>
                               {period.is_current && (
                                 <Badge variant="default" className="text-xs">
-                                  Active
+
+                                  {translatePage("Active")}
                                 </Badge>
                               )}
                             </div>
@@ -732,7 +743,8 @@ export default function AcademicSettings() {
                         </div>
                         <div className="flex items-center gap-2 justify-end">
                           <Label htmlFor={`term-${period.id}`} className="text-xs sm:text-sm text-muted-foreground">
-                            Set as Current
+
+                            {translatePage("Set as Current")}
                           </Label>
                           <Switch
                             id={`term-${period.id}`}
@@ -745,19 +757,21 @@ export default function AcademicSettings() {
                     ))}
                   {academicPeriods.filter((p) => p.academic_year === currentYear?.year).length === 0 && (
                     <div className="text-center py-6 text-muted-foreground">
-                      No terms created for this academic year. Click "New Term" to add one.
+
+                      {translatePage("No terms created for this academic year. Click \"New Term\" to add one.")}
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="text-center py-6 text-muted-foreground">Please set an active academic year first</div>
+                <div className="text-center py-6 text-muted-foreground">{translatePage("Please set an active academic year first")}</div>
               )}
 
               {currentPeriod && (
                 <div className="flex items-center gap-2 p-3 bg-primary/10 rounded-md mt-4">
                   <CheckCircle className="h-4 w-4 text-primary" />
                   <span className="text-sm font-medium">
-                    Current Active Term: {currentPeriod.term.replace("_", " ").toUpperCase()}
+
+                    {translatePage("Current Active Term:")} {currentPeriod.term.replace("_", " ").toUpperCase()}
                   </span>
                 </div>
               )}
@@ -772,48 +786,52 @@ export default function AcademicSettings() {
                 <div>
                   <CardTitle className="flex items-center gap-2 text-base">
                     <FileText className="h-4 w-4 sm:h-5 sm:w-5" />
-                    Exam Types
+
+                    {translatePage("Exam Types")}
                   </CardTitle>
                 </div>
                 <Dialog open={examTypeDialogOpen} onOpenChange={setExamTypeDialogOpen}>
                   <DialogTrigger asChild>
                     <Button size="sm" className="w-full sm:w-auto">
                       <Plus className="h-4 w-4 mr-2" />
-                      New Exam Type
+
+                      {translatePage("New Exam Type")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>Create Exam Type</DialogTitle>
+                      <DialogTitle>{translatePage("Create Exam Type")}</DialogTitle>
                       <DialogDescription>
-                        Add a new exam type that will be available when recording learner performance
+
+                        {translatePage("Add a new exam type that will be available when recording learner performance")}
                       </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                       <div className="space-y-2">
-                        <Label>Exam Type Name *</Label>
+                        <Label>{translatePage("Exam Type Name *")}</Label>
                         <Input
-                          placeholder="e.g., Mid-Term, CAT 1, End Term"
+                          placeholder={translatePage("e.g., Mid-Term, CAT 1, End Term")}
                           value={newExamTypeName}
                           onChange={(e) => setNewExamTypeName(e.target.value)}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Max Marks *</Label>
+                        <Label>{translatePage("Max Marks *")}</Label>
                         <Input
                           type="number"
-                          placeholder="e.g., 100, 50, 30"
+                          placeholder={translatePage("e.g., 100, 50, 30")}
                           value={newExamTypeMaxMarks}
                           onChange={(e) => setNewExamTypeMaxMarks(e.target.value)}
                         />
                         <p className="text-xs text-muted-foreground">
-                          The maximum marks for this exam type (e.g., 30, 70, 100)
+
+                          {translatePage("The maximum marks for this exam type (e.g., 30, 70, 100)")}
                         </p>
                       </div>
                       <div className="space-y-2">
-                        <Label>Description (Optional)</Label>
+                        <Label>{translatePage("Description (Optional)")}</Label>
                         <Input
-                          placeholder="Brief description of this exam type"
+                          placeholder={translatePage("Brief description of this exam type")}
                           value={newExamTypeDescription}
                           onChange={(e) => setNewExamTypeDescription(e.target.value)}
                         />
@@ -821,10 +839,12 @@ export default function AcademicSettings() {
                     </div>
                     <DialogFooter>
                       <Button variant="outline" onClick={() => setExamTypeDialogOpen(false)}>
-                        Cancel
+
+                        {translatePage("Cancel")}
                       </Button>
                       <Button onClick={handleCreateExamType} disabled={addExamType.isPending}>
-                        Create Exam Type
+
+                        {translatePage("Create Exam Type")}
                       </Button>
                     </DialogFooter>
                   </DialogContent>
@@ -834,20 +854,22 @@ export default function AcademicSettings() {
             <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
               {examTypes.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground text-sm">
-                  No exam types created yet. Click "New Exam Type" to add one.
+
+                  {translatePage("No exam types created yet. Click \"New Exam Type\" to add one.")}
                 </div>
               ) : (
                 <div className="overflow-x-auto -mx-4 sm:mx-0">
                   <Table className="min-w-[600px] sm:min-w-0">
                     <TableHeader>
                       <TableRow className="bg-muted/50">
-                        <TableHead className="py-2 px-3 text-xs font-medium">Name</TableHead>
-                        <TableHead className="text-center py-2 px-3 text-xs font-medium">Max Marks</TableHead>
+                        <TableHead className="py-2 px-3 text-xs font-medium">{translatePage("Name")}</TableHead>
+                        <TableHead className="text-center py-2 px-3 text-xs font-medium">{translatePage("Max Marks")}</TableHead>
                         <TableHead className="py-2 px-3 text-xs font-medium hidden md:table-cell">
-                          Description
+
+                          {translatePage("Description")}
                         </TableHead>
-                        <TableHead className="py-2 px-3 text-xs font-medium">Status</TableHead>
-                        <TableHead className="text-right py-2 px-3 text-xs font-medium">Actions</TableHead>
+                        <TableHead className="py-2 px-3 text-xs font-medium">{translatePage("Status")}</TableHead>
+                        <TableHead className="text-right py-2 px-3 text-xs font-medium">{translatePage("Actions")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -888,7 +910,7 @@ export default function AcademicSettings() {
                                   setEditingExamType({ ...editingExamType, description: e.target.value })
                                 }
                                 className="h-7 text-xs"
-                                placeholder="Description"
+                                placeholder={translatePage("Description")}
                               />
                             ) : (
                               <span className="text-muted-foreground">{examType.description || "-"}</span>
@@ -920,7 +942,8 @@ export default function AcademicSettings() {
                                   onClick={() => setEditingExamType(null)}
                                   className="h-6 px-2 text-[10px]"
                                 >
-                                  Cancel
+
+                                  {translatePage("Cancel")}
                                 </Button>
                                 <Button
                                   size="sm"
@@ -928,7 +951,8 @@ export default function AcademicSettings() {
                                   disabled={updateExamType.isPending}
                                   className="h-6 px-2 text-[10px]"
                                 >
-                                  Save
+
+                                  {translatePage("Save")}
                                 </Button>
                               </div>
                             ) : (
@@ -976,63 +1000,65 @@ export default function AcademicSettings() {
                 <div>
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Award className="h-4 w-4 sm:h-5 sm:w-5" />
-                    Grading System
+
+                    {translatePage("Grading System")}
                   </CardTitle>
                 </div>
                 <Dialog open={gradingDialogOpen} onOpenChange={setGradingDialogOpen}>
                   <DialogTrigger asChild>
                     <Button size="sm" className="w-full sm:w-auto">
                       <Plus className="h-4 w-4 mr-2" />
-                      Add Grade
+
+                      {translatePage("Add Grade")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>Add Grading Scale</DialogTitle>
-                      <DialogDescription>Define a grade with its percentage range</DialogDescription>
+                      <DialogTitle>{translatePage("Add Grading Scale")}</DialogTitle>
+                      <DialogDescription>{translatePage("Define a grade with its percentage range")}</DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                       <div className="space-y-2">
-                        <Label>Grade Name *</Label>
+                        <Label>{translatePage("Grade Name *")}</Label>
                         <Input
-                          placeholder="e.g., E.E, M.E, A, B+"
+                          placeholder={translatePage("e.g., E.E, M.E, A, B+")}
                           value={newGradeName}
                           onChange={(e) => setNewGradeName(e.target.value)}
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Min Percentage *</Label>
+                          <Label>{translatePage("Min Percentage *")}</Label>
                           <Input
                             type="number"
-                            placeholder="e.g., 80"
+                            placeholder={translatePage("e.g., 80")}
                             value={newGradeMinPct}
                             onChange={(e) => setNewGradeMinPct(e.target.value)}
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Max Percentage *</Label>
+                          <Label>{translatePage("Max Percentage *")}</Label>
                           <Input
                             type="number"
-                            placeholder="e.g., 100"
+                            placeholder={translatePage("e.g., 100")}
                             value={newGradeMaxPct}
                             onChange={(e) => setNewGradeMaxPct(e.target.value)}
                           />
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <Label>Points (Optional)</Label>
+                        <Label>{translatePage("Points (Optional)")}</Label>
                         <Input
                           type="number"
-                          placeholder="e.g., 1, 2, 3"
+                          placeholder={translatePage("e.g., 1, 2, 3")}
                           value={newGradePoints}
                           onChange={(e) => setNewGradePoints(e.target.value)}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Description (Optional)</Label>
+                        <Label>{translatePage("Description (Optional)")}</Label>
                         <Input
-                          placeholder="e.g., Exceeding Expectations"
+                          placeholder={translatePage("e.g., Exceeding Expectations")}
                           value={newGradeDescription}
                           onChange={(e) => setNewGradeDescription(e.target.value)}
                         />
@@ -1040,10 +1066,12 @@ export default function AcademicSettings() {
                     </div>
                     <DialogFooter>
                       <Button variant="outline" onClick={() => setGradingDialogOpen(false)}>
-                        Cancel
+
+                        {translatePage("Cancel")}
                       </Button>
                       <Button onClick={handleCreateGradingScale} disabled={addGradingScale.isPending}>
-                        Add Grade
+
+                        {translatePage("Add Grade")}
                       </Button>
                     </DialogFooter>
                   </DialogContent>
@@ -1053,20 +1081,22 @@ export default function AcademicSettings() {
             <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
               {gradingScales.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground text-sm">
-                  No grading scales configured. Click "Add Grade" to create one.
+
+                  {translatePage("No grading scales configured. Click \"Add Grade\" to create one.")}
                 </div>
               ) : (
                 <div className="overflow-x-auto -mx-4 sm:mx-0">
                   <Table className="min-w-[500px] sm:min-w-0">
                     <TableHeader>
                       <TableRow className="bg-muted/50">
-                        <TableHead className="py-2 px-3 text-xs font-medium">Grade</TableHead>
-                        <TableHead className="text-center py-2 px-3 text-xs font-medium">Range (%)</TableHead>
-                        <TableHead className="text-center py-2 px-3 text-xs font-medium">Points</TableHead>
+                        <TableHead className="py-2 px-3 text-xs font-medium">{translatePage("Grade")}</TableHead>
+                        <TableHead className="text-center py-2 px-3 text-xs font-medium">{translatePage("Range (%)")}</TableHead>
+                        <TableHead className="text-center py-2 px-3 text-xs font-medium">{translatePage("Points")}</TableHead>
                         <TableHead className="py-2 px-3 text-xs font-medium hidden md:table-cell">
-                          Description
+
+                          {translatePage("Description")}
                         </TableHead>
-                        <TableHead className="text-right py-2 px-3 text-xs font-medium">Actions</TableHead>
+                        <TableHead className="text-right py-2 px-3 text-xs font-medium">{translatePage("Actions")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -1136,7 +1166,7 @@ export default function AcademicSettings() {
                                 value={editingGrade.description}
                                 onChange={(e) => setEditingGrade({ ...editingGrade, description: e.target.value })}
                                 className="h-7 text-xs"
-                                placeholder="Description"
+                                placeholder={translatePage("Description")}
                               />
                             ) : (
                               scale.description || "-"
@@ -1151,7 +1181,8 @@ export default function AcademicSettings() {
                                   onClick={() => setEditingGrade(null)}
                                   className="h-6 px-2 text-[10px]"
                                 >
-                                  Cancel
+
+                                  {translatePage("Cancel")}
                                 </Button>
                                 <Button
                                   size="sm"
@@ -1159,7 +1190,8 @@ export default function AcademicSettings() {
                                   disabled={updateGradingScale.isPending}
                                   className="h-6 px-2 text-[10px]"
                                 >
-                                  Save
+
+                                  {translatePage("Save")}
                                 </Button>
                               </div>
                             ) : (
@@ -1210,34 +1242,36 @@ export default function AcademicSettings() {
                 <div>
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Calculator className="h-4 w-4 sm:h-5 sm:w-5" />
-                    Average Calculation Formula
+
+                    {translatePage("Average Calculation Formula")}
                   </CardTitle>
                 </div>
                 <Dialog open={formulaDialogOpen} onOpenChange={setFormulaDialogOpen}>
                   <DialogTrigger asChild>
                     <Button size="sm" className="w-full sm:w-auto">
                       <Plus className="h-4 w-4 mr-2" />
-                      New Formula
+
+                      {translatePage("New Formula")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>Create Calculation Formula</DialogTitle>
-                      <DialogDescription>Define a new formula for calculating average marks</DialogDescription>
+                      <DialogTitle>{translatePage("Create Calculation Formula")}</DialogTitle>
+                      <DialogDescription>{translatePage("Define a new formula for calculating average marks")}</DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                       <div className="space-y-2">
-                        <Label>Formula Name *</Label>
+                        <Label>{translatePage("Formula Name *")}</Label>
                         <Input
-                          placeholder="e.g., CBC Weighted Average"
+                          placeholder={translatePage("e.g., CBC Weighted Average")}
                           value={newFormulaName}
                           onChange={(e) => setNewFormulaName(e.target.value)}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Description (Optional)</Label>
+                        <Label>{translatePage("Description (Optional)")}</Label>
                         <Input
-                          placeholder="Brief description of this formula"
+                          placeholder={translatePage("Brief description of this formula")}
                           value={newFormulaDescription}
                           onChange={(e) => setNewFormulaDescription(e.target.value)}
                         />
@@ -1245,14 +1279,15 @@ export default function AcademicSettings() {
                     </div>
                     <DialogFooter>
                       <Button variant="outline" onClick={() => setFormulaDialogOpen(false)}>
-                        Cancel
+
+                        {translatePage("Cancel")}
                       </Button>
                       <Button
                         onClick={async () => {
                           if (!newFormulaName.trim()) {
                             toast({
-                              title: "Error",
-                              description: "Please enter a formula name",
+                              title: translatePage("Error"),
+                              description: translatePage("Please enter a formula name"),
                               variant: "destructive",
                             });
                             return;
@@ -1267,7 +1302,8 @@ export default function AcademicSettings() {
                         }}
                         disabled={createFormula.isPending}
                       >
-                        Create Formula
+
+                        {translatePage("Create Formula")}
                       </Button>
                     </DialogFooter>
                   </DialogContent>
@@ -1277,7 +1313,8 @@ export default function AcademicSettings() {
             <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
               {formulas.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground text-sm">
-                  No formulas created yet. Click "New Formula" to create one.
+
+                  {translatePage("No formulas created yet. Click \"New Formula\" to create one.")}
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -1285,7 +1322,7 @@ export default function AcademicSettings() {
                   {activeFormula && (
                     <div className="bg-primary/10 border border-primary/20 rounded-lg p-2 flex items-center gap-2">
                       <CheckCircle className="h-3.5 w-3.5 text-primary" />
-                      <span className="text-xs font-medium">Active: {activeFormula.name}</span>
+                      <span className="text-xs font-medium">{translatePage("Active:")} {activeFormula.name}</span>
                     </div>
                   )}
 
@@ -1294,12 +1331,13 @@ export default function AcademicSettings() {
                     <Table className="min-w-[500px] sm:min-w-0">
                       <TableHeader>
                         <TableRow className="bg-muted/50">
-                          <TableHead className="py-2 px-3 text-xs font-medium">Name</TableHead>
+                          <TableHead className="py-2 px-3 text-xs font-medium">{translatePage("Name")}</TableHead>
                           <TableHead className="py-2 px-3 text-xs font-medium hidden md:table-cell">
-                            Description
+
+                            {translatePage("Description")}
                           </TableHead>
-                          <TableHead className="py-2 px-3 text-xs font-medium">Status</TableHead>
-                          <TableHead className="text-right py-2 px-3 text-xs font-medium">Actions</TableHead>
+                          <TableHead className="py-2 px-3 text-xs font-medium">{translatePage("Status")}</TableHead>
+                          <TableHead className="text-right py-2 px-3 text-xs font-medium">{translatePage("Actions")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -1327,7 +1365,8 @@ export default function AcademicSettings() {
                                     onClick={() => setActiveFormula.mutateAsync(formula.id)}
                                     disabled={setActiveFormula.isPending}
                                   >
-                                    Set Active
+
+                                    {translatePage("Set Active")}
                                   </Button>
                                 )}
                                 <Button
@@ -1351,7 +1390,7 @@ export default function AcademicSettings() {
                                   variant="destructive"
                                   className="h-6 w-6 p-0"
                                   onClick={() => {
-                                    if (confirm("Are you sure you want to delete this formula?")) {
+                                    if (confirm(translatePage("Are you sure you want to delete this formula?"))) {
                                       deleteFormula.mutateAsync(formula.id);
                                     }
                                   }}
@@ -1372,15 +1411,16 @@ export default function AcademicSettings() {
                     <div className="border rounded-lg p-4 mt-4 bg-muted/30">
                       <div className="flex items-center justify-between mb-4">
                         <h4 className="font-medium text-sm">
-                          Configure Exam Type Weights for: {formulas.find((f) => f.id === selectedFormula)?.name}
+
+                          {translatePage("Configure Exam Type Weights for:")} {formulas.find((f) => f.id === selectedFormula)?.name}
                         </h4>
                         <Button size="sm" variant="ghost" onClick={() => setSelectedFormula(null)}>
                           <X className="h-4 w-4" />
                         </Button>
                       </div>
                       <p className="text-xs text-muted-foreground mb-4">
-                        Set the weight (percentage contribution) for each exam type. Weights should sum to 100 for
-                        accurate calculation.
+
+                        {translatePage("Set the weight (percentage contribution) for each exam type. Weights should sum to 100 for\n                        accurate calculation.")}
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {examTypes
@@ -1391,7 +1431,7 @@ export default function AcademicSettings() {
                               <Input
                                 type="number"
                                 className="w-20 h-8 text-xs"
-                                placeholder="Weight %"
+                                placeholder={translatePage("Weight %")}
                                 value={editingWeights[examType.id] || ""}
                                 onChange={(e) =>
                                   setEditingWeights((prev) => ({
@@ -1406,7 +1446,8 @@ export default function AcademicSettings() {
                       </div>
                       <div className="flex items-center justify-between mt-4">
                         <p className="text-xs text-muted-foreground">
-                          Total: {Object.values(editingWeights).reduce((sum, w) => sum + (w || 0), 0)}%
+
+                          {translatePage("Total:")} {Object.values(editingWeights).reduce((sum, w) => sum + (w || 0), 0)}%
                         </p>
                         <Button
                           size="sm"
@@ -1425,7 +1466,8 @@ export default function AcademicSettings() {
                           }}
                           disabled={saveFormulaWeight.isPending}
                         >
-                          Save Weights
+
+                          {translatePage("Save Weights")}
                         </Button>
                       </div>
                     </div>
@@ -1442,7 +1484,8 @@ export default function AcademicSettings() {
                 <div>
                   <CardTitle className="flex items-center gap-2 text-base">
                     <BookOpen className="h-4 w-4 sm:h-5 sm:w-5" />
-                    Learning Area Registration
+
+                    {translatePage("Learning Area Registration")}
                   </CardTitle>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2">
@@ -1451,23 +1494,25 @@ export default function AcademicSettings() {
                     <DialogTrigger asChild>
                       <Button size="sm" variant="outline" className="w-full sm:w-auto">
                         <Plus className="h-4 w-4 mr-2" />
-                        Register for Grade
+
+                        {translatePage("Register for Grade")}
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
                       <DialogHeader>
-                        <DialogTitle>Register Learning Areas for Grade</DialogTitle>
+                        <DialogTitle>{translatePage("Register Learning Areas for Grade")}</DialogTitle>
                         <DialogDescription>
-                          All learners in this grade will be expected to have marks for selected learning areas
+
+                          {translatePage("All learners in this grade will be expected to have marks for selected learning areas")}
                         </DialogDescription>
                       </DialogHeader>
                       <div className="space-y-4 py-4">
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label>Academic Year *</Label>
+                            <Label>{translatePage("Academic Year *")}</Label>
                             <Select value={selectedRegYear} onValueChange={setSelectedRegYear}>
                               <SelectTrigger>
-                                <SelectValue placeholder="Select year" />
+                                <SelectValue placeholder={translatePage("Select year")} />
                               </SelectTrigger>
                               <SelectContent>
                                 {academicYears.map((year) => (
@@ -1479,10 +1524,10 @@ export default function AcademicSettings() {
                             </Select>
                           </div>
                           <div className="space-y-2">
-                            <Label>Grade *</Label>
+                            <Label>{translatePage("Grade *")}</Label>
                             <Select value={selectedRegGrade} onValueChange={setSelectedRegGrade}>
                               <SelectTrigger>
-                                <SelectValue placeholder="Select grade" />
+                                <SelectValue placeholder={translatePage("Select grade")} />
                               </SelectTrigger>
                               <SelectContent>
                                 {grades.map((grade) => (
@@ -1495,9 +1540,9 @@ export default function AcademicSettings() {
                           </div>
                         </div>
                         <div className="space-y-2">
-                          <Label>Select Learning Areas *</Label>
+                          <Label>{translatePage("Select Learning Areas *")}</Label>
                           <Input
-                            placeholder="Filter learning areas..."
+                            placeholder={translatePage("Filter learning areas...")}
                             value={learningAreaFilter}
                             onChange={(e) => setLearningAreaFilter(e.target.value)}
                             className="mb-2"
@@ -1525,7 +1570,8 @@ export default function AcademicSettings() {
                                       {la.name} ({la.code}){" "}
                                       {alreadyRegistered && (
                                         <Badge variant="secondary" className="ml-2 text-xs">
-                                          Registered
+
+                                          {translatePage("Registered")}
                                         </Badge>
                                       )}
                                     </label>
@@ -1536,11 +1582,12 @@ export default function AcademicSettings() {
                               la.name.toLowerCase().includes(learningAreaFilter.toLowerCase()) ||
                               la.code.toLowerCase().includes(learningAreaFilter.toLowerCase())
                             ).length === 0 && (
-                              <p className="text-sm text-muted-foreground text-center py-2">No matching learning areas</p>
+                              <p className="text-sm text-muted-foreground text-center py-2">{translatePage("No matching learning areas")}</p>
                             )}
                           </div>
                           <p className="text-xs text-muted-foreground">
-                            Selected: {selectedRegLearningAreas.length} learning area(s)
+
+                            {translatePage("Selected:")} {selectedRegLearningAreas.length}  {translatePage("learning area(s)")}
                           </p>
                         </div>
                       </div>
@@ -1553,10 +1600,12 @@ export default function AcademicSettings() {
                             setLearningAreaFilter("");
                           }}
                         >
-                          Cancel
+
+                          {translatePage("Cancel")}
                         </Button>
                         <Button onClick={handleRegisterGradeLearningAreas} disabled={addGradeLearningAreas.isPending}>
-                          Register
+
+                          {translatePage("Register")}
                         </Button>
                       </DialogFooter>
                     </DialogContent>
@@ -1567,22 +1616,24 @@ export default function AcademicSettings() {
                     <DialogTrigger asChild>
                       <Button size="sm" className="w-full sm:w-auto">
                         <User className="h-4 w-4 mr-2" />
-                        Register for Learner
+
+                        {translatePage("Register for Learner")}
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
                       <DialogHeader>
-                        <DialogTitle>Register Learning Areas for Individual Learner</DialogTitle>
+                        <DialogTitle>{translatePage("Register Learning Areas for Individual Learner")}</DialogTitle>
                         <DialogDescription>
-                          Register specific learning areas for a learner (e.g., optional subjects)
+
+                          {translatePage("Register specific learning areas for a learner (e.g., optional subjects)")}
                         </DialogDescription>
                       </DialogHeader>
                       <div className="space-y-4 py-4">
                         <div className="space-y-2">
-                          <Label>Find Learner by Admission Number *</Label>
+                          <Label>{translatePage("Find Learner by Admission Number *")}</Label>
                           <div className="flex gap-2">
                             <Input
-                              placeholder="Enter admission number"
+                              placeholder={translatePage("Enter admission number")}
                               value={admissionNumberSearch}
                               onChange={(e) => setAdmissionNumberSearch(e.target.value)}
                               onKeyDown={(e) => e.key === "Enter" && handleSearchLearner()}
@@ -1602,7 +1653,8 @@ export default function AcademicSettings() {
                                     {foundLearner.first_name} {foundLearner.last_name}
                                   </p>
                                   <p className="text-sm text-muted-foreground">
-                                    Adm: {foundLearner.admission_number} | Grade: {foundLearner.grades?.name || "N/A"}
+
+                                    {translatePage("Adm:")} {foundLearner.admission_number}  {translatePage("| Grade:")} {foundLearner.grades?.name || "N/A"}
                                   </p>
                                 </div>
                                 <Button
@@ -1619,10 +1671,10 @@ export default function AcademicSettings() {
                             </div>
 
                             <div className="space-y-2">
-                              <Label>Academic Year *</Label>
+                              <Label>{translatePage("Academic Year *")}</Label>
                               <Select value={selectedRegYear} onValueChange={setSelectedRegYear}>
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Select year" />
+                                  <SelectValue placeholder={translatePage("Select year")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                   {academicYears.map((year) => (
@@ -1635,9 +1687,9 @@ export default function AcademicSettings() {
                             </div>
 
                             <div className="space-y-2">
-                              <Label>Select Learning Areas *</Label>
+                              <Label>{translatePage("Select Learning Areas *")}</Label>
                               <Input
-                                placeholder="Filter learning areas..."
+                                placeholder={translatePage("Filter learning areas...")}
                                 value={learningAreaFilter}
                                 onChange={(e) => setLearningAreaFilter(e.target.value)}
                                 className="mb-2"
@@ -1665,7 +1717,8 @@ export default function AcademicSettings() {
                                           {la.name} ({la.code}){" "}
                                           {alreadyRegistered && (
                                             <Badge variant="secondary" className="ml-2 text-xs">
-                                              Registered
+
+                                              {translatePage("Registered")}
                                             </Badge>
                                           )}
                                         </label>
@@ -1676,11 +1729,12 @@ export default function AcademicSettings() {
                                   la.name.toLowerCase().includes(learningAreaFilter.toLowerCase()) ||
                                   la.code.toLowerCase().includes(learningAreaFilter.toLowerCase())
                                 ).length === 0 && (
-                                  <p className="text-sm text-muted-foreground text-center py-2">No matching learning areas</p>
+                                  <p className="text-sm text-muted-foreground text-center py-2">{translatePage("No matching learning areas")}</p>
                                 )}
                               </div>
                               <p className="text-xs text-muted-foreground">
-                                Selected: {selectedRegLearningAreas.length} learning area(s)
+
+                                {translatePage("Selected:")} {selectedRegLearningAreas.length}  {translatePage("learning area(s)")}
                               </p>
                             </div>
                           </>
@@ -1696,13 +1750,15 @@ export default function AcademicSettings() {
                             setSelectedRegLearningAreas([]);
                           }}
                         >
-                          Cancel
+
+                          {translatePage("Cancel")}
                         </Button>
                         <Button
                           onClick={handleRegisterLearnerLearningAreas}
                           disabled={addLearnerLearningAreas.isPending || !foundLearner}
                         >
-                          Register
+
+                          {translatePage("Register")}
                         </Button>
                       </DialogFooter>
                     </DialogContent>
@@ -1713,14 +1769,15 @@ export default function AcademicSettings() {
             <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
               <Tabs defaultValue="grade" className="w-full">
                 <TabsList className="mb-4">
-                  <TabsTrigger value="grade">Grade Registrations</TabsTrigger>
-                  <TabsTrigger value="learner">Individual Registrations</TabsTrigger>
+                  <TabsTrigger value="grade">{translatePage("Grade Registrations")}</TabsTrigger>
+                  <TabsTrigger value="learner">{translatePage("Individual Registrations")}</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="grade">
                   {gradeLearningAreas.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground text-sm">
-                      No grade learning areas registered. Click "Register for Grade" to add.
+
+                      {translatePage("No grade learning areas registered. Click \"Register for Grade\" to add.")}
                     </div>
                   ) : (
                     <div className="space-y-6">
@@ -1753,7 +1810,7 @@ export default function AcademicSettings() {
                                 <BookOpen className="h-4 w-4 text-primary" />
                                 {gradeName}
                                 <Badge variant="secondary" className="ml-2">
-                                  {groupedByGrade[gradeName].length} subject(s)
+                                  {groupedByGrade[gradeName].length}  {translatePage("subject(s)")}
                                 </Badge>
                               </h4>
                             </div>
@@ -1778,7 +1835,7 @@ export default function AcademicSettings() {
                                       variant="ghost"
                                       className="h-6 w-6 p-0 text-destructive hover:bg-destructive/10"
                                       onClick={() => {
-                                        if (confirm("Remove this learning area from the grade?")) {
+                                        if (confirm(translatePage("Remove this learning area from the grade?"))) {
                                           removeGradeLearningArea.mutate(gla.id);
                                         }
                                       }}
@@ -1800,18 +1857,19 @@ export default function AcademicSettings() {
                 <TabsContent value="learner">
                   {learnerLearningAreas.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground text-sm">
-                      No individual learning areas registered. Click "Register for Learner" to add.
+
+                      {translatePage("No individual learning areas registered. Click \"Register for Learner\" to add.")}
                     </div>
                   ) : (
                     <div className="overflow-x-auto -mx-4 sm:mx-0">
                       <Table className="min-w-[600px] sm:min-w-0">
                         <TableHeader>
                           <TableRow>
-                            <TableHead className="text-sm">Learner</TableHead>
-                            <TableHead className="text-sm">Adm No.</TableHead>
-                            <TableHead className="text-sm">Learning Area</TableHead>
-                            <TableHead className="text-sm">Year</TableHead>
-                            <TableHead className="text-right text-sm">Actions</TableHead>
+                            <TableHead className="text-sm">{translatePage("Learner")}</TableHead>
+                            <TableHead className="text-sm">{translatePage("Adm No.")}</TableHead>
+                            <TableHead className="text-sm">{translatePage("Learning Area")}</TableHead>
+                            <TableHead className="text-sm">{translatePage("Year")}</TableHead>
+                            <TableHead className="text-right text-sm">{translatePage("Actions")}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1832,7 +1890,7 @@ export default function AcademicSettings() {
                                   size="sm"
                                   variant="destructive"
                                   onClick={() => {
-                                    if (confirm("Remove this learning area from the learner?")) {
+                                    if (confirm(translatePage("Remove this learning area from the learner?"))) {
                                       removeLearnerLearningArea.mutate(lla.id);
                                     }
                                   }}
@@ -1856,22 +1914,22 @@ export default function AcademicSettings() {
         {/* Summary Card */}
         <Card id="academic-summary">
           <CardHeader className="p-4 sm:p-6">
-            <CardTitle className="text-base">Current Academic Configuration</CardTitle>
+            <CardTitle className="text-base">{translatePage("Current Academic Configuration")}</CardTitle>
           </CardHeader>
           <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
               <div className="space-y-1 text-center sm:text-left p-3 bg-muted/50 rounded-lg sm:bg-transparent sm:p-0">
-                <p className="text-xs sm:text-sm text-muted-foreground">Academic Year</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">{translatePage("Academic Year")}</p>
                 <p className="text-lg sm:text-xl md:text-2xl font-bold">{currentYear?.year || "Not Set"}</p>
               </div>
               <div className="space-y-1 text-center sm:text-left p-3 bg-muted/50 rounded-lg sm:bg-transparent sm:p-0">
-                <p className="text-xs sm:text-sm text-muted-foreground">Current Term</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">{translatePage("Current Term")}</p>
                 <p className="text-lg sm:text-xl md:text-2xl font-bold">
                   {currentPeriod?.term.replace("_", " ").toUpperCase() || "Not Set"}
                 </p>
               </div>
               <div className="space-y-1 text-center sm:text-left p-3 bg-muted/50 rounded-lg sm:bg-transparent sm:p-0">
-                <p className="text-xs sm:text-sm text-muted-foreground">Status</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">{translatePage("Status")}</p>
                 <p className="text-lg sm:text-xl md:text-2xl font-bold text-primary">
                   {currentYear && currentPeriod ? "Active" : "Incomplete"}
                 </p>

@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { PrintableLearnerTranscript } from "./PrintableLearnerTranscript";
 import { downloadPdfFromElement } from "@/utils/pdfDownload";
 import { azureApi } from "@/integrations/azure/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PerformanceRecord {
   learning_area_id?: string;
@@ -63,6 +64,7 @@ export function PrintablePerformanceReport({
   totalInStream,
   learningAreaPositions,
 }: PrintablePerformanceReportProps) {
+  const { t } = useLanguage();
   const { examTypes } = useExamTypes();
   const { toast } = useToast();
   const printRef = useRef<HTMLDivElement>(null);
@@ -240,7 +242,7 @@ export function PrintablePerformanceReport({
       }
     } catch (error: any) {
       toast({
-        title: "Download failed",
+        title: t("Download failed"),
         description: error?.message || "Could not save report card to your device.",
         variant: "destructive",
       });

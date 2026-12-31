@@ -19,8 +19,10 @@ import {
 } from "lucide-react";
 
 import LearnerProfileHero from "@/components/LearnerProfileHero";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function LearnerProfilePage() {
+  const { t: translatePage } = useLanguage();
   const { learnerDetails } = useOutletContext<any>();
 
   return (
@@ -36,24 +38,25 @@ export default function LearnerProfilePage() {
             <div className="bg-muted/50 px-5 sm:px-6 py-4 border-b">
               <h2 className="font-semibold text-foreground flex items-center gap-2">
                 <User className="h-4 w-4 text-primary" />
-                Personal Information
+
+                {translatePage("Personal Information")}
               </h2>
             </div>
             <div className="p-5 sm:p-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
                 <DetailRow 
                   icon={<User className="h-4 w-4" />}
-                  label="Full Name"
+                  label={translatePage("Full Name")}
                   value={`${learnerDetails?.first_name} ${learnerDetails?.last_name}`}
                 />
                 <DetailRow 
                   icon={<Calendar className="h-4 w-4" />}
-                  label="Date of Birth"
+                  label={translatePage("Date of Birth")}
                   value={learnerDetails?.date_of_birth ? new Date(learnerDetails.date_of_birth).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }) : undefined}
                 />
                 <DetailRow 
                   icon={<UserCircle className="h-4 w-4" />}
-                  label="Gender"
+                  label={translatePage("Gender")}
                   value={learnerDetails?.gender ? learnerDetails.gender.charAt(0).toUpperCase() + learnerDetails.gender.slice(1) : undefined}
                 />
               </div>
@@ -65,40 +68,41 @@ export default function LearnerProfilePage() {
             <div className="bg-muted/50 px-5 sm:px-6 py-4 border-b">
               <h2 className="font-semibold text-foreground flex items-center gap-2">
                 <GraduationCap className="h-4 w-4 text-primary" />
-                Academic Information
+
+                {translatePage("Academic Information")}
               </h2>
             </div>
             <div className="p-5 sm:p-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
                 <DetailRow 
                   icon={<span className="text-xs font-mono font-bold">#</span>}
-                  label="Admission Number"
+                  label={translatePage("Admission Number")}
                   value={learnerDetails?.admission_number}
                   mono
                 />
                 <DetailRow 
                   icon={<Clock className="h-4 w-4" />}
-                  label="Enrollment Date"
+                  label={translatePage("Enrollment Date")}
                   value={learnerDetails?.enrollment_date ? new Date(learnerDetails.enrollment_date).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }) : "N/A"}
                 />
                 <DetailRow 
                   icon={<GraduationCap className="h-4 w-4" />}
-                  label="Current Grade"
+                  label={translatePage("Current Grade")}
                   value={learnerDetails?.current_grade?.name || "Not assigned"}
                 />
                 <DetailRow 
                   icon={<Users className="h-4 w-4" />}
-                  label="Stream"
+                  label={translatePage("Stream")}
                   value={learnerDetails?.current_stream?.name || "Not assigned"}
                 />
                 <DetailRow 
                   icon={<Building2 className="h-4 w-4" />}
-                  label="Boarding Status"
+                  label={translatePage("Boarding Status")}
                   value={learnerDetails?.boarding_status === "boarder" ? "Boarder" : "Day Scholar"}
                 />
                 <DetailRow 
                   icon={<Home className="h-4 w-4" />}
-                  label="House"
+                  label={translatePage("House")}
                   value={learnerDetails?.house?.name || "Not assigned"}
                 />
               </div>
@@ -110,19 +114,20 @@ export default function LearnerProfilePage() {
             <div className="bg-muted/50 px-5 sm:px-6 py-4 border-b">
               <h2 className="font-semibold text-foreground flex items-center gap-2">
                 <Heart className="h-4 w-4 text-primary" />
-                Health & Medical
+
+                {translatePage("Health & Medical")}
               </h2>
             </div>
             <div className="p-5 sm:p-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
                 <DetailRow 
                   icon={<AlertCircle className="h-4 w-4" />}
-                  label="Allergies"
+                  label={translatePage("Allergies")}
                   value={learnerDetails?.allergies || "None reported"}
                 />
                 <DetailRow 
                   icon={<Heart className="h-4 w-4" />}
-                  label="Medical Information"
+                  label={translatePage("Medical Information")}
                   value={learnerDetails?.medical_info || "None reported"}
                 />
               </div>
@@ -137,18 +142,19 @@ export default function LearnerProfilePage() {
             <div className="px-5 py-4 border-b border-rose-200/50 dark:border-rose-800/30">
               <h2 className="font-semibold text-foreground flex items-center gap-2">
                 <Shield className="h-4 w-4 text-rose-600 dark:text-rose-300" />
-                Emergency Contact
+
+                {translatePage("Emergency Contact")}
               </h2>
             </div>
             <div className="p-5 space-y-4">
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Contact Name</p>
+                <p className="text-xs text-muted-foreground mb-1">{translatePage("Contact Name")}</p>
                 <p className="font-medium text-foreground">
                   {learnerDetails?.emergency_contact || "Not specified"}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Phone Number</p>
+                <p className="text-xs text-muted-foreground mb-1">{translatePage("Phone Number")}</p>
                 <a 
                   href={`tel:${learnerDetails?.emergency_phone}`}
                   className="font-medium text-rose-600 hover:text-rose-700 dark:text-rose-300 dark:hover:text-rose-200 flex items-center gap-2"
@@ -166,7 +172,8 @@ export default function LearnerProfilePage() {
               <div className="px-5 py-4 border-b border-blue-200/50 dark:border-blue-800/30">
                 <h2 className="font-semibold text-foreground flex items-center gap-2">
                   <Users className="h-4 w-4 text-blue-600 dark:text-blue-300" />
-                  Parent / Guardian
+
+                  {translatePage("Parent / Guardian")}
                 </h2>
               </div>
               <div className="p-5">
@@ -226,8 +233,8 @@ export default function LearnerProfilePage() {
                   <Briefcase className="h-5 w-5 text-amber-600 dark:text-amber-300" />
                 </div>
                 <div>
-                  <p className="font-medium text-foreground">Staff Child</p>
-                  <p className="text-xs text-muted-foreground">Eligible for staff discount</p>
+                  <p className="font-medium text-foreground">{translatePage("Staff Child")}</p>
+                  <p className="text-xs text-muted-foreground">{translatePage("Eligible for staff discount")}</p>
                 </div>
               </div>
             </div>
@@ -251,6 +258,7 @@ function DetailRow({
   capitalize?: boolean; 
   mono?: boolean;
 }) {
+  const { t: translatePage } = useLanguage();
   return (
     <div className="flex items-start gap-3">
       <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center shrink-0 text-muted-foreground">

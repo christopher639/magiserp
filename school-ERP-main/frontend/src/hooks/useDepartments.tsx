@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface Department {
   id: string;
@@ -21,6 +22,7 @@ const fetchDepartmentsData = async () => {
 };
 
 export function useDepartments() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -42,8 +44,8 @@ export function useDepartments() {
       if (error) throw error;
       
       toast({
-        title: "Success",
-        description: "Department created successfully",
+        title: t("Success"),
+        description: t("Department created successfully"),
       });
       
       queryClient.invalidateQueries({ queryKey: ['departments'] });
@@ -51,7 +53,7 @@ export function useDepartments() {
       return data;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -69,14 +71,14 @@ export function useDepartments() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Department updated successfully",
+        title: t("Success"),
+        description: t("Department updated successfully"),
       });
       
       queryClient.invalidateQueries({ queryKey: ['departments'] });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -94,15 +96,15 @@ export function useDepartments() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Department deleted successfully",
+        title: t("Success"),
+        description: t("Department deleted successfully"),
       });
       
       queryClient.invalidateQueries({ queryKey: ['departments'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

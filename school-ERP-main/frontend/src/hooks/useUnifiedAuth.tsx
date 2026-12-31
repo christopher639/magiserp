@@ -3,6 +3,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { LEARNER_SESSION_KEY, TEACHER_SESSION_KEY } from "@/constants/sessionKeys";
 import { generateUUID } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type UserRole = "admin" | "teacher" | "learner" | "parent";
 
@@ -13,6 +14,7 @@ interface AuthUser {
 }
 
 export function useUnifiedAuth() {
+  const { t } = useLanguage();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -135,8 +137,8 @@ export function useUnifiedAuth() {
             });
 
             toast({
-              title: "Welcome!",
-              description: "Successfully logged in",
+              title: t("Welcome!"),
+              description: t("Successfully logged in"),
             });
 
             return { success: true, role: roleData.role };
@@ -153,8 +155,8 @@ export function useUnifiedAuth() {
 
         if (portalStatus && portalStatus !== "not_found" && portalStatus !== "active") {
           toast({
-            title: "Portal Closed",
-            description: "This learner account is no longer active. Please contact the school administration.",
+            title: t("Portal Closed"),
+            description: t("This learner account is no longer active. Please contact the school administration."),
             variant: "destructive",
           });
           return { success: false, role: null };
@@ -198,8 +200,8 @@ export function useUnifiedAuth() {
             });
 
             toast({
-              title: "Welcome!",
-              description: `Welcome back, ${learnerProfile.first_name}`,
+              title: t("Welcome!"),
+              description: `${t("Welcome back")}, ${learnerProfile.first_name}`,
             });
 
             return { success: true, role: "learner" };
@@ -236,8 +238,8 @@ export function useUnifiedAuth() {
         });
 
         toast({
-          title: "Welcome!",
-          description: `Welcome back, ${teacherData.first_name}`,
+          title: t("Welcome!"),
+          description: `${t("Welcome back")}, ${teacherData.first_name}`,
         });
 
         return { success: true, role: "teacher" };
@@ -245,15 +247,15 @@ export function useUnifiedAuth() {
 
       // No match found
       toast({
-        title: "Login Failed",
-        description: "Invalid credentials. Please check your username and password.",
+        title: t("Login Failed"),
+        description: t("Invalid credentials. Please check your username and password."),
         variant: "destructive",
       });
 
       return { success: false, role: null };
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -298,8 +300,8 @@ export function useUnifiedAuth() {
       setUser(null);
 
       toast({
-        title: "Logged Out",
-        description: "You have been logged out successfully",
+        title: t("Logged Out"),
+        description: t("You have been logged out successfully"),
       });
     } catch (error: any) {
       console.error("Logout error:", error);

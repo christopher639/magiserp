@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { azureApi } from "@/integrations/azure/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface EditStreamDialogProps {
   open: boolean;
@@ -20,6 +21,7 @@ interface EditStreamDialogProps {
 }
 
 export function EditStreamDialog({ open, onOpenChange, stream, onSuccess }: EditStreamDialogProps) {
+  const { t } = useLanguage();
   const [name, setName] = useState(stream.name);
   const [capacity, setCapacity] = useState(stream.capacity?.toString() || "");
   const [classTeacherId, setClassTeacherId] = useState(stream.class_teacher_id || "none");
@@ -49,7 +51,7 @@ export function EditStreamDialog({ open, onOpenChange, stream, onSuccess }: Edit
     e.preventDefault();
     
     if (!name.trim()) {
-      toast({ title: "Error", description: "Stream name is required", variant: "destructive" });
+      toast({ title: t("Error"), description: t("Stream name is required"), variant: "destructive" });
       return;
     }
 
@@ -67,11 +69,11 @@ export function EditStreamDialog({ open, onOpenChange, stream, onSuccess }: Edit
 
       if (error) throw error;
 
-      toast({ title: "Success", description: "Stream updated successfully." });
+      toast({ title: t("Success"), description: t("Stream updated successfully.") });
       onSuccess();
       onOpenChange(false);
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -81,29 +83,30 @@ export function EditStreamDialog({ open, onOpenChange, stream, onSuccess }: Edit
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Stream</DialogTitle>
+          <DialogTitle>{t("Edit Stream")}</DialogTitle>
           <DialogDescription>
-            Update stream information including class teacher assignment.
+
+            {t("Update stream information including class teacher assignment.")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Stream Name *</Label>
-              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., Stream A" disabled={loading} />
+              <Label htmlFor="name">{t("Stream Name *")}</Label>
+              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("e.g., Stream A")} disabled={loading} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="capacity">Capacity</Label>
-              <Input id="capacity" type="number" value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="Maximum number of learners" disabled={loading} />
+              <Label htmlFor="capacity">{t("Capacity")}</Label>
+              <Input id="capacity" type="number" value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder={t("Maximum number of learners")} disabled={loading} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="class-teacher">Class Teacher</Label>
+              <Label htmlFor="class-teacher">{t("Class Teacher")}</Label>
               <Select value={classTeacherId} onValueChange={setClassTeacherId} disabled={loading}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select class teacher" />
+                  <SelectValue placeholder={t("Select class teacher")} />
                 </SelectTrigger>
                 <SelectContent className="max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-primary/60 scrollbar-track-muted/40">
-                  <SelectItem value="none">No class teacher</SelectItem>
+                  <SelectItem value="none">{t("No class teacher")}</SelectItem>
                   {teachers.map((t) => (
                     <SelectItem key={t.id} value={t.id}>
                       {t.first_name} {t.last_name}
@@ -112,12 +115,13 @@ export function EditStreamDialog({ open, onOpenChange, stream, onSuccess }: Edit
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                The class teacher's signature will appear on learner report cards for this stream.
+
+                {t("The class teacher's signature will appear on learner report cards for this stream.")}
               </p>
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>{t("Cancel")}</Button>
             <Button type="submit" disabled={loading}>{loading ? "Saving..." : "Save Changes"}</Button>
           </DialogFooter>
         </form>

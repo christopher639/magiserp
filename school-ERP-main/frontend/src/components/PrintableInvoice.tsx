@@ -3,12 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Printer } from "lucide-react";
 import { formatCurrency } from "@/lib/currency";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PrintableInvoiceProps {
   invoice: any;
 }
 
 export function PrintableInvoice({ invoice }: PrintableInvoiceProps) {
+  const { t } = useLanguage();
   const printRef = useRef<HTMLDivElement>(null);
   const { schoolInfo } = useSchoolInfo();
 
@@ -158,39 +160,40 @@ export function PrintableInvoice({ invoice }: PrintableInvoiceProps) {
     <>
       <Button onClick={handlePrint} variant="outline" size="sm">
         <Printer className="mr-2 h-4 w-4" />
-        Print Invoice
+
+        {t("Print Invoice")}
       </Button>
 
       <div style={{ display: "none" }}>
         <div ref={printRef}>
           <div className="header">
             {schoolInfo?.logo_url && (
-              <img src={schoolInfo.logo_url} alt="School Logo" className="logo" />
+              <img src={schoolInfo.logo_url} alt={t("School Logo")} className="logo" />
             )}
             <div className="school-name">{schoolInfo?.school_name || "School Name"}</div>
             <div className="school-details">
               {schoolInfo?.address && <div>{schoolInfo.address}</div>}
-              {schoolInfo?.phone && <div>Tel: {schoolInfo.phone}</div>}
-              {schoolInfo?.email && <div>Email: {schoolInfo.email}</div>}
+              {schoolInfo?.phone && <div>{t("Tel:")} {schoolInfo.phone}</div>}
+              {schoolInfo?.email && <div>{t("Email:")} {schoolInfo.email}</div>}
               {schoolInfo?.motto && <div style={{ fontStyle: "italic", marginTop: "5px" }}>{schoolInfo.motto}</div>}
             </div>
           </div>
 
-          <h2 style={{ textAlign: "center", margin: "20px 0" }}>FEE INVOICE</h2>
+          <h2 style={{ textAlign: "center", margin: "20px 0" }}>{t("FEE INVOICE")}</h2>
 
           <div className="invoice-info">
             <div className="info-section">
               <div style={{ marginBottom: "8px" }}>
-                <span className="info-label">Invoice Number:</span> {invoice.invoice_number}
+                <span className="info-label">{t("Invoice Number:")}</span> {invoice.invoice_number}
               </div>
               <div style={{ marginBottom: "8px" }}>
-                <span className="info-label">Issue Date:</span> {new Date(invoice.issue_date).toLocaleDateString()}
+                <span className="info-label">{t("Issue Date:")}</span> {new Date(invoice.issue_date).toLocaleDateString()}
               </div>
               <div style={{ marginBottom: "8px" }}>
-                <span className="info-label">Due Date:</span> {new Date(invoice.due_date).toLocaleDateString()}
+                <span className="info-label">{t("Due Date:")}</span> {new Date(invoice.due_date).toLocaleDateString()}
               </div>
               <div>
-                <span className="info-label">Status:</span>{" "}
+                <span className="info-label">{t("Status:")}</span>{" "}
                 <span className={`status-badge ${getStatusClass(invoice.status)}`}>
                   {invoice.status.toUpperCase()}
                 </span>
@@ -198,24 +201,24 @@ export function PrintableInvoice({ invoice }: PrintableInvoiceProps) {
             </div>
             <div className="info-section">
               <div style={{ marginBottom: "8px" }}>
-                <span className="info-label">Learner:</span> {invoice.learner?.first_name} {invoice.learner?.last_name}
+                <span className="info-label">{t("Learner:")}</span> {invoice.learner?.first_name} {invoice.learner?.last_name}
               </div>
               <div style={{ marginBottom: "8px" }}>
-                <span className="info-label">Admission No:</span> {invoice.learner?.admission_number}
+                <span className="info-label">{t("Admission No:")}</span> {invoice.learner?.admission_number}
               </div>
               <div style={{ marginBottom: "8px" }}>
-                <span className="info-label">Grade:</span> {invoice.grade?.name}
+                <span className="info-label">{t("Grade:")}</span> {invoice.grade?.name}
               </div>
               {invoice.stream && (
                 <div style={{ marginBottom: "8px" }}>
-                  <span className="info-label">Stream:</span> {invoice.stream.name}
+                  <span className="info-label">{t("Stream:")}</span> {invoice.stream.name}
                 </div>
               )}
               <div style={{ marginBottom: "8px" }}>
-                <span className="info-label">Academic Year:</span> {invoice.academic_year}
+                <span className="info-label">{t("Academic Year:")}</span> {invoice.academic_year}
               </div>
               <div>
-                <span className="info-label">Term:</span> {invoice.term.replace("term_", "Term ")}
+                <span className="info-label">{t("Term:")}</span> {invoice.term.replace("term_", "Term ")}
               </div>
             </div>
           </div>
@@ -224,8 +227,8 @@ export function PrintableInvoice({ invoice }: PrintableInvoiceProps) {
             <thead>
               <tr>
                 <th style={{ width: "50px" }}>#</th>
-                <th>Fee Item</th>
-                <th style={{ width: "150px", textAlign: "right" }}>Amount (KSh)</th>
+                <th>{t("Fee Item")}</th>
+                <th style={{ width: "150px", textAlign: "right" }}>{t("Amount (KSh)")}</th>
               </tr>
             </thead>
             <tbody>
@@ -248,39 +251,39 @@ export function PrintableInvoice({ invoice }: PrintableInvoiceProps) {
 
           <div className="totals">
             <div className="total-row">
-              <div className="total-label">Subtotal:</div>
+              <div className="total-label">{t("Subtotal:")}</div>
               <div className="total-value">{formatCurrency(invoice.total_amount)}</div>
             </div>
             {invoice.discount_amount > 0 && (
               <div className="total-row">
-                <div className="total-label">Discount:</div>
+                <div className="total-label">{t("Discount:")}</div>
                 <div className="total-value">-{formatCurrency(invoice.discount_amount)}</div>
               </div>
             )}
             <div className="total-row grand-total">
-              <div className="total-label">Total Amount Due:</div>
+              <div className="total-label">{t("Total Amount Due:")}</div>
               <div className="total-value">{formatCurrency(invoice.balance_due)}</div>
             </div>
             <div className="total-row">
-              <div className="total-label">Amount Paid:</div>
+              <div className="total-label">{t("Amount Paid:")}</div>
               <div className="total-value">{formatCurrency(invoice.amount_paid)}</div>
             </div>
             <div className="total-row grand-total" style={{ color: invoice.balance_due > invoice.amount_paid ? "#dc2626" : "#16a34a" }}>
-              <div className="total-label">Balance:</div>
+              <div className="total-label">{t("Balance:")}</div>
               <div className="total-value">{formatCurrency(invoice.balance_due - invoice.amount_paid)}</div>
             </div>
           </div>
 
           {invoice.notes && (
             <div style={{ marginTop: "30px", padding: "15px", backgroundColor: "#f9fafb", borderRadius: "4px" }}>
-              <div style={{ fontWeight: "bold", marginBottom: "5px" }}>Notes:</div>
+              <div style={{ fontWeight: "bold", marginBottom: "5px" }}>{t("Notes:")}</div>
               <div style={{ fontSize: "14px" }}>{invoice.notes}</div>
             </div>
           )}
 
           <div className="footer">
-            <div>Thank you for your prompt payment</div>
-            <div style={{ marginTop: "10px" }}>This is a computer-generated invoice and does not require a signature</div>
+            <div>{t("Thank you for your prompt payment")}</div>
+            <div style={{ marginTop: "10px" }}>{t("This is a computer-generated invoice and does not require a signature")}</div>
           </div>
         </div>
       </div>

@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // Avatar color utilities for learners
 const avatarColors = [
@@ -34,6 +35,7 @@ const getInitials = (firstName: string, lastName: string) => {
 };
 
 const Admissions = () => {
+  const { t: translatePage } = useLanguage();
   const [isAddLearnerOpen, setIsAddLearnerOpen] = useState(false);
   const { learners, loading, fetchLearners } = useLearners();
 
@@ -57,10 +59,10 @@ const Admissions = () => {
         <TableHeader>
           <TableRow className="bg-muted/50">
             <TableHead className="w-8 py-1.5 px-2 text-[11px] font-medium">#</TableHead>
-            <TableHead className="py-1.5 px-2 text-[11px] font-medium">Adm No.</TableHead>
-            <TableHead className="py-1.5 px-2 text-[11px] font-medium">Name</TableHead>
-            <TableHead className="py-1.5 px-2 text-[11px] font-medium hidden md:table-cell">Grade</TableHead>
-            <TableHead className="py-1.5 px-2 text-[11px] font-medium hidden lg:table-cell">Date</TableHead>
+            <TableHead className="py-1.5 px-2 text-[11px] font-medium">{translatePage("Adm No.")}</TableHead>
+            <TableHead className="py-1.5 px-2 text-[11px] font-medium">{translatePage("Name")}</TableHead>
+            <TableHead className="py-1.5 px-2 text-[11px] font-medium hidden md:table-cell">{translatePage("Grade")}</TableHead>
+            <TableHead className="py-1.5 px-2 text-[11px] font-medium hidden lg:table-cell">{translatePage("Date")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -110,20 +112,21 @@ const Admissions = () => {
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-xl font-bold text-foreground">Learner Admissions</h1>
-            <p className="text-sm text-muted-foreground">Manage new learner registrations</p>
+            <h1 className="text-xl font-bold text-foreground">{translatePage("Learner Admissions")}</h1>
+            <p className="text-sm text-muted-foreground">{translatePage("Manage new learner registrations")}</p>
           </div>
           <Button className="gap-2 w-full sm:w-auto" size="sm" onClick={() => setIsAddLearnerOpen(true)}>
             <UserPlus className="h-4 w-4" />
-            New Admission
+
+            {translatePage("New Admission")}
           </Button>
         </div>
 
         {/* Admission Process */}
         <Card>
           <CardHeader className="p-3 sm:p-4">
-            <CardTitle className="text-sm sm:text-base">Admission Process</CardTitle>
-            <CardDescription className="text-[11px] sm:text-xs">Follow these steps to admit a new learner</CardDescription>
+            <CardTitle className="text-sm sm:text-base">{translatePage("Admission Process")}</CardTitle>
+            <CardDescription className="text-[11px] sm:text-xs">{translatePage("Follow these steps to admit a new learner")}</CardDescription>
           </CardHeader>
           <CardContent className="p-3 sm:p-4 pt-0">
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
@@ -131,29 +134,29 @@ const Admissions = () => {
                 <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-primary/10 flex items-center justify-center">
                   <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-foreground" />
                 </div>
-                <h3 className="font-semibold text-[10px] sm:text-xs">1. Basic Info</h3>
-                <p className="text-[10px] text-muted-foreground hidden sm:block">Enter details</p>
+                <h3 className="font-semibold text-[10px] sm:text-xs">{translatePage("1. Basic Info")}</h3>
+                <p className="text-[10px] text-muted-foreground hidden sm:block">{translatePage("Enter details")}</p>
               </div>
               <div className="flex flex-col items-center text-center space-y-1">
                 <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-primary/10 flex items-center justify-center">
                   <Upload className="h-4 w-4 sm:h-5 sm:w-5 text-foreground" />
                 </div>
-                <h3 className="font-semibold text-[10px] sm:text-xs">2. Documents</h3>
-                <p className="text-[10px] text-muted-foreground hidden sm:block">Upload docs</p>
+                <h3 className="font-semibold text-[10px] sm:text-xs">{translatePage("2. Documents")}</h3>
+                <p className="text-[10px] text-muted-foreground hidden sm:block">{translatePage("Upload docs")}</p>
               </div>
               <div className="flex flex-col items-center text-center space-y-1">
                 <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-primary/10 flex items-center justify-center">
                   <UserPlus className="h-4 w-4 sm:h-5 sm:w-5 text-foreground" />
                 </div>
-                <h3 className="font-semibold text-[10px] sm:text-xs">3. Assignment</h3>
-                <p className="text-[10px] text-muted-foreground hidden sm:block">Assign grade</p>
+                <h3 className="font-semibold text-[10px] sm:text-xs">{translatePage("3. Assignment")}</h3>
+                <p className="text-[10px] text-muted-foreground hidden sm:block">{translatePage("Assign grade")}</p>
               </div>
               <div className="flex flex-col items-center text-center space-y-1">
                 <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-primary/10 flex items-center justify-center">
                   <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-foreground" />
                 </div>
-                <h3 className="font-semibold text-[10px] sm:text-xs">4. Complete</h3>
-                <p className="text-[10px] text-muted-foreground hidden sm:block">Get adm no.</p>
+                <h3 className="font-semibold text-[10px] sm:text-xs">{translatePage("4. Complete")}</h3>
+                <p className="text-[10px] text-muted-foreground hidden sm:block">{translatePage("Get adm no.")}</p>
               </div>
             </div>
           </CardContent>
@@ -161,7 +164,7 @@ const Admissions = () => {
 
         {/* Recent Admissions - Multi-column tables like Learning Areas */}
         <div>
-          <h2 className="text-sm font-semibold mb-2">Recent Admissions</h2>
+          <h2 className="text-sm font-semibold mb-2">{translatePage("Recent Admissions")}</h2>
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {[1, 2, 3].map((i) => (
@@ -179,10 +182,11 @@ const Admissions = () => {
               <CardContent className="py-8">
                 <div className="text-center">
                   <UserPlus className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                  <p className="text-muted-foreground text-xs mb-2">No recent admissions</p>
+                  <p className="text-muted-foreground text-xs mb-2">{translatePage("No recent admissions")}</p>
                   <Button size="sm" onClick={() => setIsAddLearnerOpen(true)}>
                     <UserPlus className="h-4 w-4 mr-1" />
-                    Add First Learner
+
+                    {translatePage("Add First Learner")}
                   </Button>
                 </div>
               </CardContent>

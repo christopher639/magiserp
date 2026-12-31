@@ -1,6 +1,7 @@
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { useGradingScales } from "@/hooks/useGradingScales";
 import { useMemo } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ExamTypeInfo {
   id: string;
@@ -48,6 +49,7 @@ interface PrintablePerformanceReportProps {
 }
 
 export const PrintablePerformanceReportNew = ({ data, filters, signatures }: PrintablePerformanceReportProps) => {
+  const { t } = useLanguage();
   const { schoolInfo } = useSchoolInfo();
   const { gradingScales, getGrade } = useGradingScales();
 
@@ -102,54 +104,13 @@ export const PrintablePerformanceReportNew = ({ data, filters, signatures }: Pri
   return (
     <div className="p-6 bg-white text-black print-report-container" style={{ fontSize: "14px", position: "relative" }}>
       <style>
-        {`
-          .print-report-container th,
-          .print-report-container td {
-            text-align: center;
-            vertical-align: middle;
-            padding: 10px 8px;
-            line-height: 1.4;
-            height: 40px;
-          }
-          .report-watermark {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            opacity: 0.06;
-            z-index: 0;
-            pointer-events: none;
-          }
-          .print-report-container > :not(.report-watermark) {
-            position: relative;
-            z-index: 1;
-          }
-
-          @media print {
-            @page {
-              margin: 15mm 12mm;
-            }
-            .print-report-container table {
-              page-break-inside: auto;
-            }
-            .print-report-container table tr {
-              page-break-inside: avoid;
-              page-break-after: auto;
-            }
-            .print-report-container table thead {
-              display: table-header-group;
-            }
-            .report-watermark {
-              position: fixed;
-            }
-          }
-        `}
+        {t("\n          .print-report-container th,\n          .print-report-container td {\n            text-align: center;\n            vertical-align: middle;\n            padding: 10px 8px;\n            line-height: 1.4;\n            height: 40px;\n          }\n          .report-watermark {\n            position: absolute;\n            top: 50%;\n            left: 50%;\n            transform: translate(-50%, -50%);\n            opacity: 0.06;\n            z-index: 0;\n            pointer-events: none;\n          }\n          .print-report-container > :not(.report-watermark) {\n            position: relative;\n            z-index: 1;\n          }\n\n          @media print {\n            @page {\n              margin: 15mm 12mm;\n            }\n            .print-report-container table {\n              page-break-inside: auto;\n            }\n            .print-report-container table tr {\n              page-break-inside: avoid;\n              page-break-after: auto;\n            }\n            .print-report-container table thead {\n              display: table-header-group;\n            }\n            .report-watermark {\n              position: fixed;\n            }\n          }\n        ")}
       </style>
       {schoolInfo?.logo_url && (
         <div className="report-watermark">
           <img
             src={schoolInfo.logo_url}
-            alt="School Logo Watermark"
+            alt={t("School Logo Watermark")}
             style={{ width: "320px", height: "320px", objectFit: "contain" }}
           />
         </div>
@@ -160,7 +121,7 @@ export const PrintablePerformanceReportNew = ({ data, filters, signatures }: Pri
           {schoolInfo?.logo_url && (
             <img 
               src={schoolInfo.logo_url} 
-              alt="School Logo" 
+              alt={t("School Logo")}
               className="h-14 w-14 object-contain"
             />
           )}
@@ -177,34 +138,35 @@ export const PrintablePerformanceReportNew = ({ data, filters, signatures }: Pri
           <p className="text-[14px]">{schoolInfo.address}</p>
         )}
         <div className="flex justify-center gap-4 text-[14px] mt-1">
-          {schoolInfo?.phone && <span>Tel: {schoolInfo.phone}</span>}
-          {schoolInfo?.email && <span>Email: {schoolInfo.email}</span>}
+          {schoolInfo?.phone && <span>{t("Tel:")} {schoolInfo.phone}</span>}
+          {schoolInfo?.email && <span>{t("Email:")} {schoolInfo.email}</span>}
         </div>
       </div>
 
       {/* Report Title */}
       <div className="mb-4">
         <h2 className="text-sm font-bold text-center uppercase mb-2">
-          Performance Report
+
+          {t("Performance Report")}
         </h2>
         
         {/* Filters Summary */}
         <div className="flex flex-wrap justify-center gap-4 text-[14px] border border-black p-2">
           <div>
-            <span className="font-semibold">Academic Year:</span> {filters.academicYear}
+            <span className="font-semibold">{t("Academic Year:")}</span> {filters.academicYear}
           </div>
           <div>
-            <span className="font-semibold">Term:</span> {filters.term}
+            <span className="font-semibold">{t("Term:")}</span> {filters.term}
           </div>
           <div>
-            <span className="font-semibold">Exam:</span> {filters.examType}
+            <span className="font-semibold">{t("Exam:")}</span> {filters.examType}
           </div>
           <div>
-            <span className="font-semibold">Grade:</span> {data.gradeName}
+            <span className="font-semibold">{t("Grade:")}</span> {data.gradeName}
           </div>
           {data.streamName && (
             <div>
-              <span className="font-semibold">Stream:</span> {data.streamName}
+              <span className="font-semibold">{t("Stream:")}</span> {data.streamName}
             </div>
           )}
         </div>
@@ -222,10 +184,10 @@ export const PrintablePerformanceReportNew = ({ data, filters, signatures }: Pri
             <thead>
               <tr className="bg-gray-100">
                 <th className="border border-black p-1.5 text-left" style={{ fontSize: "14px" }}>#</th>
-                <th className="border border-black p-1.5 text-left" style={{ fontSize: "14px" }}>Adm No.</th>
-                <th className="border border-black p-1.5 text-left" style={{ minWidth: "80px", fontSize: "14px" }}>Name</th>
+                <th className="border border-black p-1.5 text-left" style={{ fontSize: "14px" }}>{t("Adm No.")}</th>
+                <th className="border border-black p-1.5 text-left" style={{ minWidth: "80px", fontSize: "14px" }}>{t("Name")}</th>
                 {isAllStreams && (
-                  <th className="border border-black p-1.5 text-left" style={{ fontSize: "14px" }}>Stream</th>
+                  <th className="border border-black p-1.5 text-left" style={{ fontSize: "14px" }}>{t("Stream")}</th>
                 )}
                 {sortedAreas.map((la) => {
                   const avg = learningAreaAverages[la.code]?.average || 0;
@@ -235,8 +197,8 @@ export const PrintablePerformanceReportNew = ({ data, filters, signatures }: Pri
                     </th>
                   );
                 })}
-                <th className="border border-black p-1.5 text-center font-bold" style={{ fontSize: "14px" }}>Avg</th>
-                <th className="border border-black p-1.5 text-center font-bold" style={{ fontSize: "14px" }}>Grade</th>
+                <th className="border border-black p-1.5 text-center font-bold" style={{ fontSize: "14px" }}>{t("Avg")}</th>
+                <th className="border border-black p-1.5 text-center font-bold" style={{ fontSize: "14px" }}>{t("Grade")}</th>
               </tr>
             </thead>
             <tbody>
@@ -265,7 +227,8 @@ export const PrintablePerformanceReportNew = ({ data, filters, signatures }: Pri
               {data.learners.length > 0 && (
                 <tr className="bg-gray-200 font-semibold">
                   <td className="border border-black p-1.5" colSpan={isAllStreams ? 4 : 3} style={{ fontSize: "14px" }}>
-                    Class Average (%)
+
+                    {t("Class Average (%)")}
                   </td>
                   {sortedAreas.map((la) => {
                     const avg = learningAreaAverages[la.code]?.average;
@@ -284,7 +247,8 @@ export const PrintablePerformanceReportNew = ({ data, filters, signatures }: Pri
               {data.learners.length > 0 && (
                 <tr className="bg-gray-300 font-semibold">
                   <td className="border border-black p-1.5" colSpan={isAllStreams ? 4 : 3} style={{ fontSize: "14px" }}>
-                    Class Grade
+
+                    {t("Class Grade")}
                   </td>
                   {sortedAreas.map((la) => {
                     const avg = learningAreaAverages[la.code]?.average;
@@ -296,7 +260,8 @@ export const PrintablePerformanceReportNew = ({ data, filters, signatures }: Pri
                     );
                   })}
                   <td className="border border-black p-1.5 text-center" colSpan={2} style={{ fontSize: "14px" }}>
-                    Overall: {getGradeCategory(Number(classAverage))}
+
+                    {t("Overall:")} {getGradeCategory(Number(classAverage))}
                   </td>
                 </tr>
               )}
@@ -307,7 +272,8 @@ export const PrintablePerformanceReportNew = ({ data, filters, signatures }: Pri
 
       {data.learners.length === 0 && (
         <p className="text-center py-4 border border-black mt-[-1px]">
-          No performance records found for the selected filters.
+
+          {t("No performance records found for the selected filters.")}
         </p>
       )}
 
@@ -315,23 +281,23 @@ export const PrintablePerformanceReportNew = ({ data, filters, signatures }: Pri
       {data.learners.length > 0 && (
         <div className="mt-4 flex gap-4 text-[14px]">
           <div className="border border-black p-2">
-            <span className="font-semibold">Total Learners:</span> {data.learners.length}
+            <span className="font-semibold">{t("Total Learners:")}</span> {data.learners.length}
           </div>
           <div className="border border-black p-2">
-            <span className="font-semibold">Total Subjects:</span> {data.learningAreas.length}
+            <span className="font-semibold">{t("Total Subjects:")}</span> {data.learningAreas.length}
           </div>
           <div className="border border-black p-2">
-            <span className="font-semibold">Highest Avg:</span> {data.learners[0]?.average}%
+            <span className="font-semibold">{t("Highest Avg:")}</span> {data.learners[0]?.average}%
           </div>
           <div className="border border-black p-2">
-            <span className="font-semibold">Class Avg:</span> {classAverage}%
+            <span className="font-semibold">{t("Class Avg:")}</span> {classAverage}%
           </div>
         </div>
       )}
 
       {/* Subject Key */}
       <div className="mt-4 text-[14px]">
-        <p className="font-semibold mb-1">Subject Key (sorted by class average - highest to lowest):</p>
+        <p className="font-semibold mb-1">{t("Subject Key (sorted by class average - highest to lowest):")}</p>
         <div className="flex flex-wrap gap-2">
           {sortedLearningAreas.sorted.map((la) => {
             const avg = sortedLearningAreas.averages[la.code]?.average || 0;
@@ -346,7 +312,7 @@ export const PrintablePerformanceReportNew = ({ data, filters, signatures }: Pri
 
       {/* Grading Key */}
       <div className="mt-2 text-[14px]">
-        <p className="font-semibold mb-1">Grading Key:</p>
+        <p className="font-semibold mb-1">{t("Grading Key:")}</p>
         <div className="flex flex-wrap gap-4 text-gray-600">
           {gradingScales.map(scale => (
             <span key={scale.id}>
@@ -367,35 +333,35 @@ export const PrintablePerformanceReportNew = ({ data, filters, signatures }: Pri
       }}>
         <div style={{ textAlign: "center" }}>
           {signatures?.classTeacherSignatureUrl ? (
-            <img src={signatures.classTeacherSignatureUrl} alt="Class Teacher Signature" style={{ height: "45px", maxWidth: "120px", objectFit: "contain", display: "block", margin: "0 auto 4px" }} />
+            <img src={signatures.classTeacherSignatureUrl} alt={t("Class Teacher Signature")} style={{ height: "45px", maxWidth: "120px", objectFit: "contain", display: "block", margin: "0 auto 4px" }} />
           ) : (
             <div style={{ borderTop: "1px solid #333", width: "130px", margin: "20px auto 4px" }}></div>
           )}
-          <div style={{ fontWeight: "bold" }}>Class Teacher</div>
+          <div style={{ fontWeight: "bold" }}>{t("Class Teacher")}</div>
           {signatures?.classTeacherName && <div style={{ fontSize: "12px", color: "#555" }}>{signatures.classTeacherName}</div>}
         </div>
         <div style={{ textAlign: "center" }}>
           {signatures?.headTeacherSignatureUrl ? (
-            <img src={signatures.headTeacherSignatureUrl} alt="Head Teacher Signature" style={{ height: "45px", maxWidth: "120px", objectFit: "contain", display: "block", margin: "0 auto 4px" }} />
+            <img src={signatures.headTeacherSignatureUrl} alt={t("Head Teacher Signature")} style={{ height: "45px", maxWidth: "120px", objectFit: "contain", display: "block", margin: "0 auto 4px" }} />
           ) : (
             <div style={{ borderTop: "1px solid #333", width: "130px", margin: "20px auto 4px" }}></div>
           )}
-          <div style={{ fontWeight: "bold" }}>Head Teacher</div>
+          <div style={{ fontWeight: "bold" }}>{t("Head Teacher")}</div>
           {signatures?.headTeacherName && <div style={{ fontSize: "12px", color: "#555" }}>{signatures.headTeacherName}</div>}
         </div>
         <div style={{ textAlign: "center" }}>
           {signatures?.directorSignatureUrl ? (
-            <img src={signatures.directorSignatureUrl} alt="Director Signature" style={{ height: "45px", maxWidth: "120px", objectFit: "contain", display: "block", margin: "0 auto 4px" }} />
+            <img src={signatures.directorSignatureUrl} alt={t("Director Signature")} style={{ height: "45px", maxWidth: "120px", objectFit: "contain", display: "block", margin: "0 auto 4px" }} />
           ) : (
             <div style={{ borderTop: "1px solid #333", width: "130px", margin: "20px auto 4px" }}></div>
           )}
-          <div style={{ fontWeight: "bold" }}>Director</div>
+          <div style={{ fontWeight: "bold" }}>{t("Director")}</div>
         </div>
       </div>
 
       {/* Footer */}
       <div className="mt-6 pt-3 border-t border-black text-[14px] text-gray-600">
-        <p>Generated on: {new Date().toLocaleDateString()} at {new Date().toLocaleTimeString()}</p>
+        <p>{t("Generated on:")} {new Date().toLocaleDateString()}  {t("at")} {new Date().toLocaleTimeString()}</p>
       </div>
     </div>
   );

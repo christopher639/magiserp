@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface TimetableEntry {
   id: string;
@@ -62,6 +63,7 @@ const fetchTimetableEntries = async (filters: TimetableFilters): Promise<Timetab
 };
 
 export function useTimetable(filters: TimetableFilters) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -84,7 +86,7 @@ export function useTimetable(filters: TimetableFilters) {
       });
 
       if (teacherConflict) {
-        throw new Error('Teacher is already assigned to another class at this time');
+        throw new Error(t("Teacher is already assigned to another class at this time"));
       }
 
       // Check for stream conflict
@@ -98,7 +100,7 @@ export function useTimetable(filters: TimetableFilters) {
       });
 
       if (streamConflict) {
-        throw new Error('This stream already has a class scheduled at this time');
+        throw new Error(t("This stream already has a class scheduled at this time"));
       }
 
       const { data, error } = await azureApi
@@ -111,11 +113,11 @@ export function useTimetable(filters: TimetableFilters) {
       return data;
     },
     onSuccess: () => {
-      toast({ title: "Success", description: "Timetable entry added successfully" });
+      toast({ title: t("Success"), description: t("Timetable entry added successfully") });
       queryClient.invalidateQueries({ queryKey: ['timetable'] });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -134,7 +136,7 @@ export function useTimetable(filters: TimetableFilters) {
         });
 
         if (teacherConflict) {
-          throw new Error('Teacher is already assigned to another class at this time');
+          throw new Error(t("Teacher is already assigned to another class at this time"));
         }
       }
 
@@ -151,7 +153,7 @@ export function useTimetable(filters: TimetableFilters) {
         });
 
         if (streamConflict) {
-          throw new Error('This stream already has a class scheduled at this time');
+          throw new Error(t("This stream already has a class scheduled at this time"));
         }
       }
 
@@ -163,11 +165,11 @@ export function useTimetable(filters: TimetableFilters) {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast({ title: "Success", description: "Timetable entry updated successfully" });
+      toast({ title: t("Success"), description: t("Timetable entry updated successfully") });
       queryClient.invalidateQueries({ queryKey: ['timetable'] });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -181,11 +183,11 @@ export function useTimetable(filters: TimetableFilters) {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast({ title: "Success", description: "Timetable entry deleted successfully" });
+      toast({ title: t("Success"), description: t("Timetable entry deleted successfully") });
       queryClient.invalidateQueries({ queryKey: ['timetable'] });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     },
   });
 
@@ -209,11 +211,11 @@ export function useTimetable(filters: TimetableFilters) {
       return data;
     },
     onSuccess: (count) => {
-      toast({ title: "Success", description: `Cloned ${count} timetable entries successfully` });
+      toast({ title: t("Success"), description: `${t("Cloned")} ${count} ${t("timetable entries successfully")}` });
       queryClient.invalidateQueries({ queryKey: ['timetable'] });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     },
   });
 

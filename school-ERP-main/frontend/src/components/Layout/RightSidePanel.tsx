@@ -40,6 +40,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type PanelType = "add-learner" | "applications" | "messages" | "notifications" | "activity" | "issues" | null;
 
@@ -81,6 +82,7 @@ interface BugReport {
 }
 
 export function RightSidePanel() {
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const [activePanel, setActivePanel] = useState<PanelType>(null);
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
@@ -96,6 +98,11 @@ export function RightSidePanel() {
   const [developerContactsOpen, setDeveloperContactsOpen] = useState(false);
 
   const { getTopbarClass } = useUIStyles();
+  const isArabic = language === "ar";
+  const actionIconClass = isArabic ? "text-white" : "text-primary";
+  const actionButtonClass = isArabic
+    ? "bg-primary text-primary-foreground hover:bg-primary/90"
+    : "bg-primary/10 hover:bg-primary/20";
 
   // Fetch contact messages
   const { data: messages = [], isLoading: messagesLoading, refetch: refetchMessages } = useQuery({
@@ -238,7 +245,7 @@ export function RightSidePanel() {
     if (!replyText.trim()) return;
     const message = messages.find((msg) => msg.id === messageId);
     if ((message?.replies?.length || 0) > 0) {
-      toast.error("This message has already been replied to.");
+      toast.error(t("This message has already been replied to."));
       return;
     }
 
@@ -267,7 +274,7 @@ export function RightSidePanel() {
     setSavingDeveloperContact(true);
     try {
       if (!schoolInfo?.id) {
-        toast.error("School profile record was not found.");
+        toast.error(t("School profile record was not found."));
         return;
       }
 
@@ -280,7 +287,7 @@ export function RightSidePanel() {
         .eq("id", schoolInfo.id);
 
       if (error) throw error;
-      toast.success("Developer contact saved.");
+      toast.success(t("Developer contact saved."));
       await refetchSchoolInfo();
     } catch (error: any) {
       toast.error(error.message || "Failed to save developer contact.");
@@ -291,7 +298,7 @@ export function RightSidePanel() {
 
   const handleReportIssue = async () => {
     if (!issueTitle.trim() || !issueDescription.trim()) {
-      toast.error("Issue title and description are required.");
+      toast.error(t("Issue title and description are required."));
       return;
     }
 
@@ -326,50 +333,50 @@ export function RightSidePanel() {
     {
       id: "add-learner" as PanelType,
       icon: UserPlus,
-      label: "Add Learner",
-      color: "text-primary",
-      bgColor: "bg-primary/10 hover:bg-primary/20",
+      label: t("Add Learner"),
+      color: actionIconClass,
+      bgColor: actionButtonClass,
       badge: 0,
     },
     {
       id: "applications" as PanelType,
       icon: FileCheck,
-      label: "Applications",
-      color: "text-primary",
-      bgColor: "bg-primary/10 hover:bg-primary/20",
+      label: t("Applications"),
+      color: actionIconClass,
+      bgColor: actionButtonClass,
       badge: unreadCounts?.applications || 0,
       onClick: () => navigate("/applications"),
     },
     {
       id: "messages" as PanelType,
       icon: MessageSquare,
-      label: "Messages",
-      color: "text-primary",
-      bgColor: "bg-primary/10 hover:bg-primary/20",
+      label: t("Messages"),
+      color: actionIconClass,
+      bgColor: actionButtonClass,
       badge: unreadCounts?.messages || 0,
     },
     {
       id: "activity" as PanelType,
       icon: Activity,
-      label: "Activity",
-      color: "text-primary",
-      bgColor: "bg-primary/10 hover:bg-primary/20",
+      label: t("Activity"),
+      color: actionIconClass,
+      bgColor: actionButtonClass,
       badge: 0,
     },
     {
       id: "notifications" as PanelType,
       icon: Bell,
-      label: "Notifications",
-      color: "text-primary",
-      bgColor: "bg-primary/10 hover:bg-primary/20",
+      label: t("Notifications"),
+      color: actionIconClass,
+      bgColor: actionButtonClass,
       badge: unreadCounts?.notifications || 0,
     },
     {
       id: "issues" as PanelType,
       icon: Bug,
-      label: "Issue Desk",
-      color: "text-primary",
-      bgColor: "bg-primary/10 hover:bg-primary/20",
+      label: t("Issue Desk"),
+      color: actionIconClass,
+      bgColor: actionButtonClass,
       badge: unreadCounts?.openIssues || 0,
     },
   ];
@@ -378,7 +385,9 @@ export function RightSidePanel() {
     <>
       {/* Right Icon Bar - Only visible on large screens */}
       <div className={cn(
-        "hidden lg:flex flex-col items-center py-4 px-2 border-l gap-3 h-full bg-background/80 backdrop-blur-sm",
+        "hidden lg:flex flex-col items-center py-4 px-2 gap-3 h-full text-foreground",
+        language === "ar" ? "border-r" : "border-l",
+        "bg-background/80 backdrop-blur-sm",
         getTopbarClass()
       )}>
         <TooltipProvider>
@@ -391,21 +400,30 @@ export function RightSidePanel() {
                   className={cn(
                     "relative h-10 w-10 rounded-full transition-all",
                     item.bgColor,
-                    activePanel === item.id && "ring-2 ring-offset-2 ring-offset-background"
+                    activePanel === item.id && cn(
+                      "ring-2 ring-offset-2",
+                      "ring-offset-background",
+                    )
                   )}
                   onClick={() => handlePanelClick(item.id, (item as any).onClick)}
                 >
                   <item.icon className={cn("h-5 w-5", item.color)} />
                   {item.badge > 0 && (
                     <Badge 
-                      className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-[10px] bg-destructive text-destructive-foreground"
+                      className={cn(
+                        "absolute -top-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-[10px] bg-destructive text-destructive-foreground",
+                        language === "ar" ? "-left-1" : "-right-1",
+                      )}
                     >
                       {item.badge > 9 ? "9+" : item.badge}
                     </Badge>
                   )}
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="left">
+              <TooltipContent
+                side={language === "ar" ? "right" : "left"}
+                className="bg-foreground text-background"
+              >
                 {item.label}
               </TooltipContent>
             </Tooltip>
@@ -416,7 +434,9 @@ export function RightSidePanel() {
       {/* Expandable Panel - Overlay positioned on top of content */}
       <div
         className={cn(
-          "hidden lg:block absolute right-14 top-0 border-l shadow-2xl transition-all duration-300 h-full overflow-hidden z-50 bg-background/95 backdrop-blur-md",
+          "hidden lg:block absolute top-0 shadow-2xl transition-all duration-300 h-full overflow-hidden z-50 text-foreground",
+          language === "ar" ? "left-14 border-r" : "right-14 border-l",
+          "bg-background/95 backdrop-blur-md",
           getTopbarClass(),
           activePanel ? "w-[26rem] opacity-100" : "w-0 opacity-0"
         )}
@@ -451,7 +471,8 @@ export function RightSidePanel() {
                     </div>
                   ) : messages.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground text-xs">
-                      No messages yet
+
+                      {t("No messages yet")}
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -477,7 +498,7 @@ export function RightSidePanel() {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2">
                                 <p className="font-medium text-xs truncate">{msg.name}</p>
-                                {alreadyReplied && <Badge variant="secondary" className="text-[10px]">Replied</Badge>}
+                                {alreadyReplied && <Badge variant="secondary" className="text-[10px]">{t("Replied")}</Badge>}
                               </div>
                               <div className="flex items-center gap-2 text-[10px] text-muted-foreground mt-0.5">
                                 <Mail className="h-3 w-3" />
@@ -507,7 +528,8 @@ export function RightSidePanel() {
                                     }}
                                   >
                                     <Reply className="h-3 w-3" />
-                                    Reply
+
+                                    {t("Reply")}
                                   </Button>
                                 )}
                               </div>
@@ -526,7 +548,8 @@ export function RightSidePanel() {
                                       className="h-6 px-2 text-[10px]"
                                       onClick={() => { setReplyingTo(null); setReplyText(""); }}
                                     >
-                                      Cancel
+
+                                      {t("Cancel")}
                                     </Button>
                                     <Button
                                       size="sm"
@@ -535,7 +558,8 @@ export function RightSidePanel() {
                                       onClick={() => handleSendReply(msg.id)}
                                     >
                                       {sendingReply ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
-                                      Send
+
+                                      {t("Send")}
                                     </Button>
                                   </div>
                                 </div>
@@ -546,7 +570,8 @@ export function RightSidePanel() {
                                   {msg.replies.map((reply) => (
                                     <div key={reply.id} className="bg-muted/50 rounded-md p-2 border-l-2 border-primary">
                                       <p className="text-[10px] font-medium text-primary">
-                                        Replied by {reply.replied_by_name || "Admin"}
+
+                                        {t("Replied by")} {reply.replied_by_name || "Admin"}
                                       </p>
                                       <p className="text-xs mt-0.5">{reply.reply_message}</p>
                                       <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -573,7 +598,8 @@ export function RightSidePanel() {
                     </div>
                   ) : notifications.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground text-xs">
-                      No notifications yet
+
+                      {t("No notifications yet")}
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -620,7 +646,8 @@ export function RightSidePanel() {
                     </div>
                   ) : activityLogs.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground text-xs">
-                      No activity yet
+
+                      {t("No activity yet")}
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -647,43 +674,44 @@ export function RightSidePanel() {
                     <div className="flex items-start gap-2">
                       <AlertTriangle className="h-4 w-4 text-red-500 mt-0.5" />
                       <div>
-                        <p className="text-xs font-medium">Report Bug / Issue</p>
+                        <p className="text-xs font-medium">{t("Report Bug / Issue")}</p>
                         <p className="text-[11px] text-muted-foreground">
-                          Sends detailed email and SMS alert via the configured school sender ID.
+
+                          {t("Sends detailed email and SMS alert via the configured school sender ID.")}
                         </p>
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <Label htmlFor="issue-title" className="text-[11px]">Issue Title</Label>
+                      <Label htmlFor="issue-title" className="text-[11px]">{t("Issue Title")}</Label>
                       <Input
                         id="issue-title"
                         value={issueTitle}
                         onChange={(e) => setIssueTitle(e.target.value)}
-                        placeholder="Short summary"
+                        placeholder={t("Short summary")}
                         className="h-8 text-xs"
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label htmlFor="issue-severity" className="text-[11px]">Severity</Label>
+                      <Label htmlFor="issue-severity" className="text-[11px]">{t("Severity")}</Label>
                       <select
                         id="issue-severity"
                         className="h-8 w-full rounded-md border bg-background px-2 text-xs"
                         value={issueSeverity}
                         onChange={(e) => setIssueSeverity(e.target.value as "low" | "medium" | "high" | "critical")}
                       >
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
-                        <option value="critical">Critical</option>
+                        <option value="low">{t("Low")}</option>
+                        <option value="medium">{t("Medium")}</option>
+                        <option value="high">{t("High")}</option>
+                        <option value="critical">{t("Critical")}</option>
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <Label htmlFor="issue-description" className="text-[11px]">Details</Label>
+                      <Label htmlFor="issue-description" className="text-[11px]">{t("Details")}</Label>
                       <Textarea
                         id="issue-description"
                         value={issueDescription}
                         onChange={(e) => setIssueDescription(e.target.value)}
-                        placeholder="Describe the issue and reproduction steps..."
+                        placeholder={t("Describe the issue and reproduction steps...")}
                         className="text-xs min-h-[80px] resize-y"
                       />
                     </div>
@@ -694,26 +722,28 @@ export function RightSidePanel() {
                       disabled={reportingIssue || !hasDeveloperContact}
                     >
                       {reportingIssue ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
-                      Submit Issue
+
+                      {t("Submit Issue")}
                     </Button>
                     {!hasDeveloperContact && (
                       <p className="text-[11px] text-amber-600">
-                        Add developer email or phone before reporting issues.
+
+                        {t("Add developer email or phone before reporting issues.")}
                       </p>
                     )}
                   </div>
 
                   <div className="rounded-lg border p-3 bg-background">
                     <div className="flex items-center justify-between mb-2">
-                      <p className="text-xs font-medium">Recent Reported Issues</p>
-                      <Badge variant="secondary" className="text-[10px]">{unreadCounts?.openIssues || 0} open</Badge>
+                      <p className="text-xs font-medium">{t("Recent Reported Issues")}</p>
+                      <Badge variant="secondary" className="text-[10px]">{unreadCounts?.openIssues || 0}  {t("open")}</Badge>
                     </div>
                     {bugReportsLoading ? (
                       <div className="flex items-center justify-center py-6">
                         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                       </div>
                     ) : bugReports.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">No reported issues yet.</p>
+                      <p className="text-xs text-muted-foreground">{t("No reported issues yet.")}</p>
                     ) : (
                       <div className="space-y-2">
                         {bugReports.map((report) => (
@@ -751,9 +781,10 @@ export function RightSidePanel() {
                           <div className="flex items-start gap-2 text-left">
                             <ShieldCheck className="h-4 w-4 text-primary mt-0.5" />
                             <div>
-                              <p className="text-xs font-medium">Developer Contacts</p>
+                              <p className="text-xs font-medium">{t("Developer Contacts")}</p>
                               <p className="text-[11px] text-muted-foreground">
-                                Set where issue emails and SMS alerts are sent.
+
+                                {t("Set where issue emails and SMS alerts are sent.")}
                               </p>
                             </div>
                           </div>
@@ -769,28 +800,29 @@ export function RightSidePanel() {
 
                     <CollapsibleContent className="border-t px-3 pb-3 space-y-2">
                       <div className="space-y-1 mt-3">
-                        <Label htmlFor="developer-email" className="text-[11px]">Developer Email</Label>
+                        <Label htmlFor="developer-email" className="text-[11px]">{t("Developer Email")}</Label>
                         <Input
                           id="developer-email"
                           value={developerEmail}
                           onChange={(e) => setDeveloperEmail(e.target.value)}
-                          placeholder="developer@company.com"
+                          placeholder={t("developer@company.com")}
                           className="h-8 text-xs"
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label htmlFor="developer-phone" className="text-[11px]">Developer Phone</Label>
+                        <Label htmlFor="developer-phone" className="text-[11px]">{t("Developer Phone")}</Label>
                         <Input
                           id="developer-phone"
                           value={developerPhone}
                           onChange={(e) => setDeveloperPhone(e.target.value)}
-                          placeholder="07XXXXXXXX / 2547XXXXXXXX"
+                          placeholder={t("07XXXXXXXX / 2547XXXXXXXX")}
                           className="h-8 text-xs"
                         />
                       </div>
                       <Button size="sm" className="h-8 text-xs gap-1" onClick={handleSaveDeveloperContact} disabled={savingDeveloperContact}>
                         {savingDeveloperContact ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
-                        Save Contact
+
+                        {t("Save Contact")}
                       </Button>
                     </CollapsibleContent>
                   </Collapsible>

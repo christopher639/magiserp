@@ -3,6 +3,7 @@ import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { TEACHER_SESSION_KEY } from "@/constants/sessionKeys";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const fetchLearningAreasData = async (user: any) => {
   let query = azureApi
@@ -72,6 +73,7 @@ const fetchLearningAreasData = async (user: any) => {
 };
 
 export function useLearningAreas() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -94,15 +96,15 @@ export function useLearningAreas() {
       if (error) throw error;
       
       toast({
-        title: "Success",
-        description: "Learning area added successfully",
+        title: t("Success"),
+        description: t("Learning area added successfully"),
       });
       
       queryClient.invalidateQueries({ queryKey: ['learningAreas'] });
       return data;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -120,14 +122,14 @@ export function useLearningAreas() {
       if (error) throw error;
       
       toast({
-        title: "Success",
-        description: "Learning area updated successfully",
+        title: t("Success"),
+        description: t("Learning area updated successfully"),
       });
       
       queryClient.invalidateQueries({ queryKey: ['learningAreas'] });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -145,14 +147,14 @@ export function useLearningAreas() {
       if (error) throw error;
       
       toast({
-        title: "Success",
-        description: "Learning area deleted successfully",
+        title: t("Success"),
+        description: t("Learning area deleted successfully"),
       });
       
       queryClient.invalidateQueries({ queryKey: ['learningAreas'] });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

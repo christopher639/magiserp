@@ -22,6 +22,7 @@ import { useAcademicPeriods } from "@/hooks/useAcademicPeriods";
 import { LearnerOtherPaymentsSelector } from "@/components/LearnerOtherPaymentsSelector";
 import { formatCurrency } from "@/lib/currency";
 import { GradeSelect } from "@/components/GradeSelect";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface AddLearnerDialogProps {
   open: boolean;
@@ -93,6 +94,7 @@ interface FormData {
 const FORM_STORAGE_KEY = "learner_form_draft";
 
 export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) {
+  const { t } = useLanguage();
   const [currentTab, setCurrentTab] = useState("basic");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -192,8 +194,8 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
     if (file) {
       if (!file.type.startsWith("image/")) {
         toast({
-          title: "Invalid file",
-          description: "Please upload an image file (PNG, JPG, JPEG)",
+          title: t("Invalid file"),
+          description: t("Please upload an image file (PNG, JPG, JPEG)"),
           variant: "destructive",
         });
         return;
@@ -257,8 +259,8 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
   const handleImportFromApplication = async () => {
     if (!applicationNumber.trim()) {
       toast({
-        title: "Application number required",
-        description: "Please enter an application number to import",
+        title: t("Application number required"),
+        description: t("Please enter an application number to import"),
         variant: "destructive",
       });
       return;
@@ -275,8 +277,8 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
 
       if (error || !application) {
         toast({
-          title: "Application not found",
-          description: "No approved application found with this number. Make sure the application has been approved.",
+          title: t("Application not found"),
+          description: t("No approved application found with this number. Make sure the application has been approved."),
           variant: "destructive",
         });
         return;
@@ -308,12 +310,12 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
       }));
 
       toast({
-        title: "Application imported",
+        title: t("Application imported"),
         description: `Imported data for ${application.first_name} ${application.last_name}. Please complete the remaining fields.`,
       });
     } catch (error: any) {
       toast({
-        title: "Import failed",
+        title: t("Import failed"),
         description: error.message || "Failed to import application data",
         variant: "destructive",
       });
@@ -330,8 +332,8 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
     if (formData.isStaffChild) {
       if (!formData.staffEmployeeNumber.trim()) {
         toast({
-          title: "Validation Error",
-          description: "Please provide staff employee number",
+          title: t("Validation Error"),
+          description: t("Please provide staff employee number"),
           variant: "destructive",
         });
         setCurrentTab("basic");
@@ -353,8 +355,8 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
 
       if (!teacher && !nonTeachingStaff) {
         toast({
-          title: "Invalid Employee Number",
-          description: "The provided employee number does not exist in our staff records",
+          title: t("Invalid Employee Number"),
+          description: t("The provided employee number does not exist in our staff records"),
           variant: "destructive",
         });
         setCurrentTab("basic");
@@ -365,8 +367,8 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
     // Validate house requirement for boarders
     if (formData.boardingStatus === "boarder" && !formData.houseId) {
       toast({
-        title: "Validation Error",
-        description: "Boarders must be assigned to a house",
+        title: t("Validation Error"),
+        description: t("Boarders must be assigned to a house"),
         variant: "destructive",
       });
       setCurrentTab("basic");
@@ -379,7 +381,7 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
     if (!validationResult.success) {
       const firstError = validationResult.error.errors[0];
       toast({
-        title: "Validation Error",
+        title: t("Validation Error"),
         description: firstError.message,
         variant: "destructive",
       });
@@ -542,8 +544,8 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
       await fetchLearners();
 
       toast({
-        title: "Success",
-        description: "Learner added successfully with auto-generated admission number. Credentials sent via SMS.",
+        title: t("Success"),
+        description: t("Learner added successfully with auto-generated admission number. Credentials sent via SMS."),
       });
     } catch (error: any) {
       console.error("Error adding learner:", error);
@@ -591,9 +593,10 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add New Learner</DialogTitle>
+          <DialogTitle>{t("Add New Learner")}</DialogTitle>
           <DialogDescription>
-            Complete all sections to register a new learner
+
+            {t("Complete all sections to register a new learner")}
           </DialogDescription>
         </DialogHeader>
 
@@ -601,16 +604,17 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
         <div className="p-4 bg-muted/50 rounded-lg border border-dashed mb-4">
           <div className="flex items-center gap-2 mb-3">
             <Download className="h-4 w-4 text-primary" />
-            <Label className="font-medium">Import from Application</Label>
+            <Label className="font-medium">{t("Import from Application")}</Label>
           </div>
           <p className="text-xs text-muted-foreground mb-3">
-            Enter an approved application number to auto-fill learner details
+
+            {t("Enter an approved application number to auto-fill learner details")}
           </p>
           <div className="flex gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Enter application number (e.g., APP-2026-0001)"
+                placeholder={t("Enter application number (e.g., APP-2026-0001)")}
                 value={applicationNumber}
                 onChange={(e) => setApplicationNumber(e.target.value)}
                 className="pl-9"
@@ -625,12 +629,14 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
               {importingApplication ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Importing...
+
+                  {t("Importing...")}
                 </>
               ) : (
                 <>
                   <Download className="mr-2 h-4 w-4" />
-                  Import
+
+                  {t("Import")}
                 </>
               )}
             </Button>
@@ -640,10 +646,10 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
         <form onSubmit={handleSubmit}>
           <Tabs value={currentTab} onValueChange={setCurrentTab} className="w-full">
             <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="basic" className="text-xs">Basic Info</TabsTrigger>
-              <TabsTrigger value="parents" className="text-xs">Parents</TabsTrigger>
-              <TabsTrigger value="academic" className="text-xs">Academic</TabsTrigger>
-              <TabsTrigger value="medical" className="text-xs">Medical</TabsTrigger>
+              <TabsTrigger value="basic" className="text-xs">{t("Basic Info")}</TabsTrigger>
+              <TabsTrigger value="parents" className="text-xs">{t("Parents")}</TabsTrigger>
+              <TabsTrigger value="academic" className="text-xs">{t("Academic")}</TabsTrigger>
+              <TabsTrigger value="medical" className="text-xs">{t("Medical")}</TabsTrigger>
             </TabsList>
 
             {/* Basic Information */}
@@ -652,13 +658,13 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-center gap-2 mb-4">
                     <User className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">Learner Information</h3>
+                    <h3 className="font-semibold">{t("Learner Information")}</h3>
                   </div>
 
                   <div className="flex flex-col items-center gap-4 mb-6">
                     <div className="relative">
                       {imagePreview ? (
-                        <img src={imagePreview} alt="Learner" className="h-32 w-32 rounded-full object-cover border-4 border-border" />
+                        <img src={imagePreview} alt={t("Learner")} className="h-32 w-32 rounded-full object-cover border-4 border-border" />
                       ) : formData.firstName && formData.lastName ? (
                         <div className={`h-32 w-32 rounded-full flex items-center justify-center border-4 border-border text-white text-3xl font-bold ${getAvatarColor(formData.firstName, formData.lastName)}`}>
                           {getInitials(formData.firstName, formData.lastName)}
@@ -670,7 +676,7 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                       )}
                     </div>
                     <div className="space-y-2 text-center">
-                      <Label htmlFor="photo">Learner Photo (Optional)</Label>
+                      <Label htmlFor="photo">{t("Learner Photo (Optional)")}</Label>
                       <Input 
                         id="photo" 
                         type="file" 
@@ -678,49 +684,49 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                         onChange={handleImageChange}
                         className="cursor-pointer"
                       />
-                      <p className="text-xs text-muted-foreground">PNG, JPG or JPEG. If no photo is uploaded, initials will be displayed.</p>
+                      <p className="text-xs text-muted-foreground">{t("PNG, JPG or JPEG. If no photo is uploaded, initials will be displayed.")}</p>
                     </div>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label htmlFor="firstName">First Name *</Label>
+                      <Label htmlFor="firstName">{t("First Name *")}</Label>
                       <Input
                         id="firstName"
-                        placeholder="Enter first name"
+                        placeholder={t("Enter first name")}
                         value={formData.firstName}
                         onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                         required
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="lastName">Last Name *</Label>
+                      <Label htmlFor="lastName">{t("Last Name *")}</Label>
                       <Input
                         id="lastName"
-                        placeholder="Enter last name"
+                        placeholder={t("Enter last name")}
                         value={formData.lastName}
                         onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                         required
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="admissionNumber">Admission Number (Optional)</Label>
+                      <Label htmlFor="admissionNumber">{t("Admission Number (Optional)")}</Label>
                       <Input
                         id="admissionNumber"
-                        placeholder="Leave blank to generate automatically"
+                        placeholder={t("Leave blank to generate automatically")}
                         value={formData.admissionNumber}
                         onChange={(e) => setFormData({ ...formData, admissionNumber: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="academicStage">Academic Stage *</Label>
+                      <Label htmlFor="academicStage">{t("Academic Stage *")}</Label>
                       <Select
                         value={formData.academicStage}
                         onValueChange={(value) => setFormData({ ...formData, academicStage: value })}
                         required
                       >
                         <SelectTrigger id="academicStage">
-                          <SelectValue placeholder="Select academic stage" />
+                          <SelectValue placeholder={t("Select academic stage")} />
                         </SelectTrigger>
                         <SelectContent>
                           {LEARNER_ACADEMIC_STAGES.map((stage) => (
@@ -730,7 +736,7 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="dateOfBirth">Date of Birth *</Label>
+                      <Label htmlFor="dateOfBirth">{t("Date of Birth *")}</Label>
                       <Input
                         id="dateOfBirth"
                         type="date"
@@ -740,73 +746,74 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="gender">Gender *</Label>
+                      <Label htmlFor="gender">{t("Gender *")}</Label>
                       <Select value={formData.gender} onValueChange={(value) => setFormData({ ...formData, gender: value })} required>
                         <SelectTrigger id="gender">
-                          <SelectValue placeholder="Select gender" />
+                          <SelectValue placeholder={t("Select gender")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="male">Male</SelectItem>
-                          <SelectItem value="female">Female</SelectItem>
-                          <SelectItem value="other">Other</SelectItem>
+                          <SelectItem value="male">{t("Male")}</SelectItem>
+                          <SelectItem value="female">{t("Female")}</SelectItem>
+                          <SelectItem value="other">{t("Other")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="birthCertificateNumber">Birth Certificate Number (Optional)</Label>
+                      <Label htmlFor="birthCertificateNumber">{t("Birth Certificate Number (Optional)")}</Label>
                       <Input
                         id="birthCertificateNumber"
-                        placeholder="Enter birth certificate number"
+                        placeholder={t("Enter birth certificate number")}
                         value={formData.birthCertificateNumber}
                         onChange={(e) => setFormData({ ...formData, birthCertificateNumber: e.target.value })}
                       />
-                      <p className="text-xs text-muted-foreground">For official records only. Portal login uses admission number.</p>
+                      <p className="text-xs text-muted-foreground">{t("For official records only. Portal login uses admission number.")}</p>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="religion">Religion</Label>
+                      <Label htmlFor="religion">{t("Religion")}</Label>
                       <Input
                         id="religion"
-                        placeholder="e.g., Christian, Muslim, Hindu"
+                        placeholder={t("e.g., Christian, Muslim, Hindu")}
                         value={formData.religion}
                         onChange={(e) => setFormData({ ...formData, religion: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="assessmentNumber">Assessment Number (Optional)</Label>
+                      <Label htmlFor="assessmentNumber">{t("Assessment Number (Optional)")}</Label>
                       <Input
                         id="assessmentNumber"
-                        placeholder="Enter assessment number"
+                        placeholder={t("Enter assessment number")}
                         value={formData.assessmentNumber}
                         onChange={(e) => setFormData({ ...formData, assessmentNumber: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="boardingStatus">Boarding Status *</Label>
+                      <Label htmlFor="boardingStatus">{t("Boarding Status *")}</Label>
                       <Select value={formData.boardingStatus} onValueChange={(value) => setFormData({ ...formData, boardingStatus: value })} required>
                         <SelectTrigger id="boardingStatus">
-                          <SelectValue placeholder="Select boarding status" />
+                          <SelectValue placeholder={t("Select boarding status")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="day_scholar">Day Scholar</SelectItem>
-                          <SelectItem value="boarder">Boarder</SelectItem>
+                          <SelectItem value="day_scholar">{t("Day Scholar")}</SelectItem>
+                          <SelectItem value="boarder">{t("Boarder")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     {houses.length > 0 && (
                       <div className="space-y-2">
                         <Label htmlFor="house">
-                          House {formData.boardingStatus === "boarder" ? "*" : "(Optional)"}
+
+                          {t("House")} {formData.boardingStatus === "boarder" ? "*" : "(Optional)"}
                         </Label>
                         <Select 
                           value={formData.houseId} 
                           onValueChange={(value) => setFormData({ ...formData, houseId: value === "none" ? "" : value })}
                         >
                           <SelectTrigger id="house">
-                            <SelectValue placeholder="Select house" />
+                            <SelectValue placeholder={t("Select house")} />
                           </SelectTrigger>
                           <SelectContent>
                             {formData.boardingStatus !== "boarder" && (
-                              <SelectItem value="none">No House</SelectItem>
+                              <SelectItem value="none">{t("No House")}</SelectItem>
                             )}
                             {houses.map((house) => (
                               <SelectItem key={house.id} value={house.id}>
@@ -819,7 +826,7 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                           </SelectContent>
                         </Select>
                         {formData.boardingStatus === "boarder" && (
-                          <p className="text-xs text-muted-foreground">Boarders must be assigned to a house</p>
+                          <p className="text-xs text-muted-foreground">{t("Boarders must be assigned to a house")}</p>
                         )}
                       </div>
                     )}
@@ -829,12 +836,12 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                   <div className="p-4 bg-muted/50 rounded-lg border space-y-4">
                     <div className="flex items-center gap-2">
                       <Bus className="h-4 w-4 text-primary" />
-                      <Label className="font-medium text-sm">Transport</Label>
+                      <Label className="font-medium text-sm">{t("Transport")}</Label>
                     </div>
                     
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="transportMode">How does learner get home? *</Label>
+                        <Label htmlFor="transportMode">{t("How does learner get home? *")}</Label>
                         <Select 
                           value={formData.transportMode} 
                           onValueChange={(value) => {
@@ -848,19 +855,21 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                           }}
                         >
                           <SelectTrigger id="transportMode">
-                            <SelectValue placeholder="Select transport mode" />
+                            <SelectValue placeholder={t("Select transport mode")} />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="walks">
                               <div className="flex items-center gap-2">
                                 <PersonStanding className="h-4 w-4" />
-                                Walks Home / Parent Picks Up
+
+                                {t("Walks Home / Parent Picks Up")}
                               </div>
                             </SelectItem>
                             <SelectItem value="bus">
                               <div className="flex items-center gap-2">
                                 <Bus className="h-4 w-4" />
-                                School Bus
+
+                                {t("School Bus")}
                               </div>
                             </SelectItem>
                           </SelectContent>
@@ -870,7 +879,7 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                       {formData.transportMode === "bus" && (
                         <>
                           <div className="space-y-2">
-                            <Label htmlFor="transportRoute">Route *</Label>
+                            <Label htmlFor="transportRoute">{t("Route *")}</Label>
                             <Select 
                               value={formData.transportRouteId} 
                               onValueChange={(value) => setFormData({ 
@@ -880,7 +889,7 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                               })}
                             >
                               <SelectTrigger id="transportRoute">
-                                <SelectValue placeholder="Select route" />
+                                <SelectValue placeholder={t("Select route")} />
                               </SelectTrigger>
                               <SelectContent>
                                 {transportRoutes.map((route) => (
@@ -891,19 +900,19 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                               </SelectContent>
                             </Select>
                             {transportRoutes.length === 0 && (
-                              <p className="text-xs text-muted-foreground">No routes configured. Please add routes in Finance → Routes first.</p>
+                              <p className="text-xs text-muted-foreground">{t("No routes configured. Please add routes in Finance → Routes first.")}</p>
                             )}
                           </div>
 
                           {selectedRoute && selectedRoute.pickup_points.length > 0 && (
                             <div className="space-y-2">
-                              <Label htmlFor="pickupPoint">Pickup Point *</Label>
+                              <Label htmlFor="pickupPoint">{t("Pickup Point *")}</Label>
                               <Select 
                                 value={formData.pickupPoint} 
                                 onValueChange={(value) => setFormData({ ...formData, pickupPoint: value })}
                               >
                                 <SelectTrigger id="pickupPoint">
-                                  <SelectValue placeholder="Select pickup point" />
+                                  <SelectValue placeholder={t("Select pickup point")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                   {selectedRoute.pickup_points.map((point) => (
@@ -918,12 +927,12 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
 
                           {selectedRoute && selectedRoute.pickup_points.length === 0 && (
                             <div className="space-y-2">
-                              <Label htmlFor="pickupPointManual">Pickup Point</Label>
+                              <Label htmlFor="pickupPointManual">{t("Pickup Point")}</Label>
                               <Input
                                 id="pickupPointManual"
                                 value={formData.pickupPoint}
                                 onChange={(e) => setFormData({ ...formData, pickupPoint: e.target.value })}
-                                placeholder="Enter pickup point"
+                                placeholder={t("Enter pickup point")}
                               />
                             </div>
                           )}
@@ -945,7 +954,7 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
               </Card>
 
               <div className="flex justify-end">
-                <Button type="button" onClick={() => setCurrentTab("parents")}>Next: Parent Details</Button>
+                <Button type="button" onClick={() => setCurrentTab("parents")}>{t("Next: Parent Details")}</Button>
               </div>
             </TabsContent>
 
@@ -955,30 +964,30 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-center gap-2 mb-4">
                     <UsersIcon className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">Parent/Guardian Information</h3>
+                    <h3 className="font-semibold">{t("Parent/Guardian Information")}</h3>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label htmlFor="parentFirstName">First Name</Label>
+                      <Label htmlFor="parentFirstName">{t("First Name")}</Label>
                       <Input
                         id="parentFirstName"
-                        placeholder="Enter first name"
+                        placeholder={t("Enter first name")}
                         value={formData.parentFirstName}
                         onChange={(e) => setFormData({ ...formData, parentFirstName: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="parentLastName">Last Name</Label>
+                      <Label htmlFor="parentLastName">{t("Last Name")}</Label>
                       <Input
                         id="parentLastName"
-                        placeholder="Enter last name"
+                        placeholder={t("Enter last name")}
                         value={formData.parentLastName}
                         onChange={(e) => setFormData({ ...formData, parentLastName: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="parentPhone">Phone Number</Label>
+                      <Label htmlFor="parentPhone">{t("Phone Number")}</Label>
                       <Input
                         id="parentPhone"
                         placeholder="+254..."
@@ -987,42 +996,42 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="parentEmail">Email Address (Optional)</Label>
+                      <Label htmlFor="parentEmail">{t("Email Address (Optional)")}</Label>
                       <Input
                         id="parentEmail"
                         type="email"
-                        placeholder="Enter email"
+                        placeholder={t("Enter email")}
                         value={formData.parentEmail}
                         onChange={(e) => setFormData({ ...formData, parentEmail: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="parentRelationship">Relationship to Learner *</Label>
+                      <Label htmlFor="parentRelationship">{t("Relationship to Learner *")}</Label>
                       <Select 
                         value={formData.parentRelationship} 
                         onValueChange={(value) => setFormData({ ...formData, parentRelationship: value })}
                         required
                       >
                         <SelectTrigger id="parentRelationship">
-                          <SelectValue placeholder="Select relationship" />
+                          <SelectValue placeholder={t("Select relationship")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="mother">Mother</SelectItem>
-                          <SelectItem value="father">Father</SelectItem>
-                          <SelectItem value="guardian">Guardian</SelectItem>
-                          <SelectItem value="grandparent">Grandparent</SelectItem>
-                          <SelectItem value="uncle">Uncle</SelectItem>
-                          <SelectItem value="aunt">Aunt</SelectItem>
-                          <SelectItem value="sibling">Sibling</SelectItem>
-                          <SelectItem value="other">Other</SelectItem>
+                          <SelectItem value="mother">{t("Mother")}</SelectItem>
+                          <SelectItem value="father">{t("Father")}</SelectItem>
+                          <SelectItem value="guardian">{t("Guardian")}</SelectItem>
+                          <SelectItem value="grandparent">{t("Grandparent")}</SelectItem>
+                          <SelectItem value="uncle">{t("Uncle")}</SelectItem>
+                          <SelectItem value="aunt">{t("Aunt")}</SelectItem>
+                          <SelectItem value="sibling">{t("Sibling")}</SelectItem>
+                          <SelectItem value="other">{t("Other")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="parentAddress">Address</Label>
+                      <Label htmlFor="parentAddress">{t("Address")}</Label>
                       <Textarea
                         id="parentAddress"
-                        placeholder="Enter full address"
+                        placeholder={t("Enter full address")}
                         value={formData.parentAddress}
                         onChange={(e) => setFormData({ ...formData, parentAddress: e.target.value })}
                       />
@@ -1032,8 +1041,8 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
               </Card>
 
               <div className="flex justify-between">
-                <Button type="button" variant="outline" onClick={() => setCurrentTab("basic")}>Previous</Button>
-                <Button type="button" onClick={() => setCurrentTab("academic")}>Next: Academic Details</Button>
+                <Button type="button" variant="outline" onClick={() => setCurrentTab("basic")}>{t("Previous")}</Button>
+                <Button type="button" onClick={() => setCurrentTab("academic")}>{t("Next: Academic Details")}</Button>
               </div>
             </TabsContent>
 
@@ -1043,22 +1052,22 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-center gap-2 mb-4">
                     <FileText className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">Academic Information</h3>
+                    <h3 className="font-semibold">{t("Academic Information")}</h3>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label htmlFor="grade">Grade *</Label>
+                      <Label htmlFor="grade">{t("Grade *")}</Label>
                       <GradeSelect
                         grades={grades}
                         value={formData.gradeId}
                         onValueChange={(value) => setFormData({ ...formData, gradeId: value, streamId: "" })}
-                        placeholder="Select grade"
+                        placeholder={t("Select grade")}
                         loading={gradesLoading}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="stream">Stream *</Label>
+                      <Label htmlFor="stream">{t("Stream *")}</Label>
                       <Select
                         value={formData.streamId}
                         onValueChange={(value) => setFormData({ ...formData, streamId: value })}
@@ -1078,7 +1087,7 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="enrollmentDate">Enrollment Date</Label>
+                      <Label htmlFor="enrollmentDate">{t("Enrollment Date")}</Label>
                       <Input
                         id="enrollmentDate"
                         type="date"
@@ -1089,31 +1098,31 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                   </div>
                   
                   <div className="mt-6 pt-6 border-t">
-                    <h4 className="font-medium mb-4 text-sm text-muted-foreground">Previous School Information (Optional)</h4>
+                    <h4 className="font-medium mb-4 text-sm text-muted-foreground">{t("Previous School Information (Optional)")}</h4>
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="previousSchool">Previous School</Label>
+                        <Label htmlFor="previousSchool">{t("Previous School")}</Label>
                         <Input
                           id="previousSchool"
-                          placeholder="Enter previous school name"
+                          placeholder={t("Enter previous school name")}
                           value={formData.previousSchool}
                           onChange={(e) => setFormData({ ...formData, previousSchool: e.target.value })}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="previousGrade">Previous Grade</Label>
+                        <Label htmlFor="previousGrade">{t("Previous Grade")}</Label>
                         <Input
                           id="previousGrade"
-                          placeholder="Enter previous grade"
+                          placeholder={t("Enter previous grade")}
                           value={formData.previousGrade}
                           onChange={(e) => setFormData({ ...formData, previousGrade: e.target.value })}
                         />
                       </div>
                       <div className="space-y-2 md:col-span-2">
-                        <Label htmlFor="reasonForTransfer">Reason for Transfer</Label>
+                        <Label htmlFor="reasonForTransfer">{t("Reason for Transfer")}</Label>
                         <Textarea
                           id="reasonForTransfer"
-                          placeholder="Enter reason for transferring schools"
+                          placeholder={t("Enter reason for transferring schools")}
                           value={formData.reasonForTransfer}
                           onChange={(e) => setFormData({ ...formData, reasonForTransfer: e.target.value })}
                         />
@@ -1124,8 +1133,8 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
               </Card>
 
               <div className="flex justify-between">
-                <Button type="button" variant="outline" onClick={() => setCurrentTab("parents")}>Previous</Button>
-                <Button type="button" onClick={() => setCurrentTab("medical")}>Next: Medical Info</Button>
+                <Button type="button" variant="outline" onClick={() => setCurrentTab("parents")}>{t("Previous")}</Button>
+                <Button type="button" onClick={() => setCurrentTab("medical")}>{t("Next: Medical Info")}</Button>
               </div>
             </TabsContent>
 
@@ -1135,31 +1144,31 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                 <CardContent className="pt-6 space-y-4">
                   <div className="flex items-center gap-2 mb-4">
                     <Heart className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">Medical Information</h3>
+                    <h3 className="font-semibold">{t("Medical Information")}</h3>
                   </div>
 
                   <div className="grid gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="allergies">Allergies</Label>
+                      <Label htmlFor="allergies">{t("Allergies")}</Label>
                       <Input
                         id="allergies"
-                        placeholder="List any allergies"
+                        placeholder={t("List any allergies")}
                         value={formData.allergies}
                         onChange={(e) => setFormData({ ...formData, allergies: e.target.value })}
                       />
                     </div>
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="emergencyContact">Emergency Contact Name</Label>
+                        <Label htmlFor="emergencyContact">{t("Emergency Contact Name")}</Label>
                         <Input
                           id="emergencyContact"
-                          placeholder="Enter contact name"
+                          placeholder={t("Enter contact name")}
                           value={formData.emergencyContact}
                           onChange={(e) => setFormData({ ...formData, emergencyContact: e.target.value })}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="emergencyPhone">Emergency Contact Phone</Label>
+                        <Label htmlFor="emergencyPhone">{t("Emergency Contact Phone")}</Label>
                         <Input
                           id="emergencyPhone"
                           placeholder="+254..."
@@ -1169,10 +1178,10 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="medicalInfo">Additional Medical Information</Label>
+                      <Label htmlFor="medicalInfo">{t("Additional Medical Information")}</Label>
                       <Textarea
                         id="medicalInfo"
-                        placeholder="Any other medical conditions or notes..."
+                        placeholder={t("Any other medical conditions or notes...")}
                         value={formData.medicalInfo}
                         onChange={(e) => setFormData({ ...formData, medicalInfo: e.target.value })}
                         rows={4}
@@ -1183,16 +1192,18 @@ export function AddLearnerDialog({ open, onOpenChange }: AddLearnerDialogProps) 
               </Card>
 
               <div className="flex justify-between">
-                <Button type="button" variant="outline" onClick={() => setCurrentTab("academic")}>Previous</Button>
+                <Button type="button" variant="outline" onClick={() => setCurrentTab("academic")}>{t("Previous")}</Button>
                 <div className="flex gap-3">
                   <Button type="button" variant="outline" onClick={handleCancel} disabled={submitting}>
-                    Cancel
+
+                    {t("Cancel")}
                   </Button>
                   <Button type="submit" disabled={submitting}>
                     {submitting ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Adding Learner...
+
+                        {t("Adding Learner...")}
                       </>
                     ) : (
                       "Add Learner"

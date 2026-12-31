@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface ExamType {
   id: string;
@@ -14,6 +15,7 @@ export interface ExamType {
 }
 
 export function useExamTypes() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -53,13 +55,13 @@ export function useExamTypes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["exam-types"] });
       toast({
-        title: "Success",
-        description: "Exam type created successfully",
+        title: t("Success"),
+        description: t("Exam type created successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -93,13 +95,13 @@ export function useExamTypes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["exam-types"] });
       toast({
-        title: "Success",
-        description: "Exam type updated successfully",
+        title: t("Success"),
+        description: t("Exam type updated successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -118,13 +120,13 @@ export function useExamTypes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["exam-types"] });
       toast({
-        title: "Success",
-        description: "Exam type deleted successfully",
+        title: t("Success"),
+        description: t("Exam type deleted successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

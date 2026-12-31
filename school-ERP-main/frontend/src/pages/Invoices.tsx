@@ -60,8 +60,10 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Invoices() {
+  const { t: translatePage } = useLanguage();
   const { invoices, loading, bulkGenerateInvoices, cancelInvoice, deleteInvoice, deleteAllInvoices, fetchInvoices } = useInvoices();
   const { grades } = useGrades();
   const { currentPeriod } = useAcademicPeriods();
@@ -239,8 +241,8 @@ export default function Invoices() {
       setEditFeeStructureOpen(true);
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to load fee structure",
+        title: translatePage("Error"),
+        description: translatePage("Failed to load fee structure"),
         variant: "destructive",
       });
     }
@@ -249,8 +251,8 @@ export default function Invoices() {
   const handleBulkCancel = async () => {
     if (!groupToCancel || !bulkCancelReason.trim()) {
       toast({
-        title: "Error",
-        description: "Please provide a reason for cancellation",
+        title: translatePage("Error"),
+        description: translatePage("Please provide a reason for cancellation"),
         variant: "destructive",
       });
       return;
@@ -264,7 +266,7 @@ export default function Invoices() {
       }
 
       toast({
-        title: "Success",
+        title: translatePage("Success"),
         description: `Cancelled ${invoiceIds.length} invoice(s) successfully`,
       });
       
@@ -274,8 +276,8 @@ export default function Invoices() {
       fetchInvoices();
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to cancel invoices",
+        title: translatePage("Error"),
+        description: translatePage("Failed to cancel invoices"),
         variant: "destructive",
       });
     }
@@ -289,8 +291,8 @@ export default function Invoices() {
   const confirmCancelInvoice = async () => {
     if (!invoiceToCancel || !cancelReason.trim()) {
       toast({
-        title: "Error",
-        description: "Please provide a reason for cancellation",
+        title: translatePage("Error"),
+        description: translatePage("Please provide a reason for cancellation"),
         variant: "destructive",
       });
       return;
@@ -455,17 +457,19 @@ export default function Invoices() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold tracking-tight">Invoice Management</h1>
-            <p className="text-sm text-muted-foreground">Manage and track learner invoices</p>
+            <h1 className="text-xl font-bold tracking-tight">{translatePage("Invoice Management")}</h1>
+            <p className="text-sm text-muted-foreground">{translatePage("Manage and track learner invoices")}</p>
           </div>
           <div className="flex gap-2">
             <Button variant="destructive" onClick={() => setDeleteAllDialogOpen(true)} disabled={invoices.length === 0}>
               <Trash2 className="mr-2 h-4 w-4" />
-              Delete All Invoices
+
+              {translatePage("Delete All Invoices")}
             </Button>
             <Button onClick={() => setGenerateDialogOpen(true)}>
               <Plus className="mr-2 h-4 w-4" />
-              Generate Invoices
+
+              {translatePage("Generate Invoices")}
             </Button>
           </div>
         </div>
@@ -478,7 +482,7 @@ export default function Invoices() {
                 <Receipt className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Invoices (30d)</p>
+                <p className="text-xs text-muted-foreground">{translatePage("Invoices (30d)")}</p>
                 <p className="text-lg font-bold">{recentInvoicesStats.count}</p>
               </div>
             </CardContent>
@@ -489,7 +493,7 @@ export default function Invoices() {
                 <TrendingUp className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Total Billed</p>
+                <p className="text-xs text-muted-foreground">{translatePage("Total Billed")}</p>
                 <p className="text-sm md:text-base font-bold">{formatCurrency(recentInvoicesStats.totalAmount)}</p>
               </div>
             </CardContent>
@@ -500,7 +504,7 @@ export default function Invoices() {
                 <Wallet className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Collected</p>
+                <p className="text-xs text-muted-foreground">{translatePage("Collected")}</p>
                 <p className="text-sm md:text-base font-bold">{formatCurrency(recentInvoicesStats.totalPaid)}</p>
               </div>
             </CardContent>
@@ -511,7 +515,7 @@ export default function Invoices() {
                 <Clock className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Outstanding</p>
+                <p className="text-xs text-muted-foreground">{translatePage("Outstanding")}</p>
                 <p className="text-sm md:text-base font-bold">{formatCurrency(recentInvoicesStats.totalBalance)}</p>
               </div>
             </CardContent>
@@ -521,13 +525,13 @@ export default function Invoices() {
         {/* Balance Report Card */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Download Balance Report</CardTitle>
+            <CardTitle className="text-base">{translatePage("Download Balance Report")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col sm:flex-row gap-3">
               <Select value={selectedGradeForReport} onValueChange={setSelectedGradeForReport}>
                 <SelectTrigger className="sm:w-[200px]">
-                  <SelectValue placeholder="Select grade" />
+                  <SelectValue placeholder={translatePage("Select grade")} />
                 </SelectTrigger>
                 <SelectContent>
                   {grades.map((grade) => (
@@ -541,12 +545,14 @@ export default function Invoices() {
                 variant="outline"
               >
                 <Download className="mr-2 h-4 w-4" />
-                Download Report
+
+                {translatePage("Download Report")}
               </Button>
             </div>
             {currentPeriod && (
               <p className="text-xs text-muted-foreground mt-2">
-                Report for: {currentPeriod.academic_year} - {currentPeriod.term.replace("_", " ").toUpperCase()}
+
+                {translatePage("Report for:")} {currentPeriod.academic_year} - {currentPeriod.term.replace("_", " ").toUpperCase()}
               </p>
             )}
           </CardContent>
@@ -555,7 +561,7 @@ export default function Invoices() {
         {/* Invoices List */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Invoices</CardTitle>
+            <CardTitle className="text-base">{translatePage("Invoices")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Filters */}
@@ -563,7 +569,7 @@ export default function Invoices() {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search invoices..."
+                  placeholder={translatePage("Search invoices...")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-9"
@@ -571,10 +577,10 @@ export default function Invoices() {
               </div>
               <Select value={gradeFilter} onValueChange={setGradeFilter}>
                 <SelectTrigger className="sm:w-[150px]">
-                  <SelectValue placeholder="Grade" />
+                  <SelectValue placeholder={translatePage("Grade")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Grades</SelectItem>
+                  <SelectItem value="all">{translatePage("All Grades")}</SelectItem>
                   {grades.map((grade) => (
                     <SelectItem key={grade.id} value={grade.id}>{grade.name}</SelectItem>
                   ))}
@@ -582,26 +588,26 @@ export default function Invoices() {
               </Select>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="sm:w-[150px]">
-                  <SelectValue placeholder="Status" />
+                  <SelectValue placeholder={translatePage("Status")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="generated">Generated</SelectItem>
-                  <SelectItem value="partial">Partial</SelectItem>
-                  <SelectItem value="paid">Paid</SelectItem>
-                  <SelectItem value="overdue">Overdue</SelectItem>
-                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                  <SelectItem value="all">{translatePage("All Status")}</SelectItem>
+                  <SelectItem value="generated">{translatePage("Generated")}</SelectItem>
+                  <SelectItem value="partial">{translatePage("Partial")}</SelectItem>
+                  <SelectItem value="paid">{translatePage("Paid")}</SelectItem>
+                  <SelectItem value="overdue">{translatePage("Overdue")}</SelectItem>
+                  <SelectItem value="cancelled">{translatePage("Cancelled")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {/* Invoice Groups */}
             {loading ? (
-              <div className="text-center py-12 text-muted-foreground">Loading invoices...</div>
+              <div className="text-center py-12 text-muted-foreground">{translatePage("Loading invoices...")}</div>
             ) : groupedInvoices.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
                 <FileText className="mx-auto h-12 w-12 mb-3 opacity-40" />
-                <p>No invoices found</p>
+                <p>{translatePage("No invoices found")}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -619,13 +625,13 @@ export default function Invoices() {
                               <div>
                                 <div className="font-medium">{group.grade?.name}</div>
                                 <div className="text-xs text-muted-foreground">
-                                  {group.term?.replace("term_", "Term ")} • {group.academicYear} • {group.invoices.length} invoice(s)
+                                  {group.term?.replace("term_", "Term ")} • {group.academicYear} • {group.invoices.length}  {translatePage("invoice(s)")}
                                 </div>
                               </div>
                             </div>
                             <div className="flex items-center gap-4 text-sm">
                               <div className="hidden sm:block text-right">
-                                <div className="text-muted-foreground text-xs">Balance</div>
+                                <div className="text-muted-foreground text-xs">{translatePage("Balance")}</div>
                                 <div className="font-semibold">{formatCurrency(group.totalBalance)}</div>
                               </div>
                               <div className="flex gap-1">
@@ -636,7 +642,7 @@ export default function Invoices() {
                                     e.stopPropagation();
                                     handleEditFeeStructure(group.feeStructureId, group.gradeId, group.term, group.academicYear);
                                   }}
-                                  title="Edit Fee Structure"
+                                  title={translatePage("Edit Fee Structure")}
                                 >
                                   <Edit className="h-4 w-4" />
                                 </Button>
@@ -648,7 +654,7 @@ export default function Invoices() {
                                     setGroupToCancel(group);
                                     setBulkCancelDialogOpen(true);
                                   }}
-                                  title="Cancel All"
+                                  title={translatePage("Cancel All")}
                                   className="text-destructive hover:text-destructive"
                                 >
                                   <XCircle className="h-4 w-4" />
@@ -661,7 +667,7 @@ export default function Invoices() {
                                     setGroupToDelete(group);
                                     setBulkDeleteDialogOpen(true);
                                   }}
-                                  title="Delete All in Group"
+                                  title={translatePage("Delete All in Group")}
                                   className="text-destructive hover:text-destructive"
                                 >
                                   <Trash2 className="h-4 w-4" />
@@ -675,13 +681,13 @@ export default function Invoices() {
                             <Table>
                               <TableHeader>
                                 <TableRow>
-                                  <TableHead>Invoice #</TableHead>
-                                  <TableHead>Learner</TableHead>
-                                  <TableHead className="text-right">Total</TableHead>
-                                  <TableHead className="text-right">Paid</TableHead>
-                                  <TableHead className="text-right">Balance</TableHead>
-                                  <TableHead>Status</TableHead>
-                                  <TableHead className="text-right">Actions</TableHead>
+                                  <TableHead>{translatePage("Invoice #")}</TableHead>
+                                  <TableHead>{translatePage("Learner")}</TableHead>
+                                  <TableHead className="text-right">{translatePage("Total")}</TableHead>
+                                  <TableHead className="text-right">{translatePage("Paid")}</TableHead>
+                                  <TableHead className="text-right">{translatePage("Balance")}</TableHead>
+                                  <TableHead>{translatePage("Status")}</TableHead>
+                                  <TableHead className="text-right">{translatePage("Actions")}</TableHead>
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
@@ -711,7 +717,7 @@ export default function Invoices() {
                                               size="icon"
                                               className="h-8 w-8"
                                               onClick={() => handleRecordPayment(invoice)}
-                                              title="Record Payment"
+                                              title={translatePage("Record Payment")}
                                             >
                                               <Plus className="h-4 w-4" />
                                             </Button>
@@ -720,7 +726,7 @@ export default function Invoices() {
                                               size="icon"
                                               className="h-8 w-8 text-green-600 hover:text-green-700"
                                               onClick={() => handleMpesaPayment(invoice)}
-                                              title="Pay via M-Pesa"
+                                              title={translatePage("Pay via M-Pesa")}
                                             >
                                               <Smartphone className="h-4 w-4" />
                                             </Button>
@@ -731,7 +737,7 @@ export default function Invoices() {
                                           size="icon"
                                           className="h-8 w-8"
                                           onClick={() => handlePrintInvoice(invoice)}
-                                          title="Print Invoice"
+                                          title={translatePage("Print Invoice")}
                                         >
                                           <Printer className="h-4 w-4" />
                                         </Button>
@@ -741,7 +747,7 @@ export default function Invoices() {
                                             size="icon"
                                             className="h-8 w-8 text-destructive hover:text-destructive"
                                             onClick={() => handleCancelInvoice(invoice)}
-                                            title="Cancel Invoice"
+                                            title={translatePage("Cancel Invoice")}
                                           >
                                             <XCircle className="h-4 w-4" />
                                           </Button>
@@ -751,7 +757,7 @@ export default function Invoices() {
                                           size="icon"
                                           className="h-8 w-8 text-destructive hover:text-destructive"
                                           onClick={() => handleDeleteInvoice(invoice)}
-                                          title="Delete Invoice Permanently"
+                                          title={translatePage("Delete Invoice Permanently")}
                                         >
                                           <Trash2 className="h-4 w-4" />
                                         </Button>
@@ -812,16 +818,17 @@ export default function Invoices() {
       <AlertDialog open={bulkCancelDialogOpen} onOpenChange={setBulkCancelDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Cancel All Invoices</AlertDialogTitle>
+            <AlertDialogTitle>{translatePage("Cancel All Invoices")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Cancel all {groupToCancel?.invoices.length} invoices for {groupToCancel?.grade?.name}? This cannot be undone.
+
+              {translatePage("Cancel all")} {groupToCancel?.invoices.length}  {translatePage("invoices for")} {groupToCancel?.grade?.name}{translatePage("? This cannot be undone.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="py-4">
-            <Label htmlFor="bulk-cancel-reason">Reason</Label>
+            <Label htmlFor="bulk-cancel-reason">{translatePage("Reason")}</Label>
             <Textarea
               id="bulk-cancel-reason"
-              placeholder="Enter reason..."
+              placeholder={translatePage("Enter reason...")}
               value={bulkCancelReason}
               onChange={(e) => setBulkCancelReason(e.target.value)}
               className="mt-2"
@@ -833,10 +840,12 @@ export default function Invoices() {
               setGroupToCancel(null);
               setBulkCancelReason("");
             }}>
-              Keep
+
+              {translatePage("Keep")}
             </AlertDialogCancel>
             <AlertDialogAction onClick={handleBulkCancel} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Cancel All
+
+              {translatePage("Cancel All")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -846,16 +855,17 @@ export default function Invoices() {
       <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Cancel Invoice</AlertDialogTitle>
+            <AlertDialogTitle>{translatePage("Cancel Invoice")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Cancel invoice {invoiceToCancel?.invoice_number}? This cannot be undone.
+
+              {translatePage("Cancel invoice")} {invoiceToCancel?.invoice_number}{translatePage("? This cannot be undone.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="py-4">
-            <Label htmlFor="cancelReason">Reason *</Label>
+            <Label htmlFor="cancelReason">{translatePage("Reason *")}</Label>
             <Textarea
               id="cancelReason"
-              placeholder="Enter reason..."
+              placeholder={translatePage("Enter reason...")}
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               className="mt-2"
@@ -866,13 +876,15 @@ export default function Invoices() {
               setCancelReason("");
               setInvoiceToCancel(null);
             }}>
-              Keep
+
+              {translatePage("Keep")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmCancelInvoice}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Cancel Invoice
+
+              {translatePage("Cancel Invoice")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -882,18 +894,20 @@ export default function Invoices() {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Invoice Permanently</AlertDialogTitle>
+            <AlertDialogTitle>{translatePage("Delete Invoice Permanently")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete invoice <strong>{invoiceToDelete?.invoice_number}</strong> along with all linked payments and line items. This action cannot be undone.
+
+              {translatePage("This will permanently delete invoice")} <strong>{invoiceToDelete?.invoice_number}</strong>  {translatePage("along with all linked payments and line items. This action cannot be undone.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setInvoiceToDelete(null)}>Keep</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setInvoiceToDelete(null)}>{translatePage("Keep")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDeleteInvoice}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete Permanently
+
+              {translatePage("Delete Permanently")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -903,18 +917,20 @@ export default function Invoices() {
       <AlertDialog open={deleteAllDialogOpen} onOpenChange={setDeleteAllDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete ALL Invoices?</AlertDialogTitle>
+            <AlertDialogTitle>{translatePage("Delete ALL Invoices?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete <strong>every invoice</strong> in the system ({invoices.length} total) along with all linked payments and line items. This action is irreversible.
+
+              {translatePage("This will permanently delete")} <strong>{translatePage("every invoice")}</strong>  {translatePage("in the system (")}{invoices.length}  {translatePage("total) along with all linked payments and line items. This action is irreversible.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep</AlertDialogCancel>
+            <AlertDialogCancel>{translatePage("Keep")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDeleteAll}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete All
+
+              {translatePage("Delete All")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -924,18 +940,20 @@ export default function Invoices() {
       <AlertDialog open={bulkDeleteDialogOpen} onOpenChange={setBulkDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete All Invoices in Group?</AlertDialogTitle>
+            <AlertDialogTitle>{translatePage("Delete All Invoices in Group?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Permanently delete all {groupToDelete?.invoices.length} invoice(s) for {groupToDelete?.grade?.name} — {groupToDelete?.term?.replace("term_", "Term ")} {groupToDelete?.academicYear}, including linked payments. This cannot be undone.
+
+              {translatePage("Permanently delete all")} {groupToDelete?.invoices.length}  {translatePage("invoice(s) for")} {groupToDelete?.grade?.name} — {groupToDelete?.term?.replace("term_", "Term ")} {groupToDelete?.academicYear}{translatePage(", including linked payments. This cannot be undone.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setGroupToDelete(null)}>Keep</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setGroupToDelete(null)}>{translatePage("Keep")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmBulkDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete Group
+
+              {translatePage("Delete Group")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

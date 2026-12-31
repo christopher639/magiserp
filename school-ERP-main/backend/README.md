@@ -13,7 +13,7 @@ The API starts at `http://localhost:3001`. Database status is available at `http
 
 Copy `.env.example` to `.env` and set `DATABASE_URL` (or the standard `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` variables). For a local connection to Render PostgreSQL, use the external database URL and set `PGSSL=true`. For services deployed on Render, use the internal database URL.
 
-Configure `FRONTEND_ORIGIN` for the deployed frontend. The server also permits the local Vite origins `http://localhost:8080` and `http://localhost:5173`; `FRONTEND_ORIGINS` may be used as a comma-separated override for additional trusted origins.
+The deployed frontend origin `https://magis-bnfg.onrender.com` and the local Vite origins `http://localhost:8080`, `http://localhost:5173`, and `http://localhost:4173` are allowed by default. Configure `FRONTEND_ORIGIN` for a different deployed frontend, or use `FRONTEND_ORIGINS` as a comma-separated list to allow additional exact origins.
 
 ## Migrations
 

@@ -20,8 +20,10 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function OfflineStorageManager() {
+  const { t } = useLanguage();
   const {
     isOnline,
     syncStatus,
@@ -70,7 +72,7 @@ export function OfflineStorageManager() {
   };
 
   const handleClear = async () => {
-    if (confirm('Are you sure you want to clear all cached data? You will need to sync again to use offline features.')) {
+    if (confirm(t("Are you sure you want to clear all cached data? You will need to sync again to use offline features."))) {
       await clearAllData();
       await loadCounts();
     }
@@ -85,15 +87,15 @@ export function OfflineStorageManager() {
   };
 
   const dataItems = [
-    { icon: Users, label: 'Learners', count: counts.learners },
-    { icon: GraduationCap, label: 'Grades', count: counts.grades },
-    { icon: GraduationCap, label: 'Streams', count: counts.streams },
-    { icon: DollarSign, label: 'Fee Payments', count: counts.payments },
-    { icon: DollarSign, label: 'Fee Balances', count: counts.balances },
-    { icon: Users, label: 'Teachers', count: counts.teachers },
-    { icon: FileText, label: 'Performance', count: counts.performance },
-    { icon: Users, label: 'Alumni', count: counts.alumni },
-    { icon: Database, label: 'Cached Queries', count: counts.queryCache },
+    { icon: Users, label: t("Learners"), count: counts.learners },
+    { icon: GraduationCap, label: t("Grades"), count: counts.grades },
+    { icon: GraduationCap, label: t("Streams"), count: counts.streams },
+    { icon: DollarSign, label: t("Fee Payments"), count: counts.payments },
+    { icon: DollarSign, label: t("Fee Balances"), count: counts.balances },
+    { icon: Users, label: t("Teachers"), count: counts.teachers },
+    { icon: FileText, label: t("Performance"), count: counts.performance },
+    { icon: Users, label: t("Alumni"), count: counts.alumni },
+    { icon: Database, label: t("Cached Queries"), count: counts.queryCache },
   ];
 
   return (
@@ -103,9 +105,10 @@ export function OfflineStorageManager() {
           <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent px-5 py-4 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">
-                <h2 className="text-lg font-semibold tracking-tight">Offline Data Control Center</h2>
+                <h2 className="text-lg font-semibold tracking-tight">{t("Offline Data Control Center")}</h2>
                 <p className="text-sm text-muted-foreground">
-                  Cache records for offline use and auto-sync queued changes once internet is back.
+
+                  {t("Cache records for offline use and auto-sync queued changes once internet is back.")}
                 </p>
               </div>
               <Badge variant={isOnline ? "default" : "secondary"} className="gap-1">
@@ -116,21 +119,21 @@ export function OfflineStorageManager() {
           </div>
           <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4 sm:p-6">
             <div className="rounded-lg border bg-card p-3">
-              <p className="text-xs text-muted-foreground">Last full data sync</p>
+              <p className="text-xs text-muted-foreground">{t("Last full data sync")}</p>
               <p className="mt-1 text-sm font-medium">
                 {syncStatus.lastSync ? syncStatus.lastSync.toLocaleString() : "Not synced yet"}
               </p>
             </div>
             <div className="rounded-lg border bg-card p-3">
-              <p className="text-xs text-muted-foreground">Pending write queue</p>
-              <p className="mt-1 text-sm font-medium">{syncStatus.queue.pending} pending</p>
+              <p className="text-xs text-muted-foreground">{t("Pending write queue")}</p>
+              <p className="mt-1 text-sm font-medium">{syncStatus.queue.pending}  {t("pending")}</p>
             </div>
             <div className="rounded-lg border bg-card p-3">
-              <p className="text-xs text-muted-foreground">Failed retries</p>
-              <p className="mt-1 text-sm font-medium">{syncStatus.queue.failed} failed</p>
+              <p className="text-xs text-muted-foreground">{t("Failed retries")}</p>
+              <p className="mt-1 text-sm font-medium">{syncStatus.queue.failed}  {t("failed")}</p>
             </div>
             <div className="rounded-lg border bg-card p-3">
-              <p className="text-xs text-muted-foreground">Cached storage usage</p>
+              <p className="text-xs text-muted-foreground">{t("Cached storage usage")}</p>
               <p className="mt-1 text-sm font-medium">
                 {formatBytes(syncStatus.storageUsage.usage)} / {formatBytes(syncStatus.storageUsage.quota)}
               </p>
@@ -143,10 +146,12 @@ export function OfflineStorageManager() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Database className="h-5 w-5" />
-            Sync & Queue Actions
+
+            {t("Sync & Queue Actions")}
           </CardTitle>
           <CardDescription>
-            Use queue sync to upload offline writes first, then refresh local cache from the server.
+
+            {t("Use queue sync to upload offline writes first, then refresh local cache from the server.")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -154,7 +159,7 @@ export function OfflineStorageManager() {
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-2">
                 <HardDrive className="h-4 w-4 text-muted-foreground" />
-                <span className="font-medium">Storage Used</span>
+                <span className="font-medium">{t("Storage Used")}</span>
               </div>
               <span className="text-muted-foreground">
                 {syncStatus.storageUsage.percentage.toFixed(1)}%
@@ -185,7 +190,8 @@ export function OfflineStorageManager() {
               disabled={syncStatus.syncing || syncStatus.queueSyncing}
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              Clear Cache
+
+              {t("Clear Cache")}
             </Button>
           </div>
         </CardContent>
@@ -194,9 +200,10 @@ export function OfflineStorageManager() {
       {/* Cached Data Overview */}
       <Card>
         <CardHeader>
-          <CardTitle>Cached Data</CardTitle>
+          <CardTitle>{t("Cached Data")}</CardTitle>
           <CardDescription>
-            Records stored locally for offline access
+
+            {t("Records stored locally for offline access")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -219,24 +226,26 @@ export function OfflineStorageManager() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Cached Tables (System-wide)</CardTitle>
+          <CardTitle>{t("Cached Tables (System-wide)")}</CardTitle>
           <CardDescription>
-            Any table queried while online is cached and available offline.
+
+            {t("Any table queried while online is cached and available offline.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {tableStats.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No table cache yet. Open modules while online to build cache.</p>
+            <p className="text-sm text-muted-foreground">{t("No table cache yet. Open modules while online to build cache.")}</p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {tableStats.slice(0, 18).map((item) => (
                 <div key={item.table} className="rounded-lg border p-3">
                   <p className="text-sm font-medium">{item.table}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {item.rows} rows from {item.queries} cached quer{item.queries === 1 ? "y" : "ies"}
+                    {item.rows}  {t("rows from")} {item.queries}  {t("cached quer")}{item.queries === 1 ? "y" : "ies"}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Updated {new Date(item.lastUpdated).toLocaleString()}
+
+                    {t("Updated")} {new Date(item.lastUpdated).toLocaleString()}
                   </p>
                 </div>
               ))}
@@ -248,7 +257,7 @@ export function OfflineStorageManager() {
       <Alert variant={syncStatus.queue.failed > 0 ? "destructive" : "default"}>
         {syncStatus.queue.failed > 0 ? <AlertTriangle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
         <AlertDescription>
-          <strong>Offline Mode:</strong> Mutations attempted while offline are queued locally and retried automatically when internet returns.
+          <strong>{t("Offline Mode:")}</strong>  {t("Mutations attempted while offline are queued locally and retried automatically when internet returns.")}
           {syncStatus.queue.failed > 0
             ? ` ${syncStatus.queue.failed} queued request(s) still need attention.`
             : " Queue is healthy."}

@@ -49,7 +49,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useLanguage } from "@/contexts/LanguageContext";
 const LearningAreas = () => {
+  const { t: translatePage } = useLanguage();
   const { toast } = useToast();
   const { learningAreas, loading, addLearningArea, updateLearningArea, deleteLearningArea } = useLearningAreas();
   const { teachers } = useTeachers();
@@ -120,8 +122,8 @@ const LearningAreas = () => {
   const handleAdd = async () => {
     if (!formData.name || !formData.code) {
       toast({
-        title: "Error",
-        description: "Name and code are required",
+        title: translatePage("Error"),
+        description: translatePage("Name and code are required"),
         variant: "destructive",
       });
       return;
@@ -152,7 +154,7 @@ const LearningAreas = () => {
 
         if (assignError) {
           toast({
-            title: "Warning",
+            title: translatePage("Warning"),
             description: `Learning area created, but teacher assignments failed: ${assignError.message}`,
             variant: "destructive",
           });
@@ -186,8 +188,8 @@ const LearningAreas = () => {
   const handleUpdate = async () => {
     if (!editData?.name || !editData?.code) {
       toast({
-        title: "Error",
-        description: "Name and code are required",
+        title: translatePage("Error"),
+        description: translatePage("Name and code are required"),
         variant: "destructive",
       });
       return;
@@ -220,7 +222,7 @@ const LearningAreas = () => {
 
         if (assignError) {
           toast({
-            title: "Warning",
+            title: translatePage("Warning"),
             description: `Learning area updated, but teacher assignments failed: ${assignError.message}`,
             variant: "destructive",
           });
@@ -251,7 +253,7 @@ const LearningAreas = () => {
       <div className="space-y-6">
         <div>
           <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight">Learning Areas</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">{translatePage("Learning Areas")}</h1>
           </div>
         </div>
 
@@ -263,7 +265,7 @@ const LearningAreas = () => {
               <div className="relative w-full lg:max-w-sm">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search by name or code..."
+                  placeholder={translatePage("Search by name or code...")}
                   className="pl-9"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -272,7 +274,8 @@ const LearningAreas = () => {
 
               <Button onClick={() => setIsAddDialogOpen(true)} className="w-full lg:w-auto">
                 <Plus className="mr-2 h-4 w-4" />
-                Add Learning Area
+
+                {translatePage("Add Learning Area")}
               </Button>
             </div>
 
@@ -294,7 +297,8 @@ const LearningAreas = () => {
                   {!searchQuery && (
                     <Button size="sm" className="mt-4" onClick={() => setIsAddDialogOpen(true)}>
                       <Plus className="mr-1 h-4 w-4" />
-                      Add First Learning Area
+
+                      {translatePage("Add First Learning Area")}
                     </Button>
                   )}
                 </div>
@@ -305,10 +309,10 @@ const LearningAreas = () => {
                       <TableHeader>
                         <TableRow>
                           <TableHead className="w-10">#</TableHead>
-                          <TableHead>Code</TableHead>
-                          <TableHead>Name</TableHead>
-                          <TableHead>Assigned Teachers</TableHead>
-                          <TableHead className="hidden lg:table-cell">Description</TableHead>
+                          <TableHead>{translatePage("Code")}</TableHead>
+                          <TableHead>{translatePage("Name")}</TableHead>
+                          <TableHead>{translatePage("Assigned Teachers")}</TableHead>
+                          <TableHead className="hidden lg:table-cell">{translatePage("Description")}</TableHead>
                           <TableHead className="w-10" />
                         </TableRow>
                       </TableHeader>
@@ -342,7 +346,8 @@ const LearningAreas = () => {
                                   </div>
                                 ) : (
                                   <Badge variant="outline" className="text-xs text-muted-foreground">
-                                    Unassigned
+
+                                    {translatePage("Unassigned")}
                                   </Badge>
                                 )}
                               </TableCell>
@@ -355,11 +360,13 @@ const LearningAreas = () => {
                                 <div className="flex items-center gap-2">
                                   <Button variant="outline" size="sm" onClick={() => handleEdit(area)}>
                                     <Pencil className="mr-1.5 h-3.5 w-3.5" />
-                                    Edit
+
+                                    {translatePage("Edit")}
                                   </Button>
                                   <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => setDeleteConfirmId(area.id)}>
                                     <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-                                    Delete
+
+                                    {translatePage("Delete")}
                                   </Button>
                                 </div>
                               </TableCell>
@@ -390,11 +397,13 @@ const LearningAreas = () => {
                             <div className="flex shrink-0 items-center gap-1">
                               <Button variant="outline" size="sm" onClick={() => handleEdit(area)}>
                                 <Pencil className="mr-1 h-3.5 w-3.5" />
-                                Edit
+
+                                {translatePage("Edit")}
                               </Button>
                               <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => setDeleteConfirmId(area.id)}>
                                 <Trash2 className="mr-1 h-3.5 w-3.5" />
-                                Delete
+
+                                {translatePage("Delete")}
                               </Button>
                             </div>
                           </div>
@@ -407,7 +416,8 @@ const LearningAreas = () => {
                               ))
                             ) : (
                               <Badge variant="outline" className="text-[10px] text-muted-foreground">
-                                Unassigned
+
+                                {translatePage("Unassigned")}
                               </Badge>
                             )}
                           </div>
@@ -426,37 +436,38 @@ const LearningAreas = () => {
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
         <DialogContent className="w-[95vw] max-w-lg border-border p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-foreground">Add Learning Area</DialogTitle>
+            <DialogTitle className="text-foreground">{translatePage("Add Learning Area")}</DialogTitle>
             <DialogDescription>
-              Create a new learning area for tracking student performance
+
+              {translatePage("Create a new learning area for tracking student performance")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2 sm:py-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div className="space-y-2">
-                <Label htmlFor="name" className="text-sm">Name *</Label>
+                <Label htmlFor="name" className="text-sm">{translatePage("Name *")}</Label>
                 <Input
                   id="name"
-                  placeholder="e.g. Mathematics"
+                  placeholder={translatePage("e.g. Mathematics")}
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="code" className="text-sm">Code *</Label>
+                <Label htmlFor="code" className="text-sm">{translatePage("Code *")}</Label>
                 <Input
                   id="code"
-                  placeholder="e.g. MATH"
+                  placeholder={translatePage("e.g. MATH")}
                   value={formData.code}
                   onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="description" className="text-sm">Description</Label>
+              <Label htmlFor="description" className="text-sm">{translatePage("Description")}</Label>
               <Textarea
                 id="description"
-                placeholder="Brief description of this learning area"
+                placeholder={translatePage("Brief description of this learning area")}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               />
@@ -472,11 +483,13 @@ const LearningAreas = () => {
           </div>
           <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => { resetForm(); setIsAddDialogOpen(false); }} className="w-full sm:w-auto">
-              Cancel
+
+              {translatePage("Cancel")}
             </Button>
             <Button onClick={handleAdd} disabled={formLoading} className="w-full sm:w-auto">
               {formLoading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Add Learning Area
+
+              {translatePage("Add Learning Area")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -486,16 +499,17 @@ const LearningAreas = () => {
       <Dialog open={isEditDialogOpen} onOpenChange={(open) => { setIsEditDialogOpen(open); if (!open) setEditData(null); }}>
         <DialogContent className="w-[95vw] max-w-lg border-border p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-foreground">Edit Learning Area</DialogTitle>
+            <DialogTitle className="text-foreground">{translatePage("Edit Learning Area")}</DialogTitle>
             <DialogDescription>
-              Update the learning area details
+
+              {translatePage("Update the learning area details")}
             </DialogDescription>
           </DialogHeader>
           {editData && (
             <div className="space-y-4 py-2 sm:py-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="edit-name" className="text-sm">Name *</Label>
+                  <Label htmlFor="edit-name" className="text-sm">{translatePage("Name *")}</Label>
                   <Input
                     id="edit-name"
                     value={editData.name}
@@ -503,7 +517,7 @@ const LearningAreas = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="edit-code" className="text-sm">Code *</Label>
+                  <Label htmlFor="edit-code" className="text-sm">{translatePage("Code *")}</Label>
                   <Input
                     id="edit-code"
                     value={editData.code}
@@ -512,7 +526,7 @@ const LearningAreas = () => {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit-description" className="text-sm">Description</Label>
+                <Label htmlFor="edit-description" className="text-sm">{translatePage("Description")}</Label>
                 <Textarea
                   id="edit-description"
                   value={editData.description}
@@ -531,11 +545,13 @@ const LearningAreas = () => {
           )}
           <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => { setIsEditDialogOpen(false); setEditData(null); }} className="w-full sm:w-auto">
-              Cancel
+
+              {translatePage("Cancel")}
             </Button>
             <Button onClick={handleUpdate} disabled={formLoading} className="w-full sm:w-auto">
               {formLoading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Save Changes
+
+              {translatePage("Save Changes")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -545,13 +561,14 @@ const LearningAreas = () => {
       <AlertDialog open={!!deleteConfirmId} onOpenChange={() => setDeleteConfirmId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Learning Area?</AlertDialogTitle>
+            <AlertDialogTitle>{translatePage("Delete Learning Area?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the learning area and may affect existing performance records.
+
+              {translatePage("This action cannot be undone. This will permanently delete the learning area and may affect existing performance records.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{translatePage("Cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
               {formLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Delete"}
             </AlertDialogAction>

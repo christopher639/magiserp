@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function useFeePayments() {
+  const { t } = useLanguage();
   const [payments, setPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -27,7 +29,7 @@ export function useFeePayments() {
       setPayments(data || []);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -51,15 +53,15 @@ export function useFeePayments() {
       if (error) throw error;
       
       toast({
-        title: "Success",
-        description: "Payment recorded successfully",
+        title: t("Success"),
+        description: t("Payment recorded successfully"),
       });
       
       fetchPayments();
       return data;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

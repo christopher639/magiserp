@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface AdmissionNumberSettings {
   id: string;
@@ -10,6 +11,7 @@ interface AdmissionNumberSettings {
 }
 
 export function useAdmissionNumberSettings() {
+  const { t } = useLanguage();
   const [settings, setSettings] = useState<AdmissionNumberSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -27,7 +29,7 @@ export function useAdmissionNumberSettings() {
       setSettings(data);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -48,15 +50,15 @@ export function useAdmissionNumberSettings() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Admission number settings updated successfully",
+        title: t("Success"),
+        description: t("Admission number settings updated successfully"),
       });
 
       await fetchSettings();
       return true;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

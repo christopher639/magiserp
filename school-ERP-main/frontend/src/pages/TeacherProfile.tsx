@@ -42,6 +42,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface AssignedLearningArea {
   id: string;
@@ -51,6 +52,7 @@ interface AssignedLearningArea {
 }
 
 const TeacherProfile = () => {
+  const { t: translatePage } = useLanguage();
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -91,7 +93,7 @@ const TeacherProfile = () => {
       setTeacher(data);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -183,13 +185,13 @@ const TeacherProfile = () => {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Teacher deleted successfully",
+        title: translatePage("Success"),
+        description: translatePage("Teacher deleted successfully"),
       });
       navigate("/teachers");
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -214,9 +216,10 @@ const TeacherProfile = () => {
     return (
       <DashboardLayout>
         <div className="text-center py-12">
-          <p className="text-muted-foreground">Teacher not found</p>
+          <p className="text-muted-foreground">{translatePage("Teacher not found")}</p>
           <Button onClick={() => navigate("/teachers")} className="mt-4">
-            Back to Teachers
+
+            {translatePage("Back to Teachers")}
           </Button>
         </div>
       </DashboardLayout>
@@ -239,14 +242,16 @@ const TeacherProfile = () => {
             className="text-muted-foreground hover:text-foreground -ml-2"
           >
             <ArrowLeft className="h-4 w-4 mr-1.5" />
-            All teachers
+
+            {translatePage("All teachers")}
           </Button>
 
           {(isAdmin || isOwnProfile) && (
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={() => setEditDialogOpen(true)}>
                 <Edit className="h-3.5 w-3.5 mr-1.5" />
-                Edit
+
+                {translatePage("Edit")}
               </Button>
               {isAdmin && (
                 <Button
@@ -256,7 +261,8 @@ const TeacherProfile = () => {
                   className="text-destructive hover:text-destructive hover:bg-destructive/10"
                 >
                   <Trash2 className="h-3.5 w-3.5 mr-1.5" />
-                  Delete
+
+                  {translatePage("Delete")}
                 </Button>
               )}
             </div>
@@ -298,7 +304,8 @@ const TeacherProfile = () => {
 
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-white/70 mb-2">
-                  Faculty Profile
+
+                  {translatePage("Faculty Profile")}
                 </p>
                 <h1 className="font-serif text-3xl md:text-5xl font-bold text-white leading-tight">
                   {teacher.first_name} <span className="text-primary-foreground/90">{teacher.last_name}</span>
@@ -311,12 +318,13 @@ const TeacherProfile = () => {
                   )}
                   {teacher.employee_number && (
                     <span className="text-xs text-white/70 font-mono">
-                      EMP · {teacher.employee_number}
+
+                      {translatePage("EMP ·")} {teacher.employee_number}
                     </span>
                   )}
                   {yearsOfService !== null && (
                     <span className="text-xs text-white/70">
-                      · {yearsOfService} {yearsOfService === 1 ? "year" : "years"} of service
+                      · {yearsOfService} {yearsOfService === 1 ? "year" : "years"}  {translatePage("of service")}
                     </span>
                   )}
                 </div>
@@ -332,13 +340,14 @@ const TeacherProfile = () => {
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-3 flex items-center gap-2">
                 <span className="h-px w-6 bg-primary" />
-                Contact
+
+                {translatePage("Contact")}
               </p>
               <dl className="space-y-3">
                 <div className="flex items-start gap-3">
                   <Mail className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                   <div className="min-w-0">
-                    <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Email</dt>
+                    <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{translatePage("Email")}</dt>
                     <dd className="text-sm font-medium text-foreground truncate">{teacher.email}</dd>
                   </div>
                 </div>
@@ -346,7 +355,7 @@ const TeacherProfile = () => {
                   <div className="flex items-start gap-3">
                     <Phone className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                     <div>
-                      <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Phone</dt>
+                      <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{translatePage("Phone")}</dt>
                       <dd className="text-sm font-medium text-foreground">{teacher.phone}</dd>
                     </div>
                   </div>
@@ -355,7 +364,7 @@ const TeacherProfile = () => {
                   <div className="flex items-start gap-3">
                     <IdCard className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                     <div>
-                      <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">National ID</dt>
+                      <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{translatePage("National ID")}</dt>
                       <dd className="text-sm font-medium text-foreground font-mono">{teacher.id_number}</dd>
                     </div>
                   </div>
@@ -366,14 +375,15 @@ const TeacherProfile = () => {
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-3 flex items-center gap-2">
                 <span className="h-px w-6 bg-primary" />
-                Employment
+
+                {translatePage("Employment")}
               </p>
               <dl className="space-y-3">
                 {teacher.employee_number && (
                   <div className="flex items-start gap-3">
                     <CreditCard className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                     <div>
-                      <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Employee No.</dt>
+                      <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{translatePage("Employee No.")}</dt>
                       <dd className="text-sm font-medium text-foreground font-mono">{teacher.employee_number}</dd>
                     </div>
                   </div>
@@ -382,7 +392,7 @@ const TeacherProfile = () => {
                   <div className="flex items-start gap-3">
                     <Calendar className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                     <div>
-                      <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Hired</dt>
+                      <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{translatePage("Hired")}</dt>
                       <dd className="text-sm font-medium text-foreground">
                         {new Date(teacher.hired_date).toLocaleDateString("en-US", {
                           year: "numeric",
@@ -397,7 +407,7 @@ const TeacherProfile = () => {
                   <div className="flex items-start gap-3">
                     <BookOpen className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                     <div>
-                      <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Specialization</dt>
+                      <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{translatePage("Specialization")}</dt>
                       <dd className="text-sm font-medium text-foreground">{teacher.specialization}</dd>
                     </div>
                   </div>
@@ -410,7 +420,8 @@ const TeacherProfile = () => {
           <div className="rounded-lg border border-border bg-gradient-to-br from-card to-muted/30 p-6 flex flex-col">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-4 flex items-center gap-2">
               <span className="h-px w-6 bg-primary" />
-              At a glance
+
+              {translatePage("At a glance")}
             </p>
             <div className="space-y-5 flex-1">
               <div>
@@ -418,7 +429,8 @@ const TeacherProfile = () => {
                   {assignedLearningAreas.length}
                 </p>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground mt-1">
-                  Learning areas assigned
+
+                  {translatePage("Learning areas assigned")}
                 </p>
               </div>
               {yearsOfService !== null && (
@@ -427,17 +439,20 @@ const TeacherProfile = () => {
                     {yearsOfService}
                   </p>
                   <p className="text-[11px] uppercase tracking-wider text-muted-foreground mt-1">
-                    Years of service
+
+                    {translatePage("Years of service")}
                   </p>
                 </div>
               )}
               {isAdmin && teacher.salary && (
                 <div className="pt-4 border-t border-border">
                   <p className="font-serif text-2xl font-bold text-foreground leading-none">
-                    KES {Number(teacher.salary).toLocaleString()}
+
+                    {translatePage("KES")} {Number(teacher.salary).toLocaleString()}
                   </p>
                   <p className="text-[11px] uppercase tracking-wider text-muted-foreground mt-1">
-                    Monthly salary
+
+                    {translatePage("Monthly salary")}
                   </p>
                 </div>
               )}
@@ -451,7 +466,8 @@ const TeacherProfile = () => {
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-semibold flex items-center gap-2">
                 <GraduationCap className="h-4 w-4" />
-                Assigned Learning Areas
+
+                {translatePage("Assigned Learning Areas")}
               </h2>
               {currentYear && (
                 <Badge variant="outline" className="text-xs font-normal">
@@ -463,7 +479,7 @@ const TeacherProfile = () => {
               <div className="relative w-full sm:w-64">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input
-                  placeholder="Search learning areas..."
+                  placeholder={translatePage("Search learning areas...")}
                   value={learningAreaSearch}
                   onChange={(e) => setLearningAreaSearch(e.target.value)}
                   className="pl-8 h-8 text-xs"
@@ -489,7 +505,7 @@ const TeacherProfile = () => {
               <CardContent className="py-8">
                 <div className="text-center">
                   <BookOpen className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                  <p className="text-muted-foreground text-xs">No learning areas assigned to this teacher.</p>
+                  <p className="text-muted-foreground text-xs">{translatePage("No learning areas assigned to this teacher.")}</p>
                 </div>
               </CardContent>
             </Card>
@@ -507,7 +523,7 @@ const TeacherProfile = () => {
                     <CardContent className="py-8">
                       <div className="text-center">
                         <Search className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                        <p className="text-muted-foreground text-xs">No learning areas match your search.</p>
+                        <p className="text-muted-foreground text-xs">{translatePage("No learning areas match your search.")}</p>
                       </div>
                     </CardContent>
                   </Card>
@@ -529,9 +545,9 @@ const TeacherProfile = () => {
                     <TableHeader>
                       <TableRow className="bg-muted/50">
                         <TableHead className="w-8 py-1.5 px-2 text-[11px] font-medium">#</TableHead>
-                        <TableHead className="py-1.5 px-2 text-[11px] font-medium">Code</TableHead>
-                        <TableHead className="py-1.5 px-2 text-[11px] font-medium">Learning Area</TableHead>
-                        <TableHead className="py-1.5 px-2 text-[11px] font-medium">Grades</TableHead>
+                        <TableHead className="py-1.5 px-2 text-[11px] font-medium">{translatePage("Code")}</TableHead>
+                        <TableHead className="py-1.5 px-2 text-[11px] font-medium">{translatePage("Learning Area")}</TableHead>
+                        <TableHead className="py-1.5 px-2 text-[11px] font-medium">{translatePage("Grades")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -550,7 +566,7 @@ const TeacherProfile = () => {
                           <TableCell className="py-1 px-2">
                             <div className="flex flex-wrap gap-1">
                               {la.grades.length === 0 ? (
-                                <span className="text-[10px] text-muted-foreground italic">No grades</span>
+                                <span className="text-[10px] text-muted-foreground italic">{translatePage("No grades")}</span>
                               ) : (
                                 la.grades.map((grade: any) => (
                                   <Badge key={grade.id} variant="outline" className="text-[10px] px-1.5 py-0">
@@ -599,14 +615,14 @@ const TeacherProfile = () => {
         <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+              <AlertDialogTitle>{translatePage("Are you sure?")}</AlertDialogTitle>
               <AlertDialogDescription>
-                This will permanently delete the teacher profile for {teacher.first_name} {teacher.last_name}. 
-                This action cannot be undone.
+
+                {translatePage("This will permanently delete the teacher profile for")} {teacher.first_name} {teacher.last_name}{translatePage(". \n                This action cannot be undone.")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{translatePage("Cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleDelete}
                 disabled={deleting}

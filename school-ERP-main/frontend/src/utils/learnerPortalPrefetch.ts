@@ -1,6 +1,11 @@
 import { azureApi } from "@/integrations/azure/client";
 import { LEARNER_SESSION_KEY } from "@/constants/sessionKeys";
 import { preloadLearnerDashboard } from "@/utils/learnerPreload";
+import { translate } from "@/i18n/translations";
+const utilityT = (text: string) =>
+  typeof window !== "undefined" && localStorage.getItem("preferred_language") === "ar"
+    ? translate(text, "ar")
+    : text;
 
 /**
  * Warms the data a learner-portal page needs BEFORE it is opened, so every page
@@ -49,7 +54,7 @@ export async function fetchLearnerFeesData(learnerId: string): Promise<RawFeesPa
   const sessionToken = localStorage.getItem(LEARNER_SESSION_KEY);
 
   if (!sessionToken) {
-    throw new Error("Your session has expired. Please sign in again to view your fee statement.");
+    throw new Error(utilityT("Your session has expired. Please sign in again to view your fee statement."));
   }
 
   const [invoicesRes, transactionsRes, paymentsRes, discountRes, summaryRes, statementRes] =
@@ -85,7 +90,7 @@ export async function fetchLearnerFeesData(learnerId: string): Promise<RawFeesPa
   ].find(Boolean);
 
   if (requestError) {
-    throw new Error(requestError.message || "Unable to load the fee statement.");
+    throw new Error(requestError.message || utilityT("Unable to load the fee statement."));
   }
 
   const summary = Array.isArray(summaryRes?.data) ? summaryRes.data[0] : summaryRes?.data;
@@ -117,7 +122,7 @@ export function clearFeesPrefetch(learnerId?: string | null) {
 /** Prefetch everything a given learner-portal route needs before navigation. */
 export async function prefetchLearnerRoute(url: string, learnerId?: string | null): Promise<void> {
   if (url.startsWith("/learner-portal/fees")) {
-    if (!learnerId) throw new Error("Learner information is not available yet.");
+    if (!learnerId) throw new Error(utilityT("Learner information is not available yet."));
     const data = await fetchLearnerFeesData(learnerId);
     writeCache(feesKey(learnerId), data);
     return;

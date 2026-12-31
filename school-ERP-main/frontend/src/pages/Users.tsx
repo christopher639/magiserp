@@ -46,6 +46,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useVisitorAccess } from "@/hooks/useVisitorAccess";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
 
@@ -83,6 +84,7 @@ interface UserProfile {
 }
 
 const Users = () => {
+  const { t: translatePage } = useLanguage();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [pendingUsers, setPendingUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -210,7 +212,7 @@ const Users = () => {
       */
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message || "Failed to load users",
         variant: "destructive",
       });
@@ -278,14 +280,14 @@ const Users = () => {
       if (error) throw error;
 
       toast({
-        title: "Success",
+        title: translatePage("Success"),
         description: `User role updated to ${newRole}`,
       });
 
       fetchUsers();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -340,14 +342,14 @@ const Users = () => {
       }
 
       toast({
-        title: "User Activated",
+        title: translatePage("User Activated"),
         description: `User has been activated with ${role} role`,
       });
 
       fetchUsers();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message || "Failed to activate user",
         variant: "destructive",
       });
@@ -368,14 +370,14 @@ const Users = () => {
       if (error) throw error;
 
       toast({
-        title: "User Denied",
-        description: "User access has been denied",
+        title: translatePage("User Denied"),
+        description: translatePage("User access has been denied"),
       });
 
       fetchUsers();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message || "Failed to deny user",
         variant: "destructive",
       });
@@ -411,8 +413,8 @@ const Users = () => {
       }
 
       toast({
-        title: "Success",
-        description: "User deleted successfully",
+        title: translatePage("Success"),
+        description: translatePage("User deleted successfully"),
       });
 
       setDeleteDialogOpen(false);
@@ -420,7 +422,7 @@ const Users = () => {
       fetchUsers();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message || "Failed to delete user",
         variant: "destructive",
       });
@@ -446,14 +448,14 @@ const Users = () => {
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead className="w-10 py-2 text-xs">Photo</TableHead>
-            <TableHead className="py-2 text-xs">Name</TableHead>
-            <TableHead className="py-2 text-xs hidden md:table-cell">Email</TableHead>
-            <TableHead className="py-2 text-xs hidden lg:table-cell">Phone</TableHead>
+            <TableHead className="w-10 py-2 text-xs">{translatePage("Photo")}</TableHead>
+            <TableHead className="py-2 text-xs">{translatePage("Name")}</TableHead>
+            <TableHead className="py-2 text-xs hidden md:table-cell">{translatePage("Email")}</TableHead>
+            <TableHead className="py-2 text-xs hidden lg:table-cell">{translatePage("Phone")}</TableHead>
             <TableHead className="py-2 text-xs">{showActivation ? "Status" : "Role"}</TableHead>
-            <TableHead className="py-2 text-xs hidden lg:table-cell">Joined</TableHead>
+            <TableHead className="py-2 text-xs hidden lg:table-cell">{translatePage("Joined")}</TableHead>
             <TableHead className="py-2 text-xs">{showActivation ? "Assign Role" : "Change Role"}</TableHead>
-            <TableHead className="w-12 py-2 text-xs">Actions</TableHead>
+            <TableHead className="w-12 py-2 text-xs">{translatePage("Actions")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -474,7 +476,8 @@ const Users = () => {
                 {showActivation ? (
                   <Badge variant="outline" className="gap-1 text-amber-600 border-amber-300 text-xs">
                     <Clock className="h-3 w-3" />
-                    Pending
+
+                    {translatePage("Pending")}
                   </Badge>
                 ) : (
                   <Badge
@@ -498,15 +501,15 @@ const Users = () => {
                 {showActivation ? (
                   <Select onValueChange={(value) => activateUser(user.id, value as AppRole)} disabled={isVisitor || isFinance}>
                     <SelectTrigger className="w-28 h-8 text-xs">
-                      <SelectValue placeholder="Select role" />
+                      <SelectValue placeholder={translatePage("Select role")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="admin">Admin</SelectItem>
-                      <SelectItem value="teacher">Teacher</SelectItem>
-                      <SelectItem value="finance">Finance</SelectItem>
-                      <SelectItem value="parent">Parent</SelectItem>
-                      <SelectItem value="learner">Learner</SelectItem>
-                      <SelectItem value="developer">Developer</SelectItem>
+                      <SelectItem value="admin">{translatePage("Admin")}</SelectItem>
+                      <SelectItem value="teacher">{translatePage("Teacher")}</SelectItem>
+                      <SelectItem value="finance">{translatePage("Finance")}</SelectItem>
+                      <SelectItem value="parent">{translatePage("Parent")}</SelectItem>
+                      <SelectItem value="learner">{translatePage("Learner")}</SelectItem>
+                      <SelectItem value="developer">{translatePage("Developer")}</SelectItem>
                     </SelectContent>
                   </Select>
                 ) : (
@@ -519,12 +522,12 @@ const Users = () => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="admin">Admin</SelectItem>
-                      <SelectItem value="teacher">Teacher</SelectItem>
-                      <SelectItem value="finance">Finance</SelectItem>
-                      <SelectItem value="parent">Parent</SelectItem>
-                      <SelectItem value="learner">Learner</SelectItem>
-                      <SelectItem value="developer">Developer</SelectItem>
+                      <SelectItem value="admin">{translatePage("Admin")}</SelectItem>
+                      <SelectItem value="teacher">{translatePage("Teacher")}</SelectItem>
+                      <SelectItem value="finance">{translatePage("Finance")}</SelectItem>
+                      <SelectItem value="parent">{translatePage("Parent")}</SelectItem>
+                      <SelectItem value="learner">{translatePage("Learner")}</SelectItem>
+                      <SelectItem value="developer">{translatePage("Developer")}</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -558,7 +561,8 @@ const Users = () => {
                         }}
                       >
                         <Edit className="h-4 w-4 mr-2" />
-                        Edit
+
+                        {translatePage("Edit")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         disabled={isVisitor || isFinance}
@@ -571,7 +575,8 @@ const Users = () => {
                         }}
                       >
                         <Trash2 className="h-4 w-4 mr-2" />
-                        Delete
+
+                        {translatePage("Delete")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -590,14 +595,14 @@ const Users = () => {
         {/* Header with Search */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <p className="text-sm text-muted-foreground">Manage user access and permissions</p>
+            <p className="text-sm text-muted-foreground">{translatePage("Manage user access and permissions")}</p>
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <div className="relative flex-1 sm:w-64 min-w-0">
               <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search users..."
+                placeholder={translatePage("Search users...")}
                 className="pl-8 h-9"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -614,7 +619,7 @@ const Users = () => {
               className="h-9 shrink-0"
             >
               <Plus className="h-4 w-4 mr-1" />
-              <span className="hidden sm:inline">Create User</span>
+              <span className="hidden sm:inline">{translatePage("Create User")}</span>
             </Button>
           </div>
         </div>
@@ -626,29 +631,31 @@ const Users = () => {
               <TabsList className="h-auto min-h-8 w-max">
                 <TabsTrigger value="active" className="text-xs h-7 px-3">
                   <UserCheck className="h-3.5 w-3.5 mr-1.5" />
-                  Active ({users.length})
+
+                  {translatePage("Active (")}{users.length})
                 </TabsTrigger>
                 <TabsTrigger value="pending" className="text-xs h-7 px-3">
                   <Clock className="h-3.5 w-3.5 mr-1.5" />
-                  Pending ({pendingUsers.length})
+
+                  {translatePage("Pending (")}{pendingUsers.length})
                 </TabsTrigger>
               </TabsList>
             </div>
             <CardContent className="p-0">
               <TabsContent value="active" className="m-0">
                 {loading ? (
-                  <div className="text-center py-8 text-sm text-muted-foreground">Loading users...</div>
+                  <div className="text-center py-8 text-sm text-muted-foreground">{translatePage("Loading users...")}</div>
                 ) : filteredUsers.length === 0 ? (
-                  <div className="text-center py-8 text-sm text-muted-foreground">No active users found</div>
+                  <div className="text-center py-8 text-sm text-muted-foreground">{translatePage("No active users found")}</div>
                 ) : (
                   <UserTable userList={filteredUsers} />
                 )}
               </TabsContent>
               <TabsContent value="pending" className="m-0">
                 {loading ? (
-                  <div className="text-center py-8 text-sm text-muted-foreground">Loading...</div>
+                  <div className="text-center py-8 text-sm text-muted-foreground">{translatePage("Loading...")}</div>
                 ) : filteredPendingUsers.length === 0 ? (
-                  <div className="text-center py-8 text-sm text-muted-foreground">No pending users</div>
+                  <div className="text-center py-8 text-sm text-muted-foreground">{translatePage("No pending users")}</div>
                 ) : (
                   <UserTable userList={filteredPendingUsers} showActivation />
                 )}
@@ -675,13 +682,14 @@ const Users = () => {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete User</AlertDialogTitle>
+            <AlertDialogTitle>{translatePage("Delete User")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete user "{userToDelete?.name}"? This action cannot be undone.
+
+              {translatePage("Are you sure you want to delete user \"")}{userToDelete?.name}{translatePage("\"? This action cannot be undone.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>{translatePage("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteUser}
               disabled={isDeleting}

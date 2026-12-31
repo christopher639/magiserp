@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface House {
   id: string;
@@ -22,6 +23,7 @@ const fetchHousesData = async () => {
 };
 
 export function useHouses() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -43,8 +45,8 @@ export function useHouses() {
       if (error) throw error;
       
       toast({
-        title: "Success",
-        description: "House created successfully",
+        title: t("Success"),
+        description: t("House created successfully"),
       });
       
       queryClient.invalidateQueries({ queryKey: ['houses'] });
@@ -52,7 +54,7 @@ export function useHouses() {
       return data;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -70,14 +72,14 @@ export function useHouses() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "House updated successfully",
+        title: t("Success"),
+        description: t("House updated successfully"),
       });
       
       queryClient.invalidateQueries({ queryKey: ['houses'] });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -95,15 +97,15 @@ export function useHouses() {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "House deleted successfully",
+        title: t("Success"),
+        description: t("House deleted successfully"),
       });
       
       queryClient.invalidateQueries({ queryKey: ['houses'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

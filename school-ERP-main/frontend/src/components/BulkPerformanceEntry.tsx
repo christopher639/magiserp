@@ -19,6 +19,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Loader2, Search, AlertCircle, Lock } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GradeSelect } from "@/components/GradeSelect";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface BulkPerformanceEntryProps {
   open: boolean;
@@ -26,6 +27,7 @@ interface BulkPerformanceEntryProps {
 }
 
 export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntryProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { user } = useAuth();
   const { grades } = useGrades();
@@ -121,7 +123,7 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
       setScores({});
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -185,7 +187,7 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
       }
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -211,8 +213,8 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
   const handleSubmit = async () => {
     if (!selectedLearningAreaId || !selectedExamType || !selectedAcademicYear) {
       toast({
-        title: "Error",
-        description: "Please select learning area, academic year, and exam type",
+        title: t("Error"),
+        description: t("Please select learning area, academic year, and exam type"),
         variant: "destructive",
       });
       return;
@@ -221,7 +223,7 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
     // Check exam lock
     if (examIsLocked) {
       toast({
-        title: "Exam Locked",
+        title: t("Exam Locked"),
         description: `${selectedExamType} is locked. No marks can be added or edited. Contact admin to unlock.`,
         variant: "destructive",
       });
@@ -232,8 +234,8 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
     
     if (validScores.length === 0) {
       toast({
-        title: "Error",
-        description: "Please enter at least one score",
+        title: t("Error"),
+        description: t("Please enter at least one score"),
         variant: "destructive",
       });
       return;
@@ -293,7 +295,7 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
       }
 
       toast({
-        title: "Success",
+        title: t("Success"),
         description: `${validScores.length} performance records submitted successfully`,
       });
 
@@ -301,7 +303,7 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -319,17 +321,17 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Bulk Performance Entry</DialogTitle>
+          <DialogTitle>{t("Bulk Performance Entry")}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           {/* Filters */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Academic Year *</Label>
+              <Label>{t("Academic Year *")}</Label>
               <Select value={selectedAcademicYear} onValueChange={setSelectedAcademicYear}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Academic Year" />
+                  <SelectValue placeholder={t("Select Academic Year")} />
                 </SelectTrigger>
                 <SelectContent>
                   {academicYears.map((year) => (
@@ -342,38 +344,38 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
             </div>
 
             <div>
-              <Label>Term</Label>
+              <Label>{t("Term")}</Label>
               <Select value={selectedTerm} onValueChange={setSelectedTerm}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Term" />
+                  <SelectValue placeholder={t("Select Term")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="term_1">Term 1</SelectItem>
-                  <SelectItem value="term_2">Term 2</SelectItem>
-                  <SelectItem value="term_3">Term 3</SelectItem>
+                  <SelectItem value="term_1">{t("Term 1")}</SelectItem>
+                  <SelectItem value="term_2">{t("Term 2")}</SelectItem>
+                  <SelectItem value="term_3">{t("Term 3")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div>
-              <Label>Grade *</Label>
+              <Label>{t("Grade *")}</Label>
               <GradeSelect
                 grades={grades}
                 value={selectedGradeId}
                 onValueChange={setSelectedGradeId}
-                placeholder="Select Grade"
+                placeholder={t("Select Grade")}
               />
             </div>
 
             <div>
-              <Label>Stream *</Label>
+              <Label>{t("Stream *")}</Label>
               <Select 
                 value={selectedStreamId} 
                 onValueChange={setSelectedStreamId}
                 disabled={!selectedGradeId}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Stream" />
+                  <SelectValue placeholder={t("Select Stream")} />
                 </SelectTrigger>
                 <SelectContent>
                   {streams.map((stream) => (
@@ -386,10 +388,10 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
             </div>
 
             <div>
-              <Label>Learning Area *</Label>
+              <Label>{t("Learning Area *")}</Label>
               <Select value={selectedLearningAreaId} onValueChange={setSelectedLearningAreaId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Learning Area" />
+                  <SelectValue placeholder={t("Select Learning Area")} />
                 </SelectTrigger>
                 <SelectContent>
                   {learningAreas.map((area) => (
@@ -402,10 +404,10 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
             </div>
 
             <div>
-              <Label>Exam Type *</Label>
+              <Label>{t("Exam Type *")}</Label>
               <Select value={selectedExamType} onValueChange={setSelectedExamType}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Exam Type" />
+                  <SelectValue placeholder={t("Select Exam Type")} />
                 </SelectTrigger>
                 <SelectContent>
                   {examTypes.filter(e => e.is_active).map((examType) => (
@@ -422,7 +424,8 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
             <Alert className="border-destructive/30 bg-destructive/5">
               <Lock className="h-4 w-4 text-destructive" />
               <AlertDescription className="text-destructive font-medium">
-                This exam is <strong>locked</strong>. Marks cannot be added, edited, or deleted. Contact the administrator to unlock it.
+
+                {t("This exam is")} <strong>{t("locked")}</strong>{t(". Marks cannot be added, edited, or deleted. Contact the administrator to unlock it.")}
               </AlertDescription>
             </Alert>
           )}
@@ -433,7 +436,7 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
               <div className="relative">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search by admission number or name..."
+                  placeholder={t("Search by admission number or name...")}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-9"
@@ -446,9 +449,9 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
                   <TableHeader>
                     <TableRow>
                       <TableHead className="w-12">#</TableHead>
-                      <TableHead>Admission No.</TableHead>
-                      <TableHead>Name</TableHead>
-                      <TableHead className="w-32">Score (0-100)</TableHead>
+                      <TableHead>{t("Admission No.")}</TableHead>
+                      <TableHead>{t("Name")}</TableHead>
+                      <TableHead className="w-32">{t("Score (0-100)")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -461,7 +464,8 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
                     ) : filteredLearners.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={4} className="text-center text-muted-foreground">
-                          No learners found
+
+                          {t("No learners found")}
                         </TableCell>
                       </TableRow>
                     ) : (
@@ -491,7 +495,8 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
               {/* Submit Button */}
               <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => onOpenChange(false)}>
-                  Cancel
+
+                  {t("Cancel")}
                 </Button>
                 <Button onClick={handleSubmit} disabled={submitting || examIsLocked} title={examIsLocked ? "Exam is locked" : undefined}>
                   {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -505,15 +510,16 @@ export function BulkPerformanceEntry({ open, onOpenChange }: BulkPerformanceEntr
             <Alert>
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
-                No learners are registered for this learning area in the selected grade and academic year. 
-                Please register learners for this learning area in Academic Settings first.
+
+                {t("No learners are registered for this learning area in the selected grade and academic year. \n                Please register learners for this learning area in Academic Settings first.")}
               </AlertDescription>
             </Alert>
           )}
           
           {!loading && learners.length === 0 && selectedGradeId && selectedStreamId && !selectedLearningAreaId && (
             <div className="text-center py-8 text-muted-foreground">
-              Please select a learning area to load registered learners
+
+              {t("Please select a learning area to load registered learners")}
             </div>
           )}
         </div>

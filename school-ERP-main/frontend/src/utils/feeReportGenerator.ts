@@ -1,3 +1,10 @@
+import { translate } from "@/i18n/translations";
+
+const utilityT = (text: string) =>
+  typeof window !== "undefined" && localStorage.getItem("preferred_language") === "ar"
+    ? translate(text, "ar")
+    : text;
+
 interface LearnerFeeBalance {
   admission_number: string;
   first_name: string;
@@ -18,15 +25,15 @@ export function generateFeeBalanceCSV(
   term: string
 ): string {
   const headers = [
-    "Admission Number",
-    "First Name",
-    "Last Name",
-    "Grade",
-    "Stream",
-    "Total Fees (KSh)",
-    "Amount Paid (KSh)",
-    "Balance (KSh)",
-    "Status",
+    utilityT("Admission Number"),
+    utilityT("First Name"),
+    utilityT("Last Name"),
+    utilityT("Grade"),
+    utilityT("Stream"),
+    utilityT("Total Fees (KSh)"),
+    utilityT("Amount Paid (KSh)"),
+    utilityT("Balance (KSh)"),
+    utilityT("Status"),
   ];
 
   const rows = balances.map((learner) => [
@@ -34,7 +41,7 @@ export function generateFeeBalanceCSV(
     learner.first_name,
     learner.last_name,
     learner.current_grade?.name || gradeName,
-    learner.current_stream?.name || streamName || "N/A",
+    learner.current_stream?.name || streamName || utilityT("N/A"),
     learner.totalFees.toFixed(2),
     learner.amountPaid.toFixed(2),
     learner.balance.toFixed(2),
@@ -42,19 +49,19 @@ export function generateFeeBalanceCSV(
   ]);
 
   const csvContent = [
-    [`Fee Balance Report - ${gradeName}${streamName ? ` - ${streamName}` : ""}`],
-    [`Academic Year: ${academicYear}`],
-    [`Term: ${term}`],
-    [`Generated: ${new Date().toLocaleDateString()}`],
+    [`${utilityT("Fee Balance Report")} - ${gradeName}${streamName ? ` - ${streamName}` : ""}`],
+    [`${utilityT("Academic Year")}: ${academicYear}`],
+    [`${utilityT("Term")}: ${term}`],
+    [`${utilityT("Generated")}: ${new Date().toLocaleDateString()}`],
     [],
     headers,
     ...rows,
     [],
-    ["Summary"],
-    ["Total Learners", balances.length.toString()],
-    ["Total Fees Expected", balances.reduce((sum, l) => sum + l.totalFees, 0).toFixed(2)],
-    ["Total Amount Paid", balances.reduce((sum, l) => sum + l.amountPaid, 0).toFixed(2)],
-    ["Total Balance", balances.reduce((sum, l) => sum + l.balance, 0).toFixed(2)],
+    [utilityT("Summary")],
+    [utilityT("Total Learners"), balances.length.toString()],
+    [utilityT("Total Fees Expected"), balances.reduce((sum, l) => sum + l.totalFees, 0).toFixed(2)],
+    [utilityT("Total Amount Paid"), balances.reduce((sum, l) => sum + l.amountPaid, 0).toFixed(2)],
+    [utilityT("Total Balance"), balances.reduce((sum, l) => sum + l.balance, 0).toFixed(2)],
   ]
     .map((row) => row.join(","))
     .join("\n");

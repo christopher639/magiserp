@@ -18,6 +18,7 @@ import { Plus, Pencil, Trash2, Image as ImageIcon, Loader2, Heart } from "lucide
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Blog {
   id: string;
@@ -31,6 +32,7 @@ interface Blog {
 }
 
 const Blogs = () => {
+  const { t: translatePage } = useLanguage();
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -102,9 +104,9 @@ const Blogs = () => {
         .getPublicUrl(fileName);
 
       setFormData({ ...formData, image_url: publicUrl });
-      toast({ title: "Image uploaded successfully" });
+      toast({ title: translatePage("Image uploaded successfully") });
     } catch (error: any) {
-      toast({ title: "Upload failed", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Upload failed"), description: error.message, variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -114,7 +116,7 @@ const Blogs = () => {
     e.preventDefault();
 
     if (!formData.title.trim() || !formData.description.trim()) {
-      toast({ title: "Error", description: "Title and description are required", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Title and description are required"), variant: "destructive" });
       return;
     }
 
@@ -132,7 +134,7 @@ const Blogs = () => {
           .eq("id", editingBlog.id);
 
         if (error) throw error;
-        toast({ title: "Success", description: "Blog updated successfully" });
+        toast({ title: translatePage("Success"), description: translatePage("Blog updated successfully") });
       } else {
         const { error } = await azureApi.from("blogs").insert({
           title: formData.title.trim(),
@@ -142,28 +144,28 @@ const Blogs = () => {
         });
 
         if (error) throw error;
-        toast({ title: "Success", description: "Blog created successfully" });
+        toast({ title: translatePage("Success"), description: translatePage("Blog created successfully") });
       }
 
       setDialogOpen(false);
       fetchBlogs();
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this blog?")) return;
+    if (!confirm(translatePage("Are you sure you want to delete this blog?"))) return;
 
     try {
       const { error } = await azureApi.from("blogs").delete().eq("id", id);
       if (error) throw error;
-      toast({ title: "Success", description: "Blog deleted successfully" });
+      toast({ title: translatePage("Success"), description: translatePage("Blog deleted successfully") });
       fetchBlogs();
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     }
   };
 
@@ -176,12 +178,12 @@ const Blogs = () => {
 
       if (error) throw error;
       toast({
-        title: "Success",
+        title: translatePage("Success"),
         description: `Blog ${!blog.is_published ? "published" : "unpublished"} successfully`,
       });
       fetchBlogs();
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     }
   };
 
@@ -191,7 +193,7 @@ const Blogs = () => {
         <div className="flex items-center justify-center py-16">
           <div className="text-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
-            <p className="text-sm text-muted-foreground">Loading blogs...</p>
+            <p className="text-sm text-muted-foreground">{translatePage("Loading blogs...")}</p>
           </div>
         </div>
       </DashboardLayout>
@@ -203,14 +205,15 @@ const Blogs = () => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-xl font-semibold text-foreground">Blog Management</h1>
-            <p className="text-sm text-muted-foreground">Create and manage blog posts for the public website</p>
+            <h1 className="text-xl font-semibold text-foreground">{translatePage("Blog Management")}</h1>
+            <p className="text-sm text-muted-foreground">{translatePage("Create and manage blog posts for the public website")}</p>
           </div>
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
               <Button onClick={() => handleOpenDialog()} size="sm">
                 <Plus className="h-4 w-4 mr-2" />
-                Add Blog Post
+
+                {translatePage("Add Blog Post")}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -219,26 +222,26 @@ const Blogs = () => {
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4 mt-4">
                 <div className="space-y-2">
-                  <Label htmlFor="title">Title *</Label>
+                  <Label htmlFor="title">{translatePage("Title *")}</Label>
                   <Input
                     id="title"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    placeholder="Enter blog title"
+                    placeholder={translatePage("Enter blog title")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="description">Content *</Label>
+                  <Label htmlFor="description">{translatePage("Content *")}</Label>
                   <Textarea
                     id="description"
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder="Write your blog content..."
+                    placeholder={translatePage("Write your blog content...")}
                     rows={6}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Blog Image</Label>
+                  <Label>{translatePage("Blog Image")}</Label>
                   <div className="flex gap-2">
                     <Input
                       type="file"
@@ -248,23 +251,23 @@ const Blogs = () => {
                     />
                     {uploading && <Loader2 className="h-5 w-5 animate-spin" />}
                   </div>
-                  <p className="text-xs text-muted-foreground">Upload an image or enter URL below</p>
+                  <p className="text-xs text-muted-foreground">{translatePage("Upload an image or enter URL below")}</p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="image_url">Or Image URL</Label>
+                  <Label htmlFor="image_url">{translatePage("Or Image URL")}</Label>
                   <Input
                     id="image_url"
                     value={formData.image_url}
                     onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                    placeholder="https://example.com/image.jpg"
+                    placeholder={translatePage("https://example.com/image.jpg")}
                   />
                 </div>
                 {formData.image_url && (
                   <div className="relative">
-                    <p className="text-sm font-medium mb-2">Preview:</p>
+                    <p className="text-sm font-medium mb-2">{translatePage("Preview:")}</p>
                     <img
                       src={formData.image_url}
-                      alt="Blog Preview"
+                      alt={translatePage("Blog Preview")}
                       className="w-full h-32 object-cover rounded-lg border border-border"
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = "none";
@@ -278,15 +281,16 @@ const Blogs = () => {
                     checked={formData.is_published}
                     onCheckedChange={(checked) => setFormData({ ...formData, is_published: checked })}
                   />
-                  <Label htmlFor="is_published">Publish immediately</Label>
+                  <Label htmlFor="is_published">{translatePage("Publish immediately")}</Label>
                 </div>
                 <div className="flex justify-end gap-3 pt-4">
                   <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                    Cancel
+
+                    {translatePage("Cancel")}
                   </Button>
                   <Button type="submit" disabled={submitting || uploading}>
                     {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                    {editingBlog ? "Update" : "Create"} Blog
+                    {editingBlog ? "Update" : "Create"}  {translatePage("Blog")}
                   </Button>
                 </div>
               </form>
@@ -297,7 +301,8 @@ const Blogs = () => {
         {blogs.length === 0 ? (
           <Card>
             <CardContent className="py-8 text-center text-muted-foreground">
-              No blog posts yet. Create your first one!
+
+              {translatePage("No blog posts yet. Create your first one!")}
             </CardContent>
           </Card>
         ) : (

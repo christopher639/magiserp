@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { WifiOff, Wifi } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function OfflineIndicator() {
+  const { t } = useLanguage();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [showOnlineMessage, setShowOnlineMessage] = useState(false);
 
@@ -50,13 +52,15 @@ export function OfflineIndicator() {
           <AlertDescription>
             {isOnline ? (
               <span className="text-foreground font-medium">
-                You're back online!
+
+                {t("You're back online!")}
               </span>
             ) : (
               <div>
-                <p className="font-medium">You're offline</p>
+                <p className="font-medium">{t("You're offline")}</p>
                 <p className="text-sm mt-1">
-                  You can still view cached data. Changes will sync when you reconnect.
+
+                  {t("You can still view cached data. Changes will sync when you reconnect.")}
                 </p>
               </div>
             )}

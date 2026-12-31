@@ -6,6 +6,7 @@ import { useAcademicYears } from "@/hooks/useAcademicYears";
 import { azureApi } from "@/integrations/azure/client";
 import { useQuery } from "@tanstack/react-query";
 import { Calendar } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const formatTime = (time: string) => {
   const [hours, minutes] = time.split(':');
@@ -16,6 +17,7 @@ const formatTime = (time: string) => {
 };
 
 export default function LearnerTimetable() {
+  const { t: translatePage } = useLanguage();
   const { academicYears } = useAcademicYears();
   const activeYear = academicYears.find(y => y.is_active)?.year || new Date().getFullYear().toString();
   
@@ -172,12 +174,12 @@ export default function LearnerTimetable() {
           <div>
             {isLoading ? (
               <div className="flex items-center justify-center h-64">
-                <p className="text-muted-foreground">Loading timetable...</p>
+                <p className="text-muted-foreground">{translatePage("Loading timetable...")}</p>
               </div>
             ) : entries.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-64 text-center">
                   <Calendar className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                  <p className="text-muted-foreground">No timetable available for this term</p>
+                  <p className="text-muted-foreground">{translatePage("No timetable available for this term")}</p>
                 </div>
               ) : (
               <TimetableGrid entries={sortedEntries} viewMode="learner" isAdmin={false} />

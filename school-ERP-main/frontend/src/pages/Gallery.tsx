@@ -33,6 +33,7 @@ import {
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, Trash2, Image, Loader2, Upload, Play, Star } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface GalleryImage {
   id: string;
@@ -63,6 +64,7 @@ function extractYouTubeId(url: string): string | null {
 }
 
 export default function Gallery() {
+  const { t: translatePage } = useLanguage();
   const { toast } = useToast();
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -96,7 +98,7 @@ export default function Gallery() {
       .order("display_order", { ascending: true });
 
     if (error) {
-      toast({ title: "Error", description: "Failed to load gallery images", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Failed to load gallery images"), variant: "destructive" });
     } else {
       setImages((data || []) as unknown as GalleryImage[]);
     }
@@ -116,7 +118,7 @@ export default function Gallery() {
       .upload(fileName, file);
 
     if (uploadError) {
-      toast({ title: "Error", description: "Failed to upload image", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Failed to upload image"), variant: "destructive" });
       setUploading(false);
       return;
     }
@@ -130,16 +132,16 @@ export default function Gallery() {
     e.preventDefault();
     const isVideo = formData.media_type === "video";
     if (!formData.title.trim()) {
-      toast({ title: "Error", description: "Title is required", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Title is required"), variant: "destructive" });
       return;
     }
     if (isVideo) {
       if (!formData.video_url.trim() || !extractYouTubeId(formData.video_url)) {
-        toast({ title: "Invalid video", description: "Please enter a valid YouTube URL", variant: "destructive" });
+        toast({ title: translatePage("Invalid video"), description: translatePage("Please enter a valid YouTube URL"), variant: "destructive" });
         return;
       }
     } else if (!formData.image_url.trim()) {
-      toast({ title: "Error", description: "Image is required", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Image is required"), variant: "destructive" });
       return;
     }
 
@@ -172,18 +174,18 @@ export default function Gallery() {
           .update(payload)
           .eq("id", selectedImage.id);
         if (error) throw error;
-        toast({ title: "Success", description: "Saved successfully" });
+        toast({ title: translatePage("Success"), description: translatePage("Saved successfully") });
       } else {
         const { error } = await azureApi.from("gallery_images").insert(payload as any);
         if (error) throw error;
-        toast({ title: "Success", description: "Added successfully" });
+        toast({ title: translatePage("Success"), description: translatePage("Added successfully") });
       }
 
       setDialogOpen(false);
       resetForm();
       fetchImages();
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -199,12 +201,12 @@ export default function Gallery() {
         .eq("id", selectedImage.id);
 
       if (error) throw error;
-      toast({ title: "Success", description: "Item deleted successfully" });
+      toast({ title: translatePage("Success"), description: translatePage("Item deleted successfully") });
       setDeleteDialogOpen(false);
       setSelectedImage(null);
       fetchImages();
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     }
   };
 
@@ -244,15 +246,16 @@ export default function Gallery() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold text-foreground">Photo Gallery</h1>
-            <p className="text-sm text-muted-foreground">Manage images displayed on the public homepage</p>
+            <h1 className="text-xl font-bold text-foreground">{translatePage("Photo Gallery")}</h1>
+            <p className="text-sm text-muted-foreground">{translatePage("Manage images displayed on the public homepage")}</p>
           </div>
 
           <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
             <DialogTrigger asChild>
               <Button className="gap-2">
                 <Plus className="h-4 w-4" />
-                Add Media
+
+                {translatePage("Add Media")}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
@@ -264,30 +267,30 @@ export default function Gallery() {
                   <button type="button"
                     onClick={() => setFormData({ ...formData, media_type: "image" })}
                     className={`rounded-md border p-2 text-sm font-medium flex items-center justify-center gap-2 ${formData.media_type === "image" ? "border-primary bg-primary/10 text-primary" : "border-border"}`}>
-                    <Image className="h-4 w-4" /> Image
+                    <Image className="h-4 w-4" />  {translatePage("Image")}
                   </button>
                   <button type="button"
                     onClick={() => setFormData({ ...formData, media_type: "video" })}
                     className={`rounded-md border p-2 text-sm font-medium flex items-center justify-center gap-2 ${formData.media_type === "video" ? "border-primary bg-primary/10 text-primary" : "border-border"}`}>
-                    <Play className="h-4 w-4" /> YouTube Video
+                    <Play className="h-4 w-4" />  {translatePage("YouTube Video")}
                   </button>
                 </div>
 
                 <div>
-                  <Label>Title *</Label>
+                  <Label>{translatePage("Title *")}</Label>
                   <Input
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    placeholder="Title"
+                    placeholder={translatePage("Title")}
                   />
                 </div>
 
                 <div>
-                  <Label>Description</Label>
+                  <Label>{translatePage("Description")}</Label>
                   <Textarea
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder="Brief description..."
+                    placeholder={translatePage("Brief description...")}
                     rows={2}
                   />
                 </div>
@@ -295,18 +298,18 @@ export default function Gallery() {
                 {formData.media_type === "video" ? (
                   <>
                     <div>
-                      <Label>YouTube URL *</Label>
+                      <Label>{translatePage("YouTube URL *")}</Label>
                       <Input
                         value={formData.video_url}
                         onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
-                        placeholder="https://youtu.be/... or https://www.youtube.com/watch?v=..."
+                        placeholder={translatePage("https://youtu.be/... or https://www.youtube.com/watch?v=...")}
                       />
                       {formData.video_url && extractYouTubeId(formData.video_url) && (
                         <div className="mt-2 aspect-video w-full rounded-md overflow-hidden bg-black">
                           <iframe
                             className="w-full h-full"
                             src={`https://www.youtube.com/embed/${extractYouTubeId(formData.video_url)}?rel=0&modestbranding=1`}
-                            title="Preview"
+                            title={translatePage("Preview")}
                             allowFullScreen
                           />
                         </div>
@@ -319,20 +322,20 @@ export default function Gallery() {
                         onCheckedChange={(checked) => setFormData({ ...formData, is_hero_featured: checked })}
                       />
                       <div className="flex-1">
-                        <Label className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5 text-primary" /> Feature on homepage hero</Label>
-                        <p className="text-xs text-muted-foreground">Only one video can be featured. Enabling this replaces the current one.</p>
+                        <Label className="flex items-center gap-1.5"><Star className="h-3.5 w-3.5 text-primary" />  {translatePage("Feature on homepage hero")}</Label>
+                        <p className="text-xs text-muted-foreground">{translatePage("Only one video can be featured. Enabling this replaces the current one.")}</p>
                       </div>
                     </div>
                   </>
                 ) : (
                   <div>
-                    <Label>Image *</Label>
+                    <Label>{translatePage("Image *")}</Label>
                     <div className="space-y-2">
                       <div className="flex gap-2">
                         <Input
                           value={formData.image_url}
                           onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                          placeholder="Image URL or upload below"
+                          placeholder={translatePage("Image URL or upload below")}
                           className="flex-1"
                         />
                         <label className="cursor-pointer">
@@ -348,7 +351,7 @@ export default function Gallery() {
                         </label>
                       </div>
                       {formData.image_url && (
-                        <img src={formData.image_url} alt="Preview" className="h-32 w-full object-cover rounded-md" />
+                        <img src={formData.image_url} alt={translatePage("Preview")} className="h-32 w-full object-cover rounded-md" />
                       )}
                     </div>
                   </div>
@@ -356,7 +359,7 @@ export default function Gallery() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Category</Label>
+                    <Label>{translatePage("Category")}</Label>
                     <Select
                       value={formData.category}
                       onValueChange={(value) => setFormData({ ...formData, category: value })}
@@ -375,7 +378,7 @@ export default function Gallery() {
                   </div>
 
                   <div>
-                    <Label>Display Order</Label>
+                    <Label>{translatePage("Display Order")}</Label>
                     <Input
                       type="number"
                       value={formData.display_order}
@@ -389,7 +392,7 @@ export default function Gallery() {
                     checked={formData.is_published}
                     onCheckedChange={(checked) => setFormData({ ...formData, is_published: checked })}
                   />
-                  <Label>Published</Label>
+                  <Label>{translatePage("Published")}</Label>
                 </div>
 
                 <Button type="submit" className="w-full" disabled={saving}>
@@ -409,8 +412,8 @@ export default function Gallery() {
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
               <Image className="h-12 w-12 text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">No gallery items yet</p>
-              <p className="text-sm text-muted-foreground">Add photos or YouTube videos to showcase on the homepage</p>
+              <p className="text-muted-foreground">{translatePage("No gallery items yet")}</p>
+              <p className="text-sm text-muted-foreground">{translatePage("Add photos or YouTube videos to showcase on the homepage")}</p>
             </CardContent>
           </Card>
         ) : (
@@ -446,15 +449,16 @@ export default function Gallery() {
                     </div>
                     <div className="absolute top-2 left-2 flex flex-col gap-1">
                       {isVideo && (
-                        <span className="bg-primary text-primary-foreground text-[10px] font-semibold px-2 py-0.5 rounded">VIDEO</span>
+                        <span className="bg-primary text-primary-foreground text-[10px] font-semibold px-2 py-0.5 rounded">{translatePage("VIDEO")}</span>
                       )}
                       {image.is_hero_featured && (
-                        <span className="bg-amber-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded flex items-center gap-1"><Star className="h-2.5 w-2.5" /> HERO</span>
+                        <span className="bg-amber-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded flex items-center gap-1"><Star className="h-2.5 w-2.5" />  {translatePage("HERO")}</span>
                       )}
                     </div>
                     {!image.is_published && (
                       <div className="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded">
-                        Draft
+
+                        {translatePage("Draft")}
                       </div>
                     )}
                   </div>
@@ -471,15 +475,17 @@ export default function Gallery() {
         <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete Image?</AlertDialogTitle>
+              <AlertDialogTitle>{translatePage("Delete Image?")}</AlertDialogTitle>
               <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete the image from the gallery.
+
+                {translatePage("This action cannot be undone. This will permanently delete the image from the gallery.")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{translatePage("Cancel")}</AlertDialogCancel>
               <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
-                Delete
+
+                {translatePage("Delete")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

@@ -17,8 +17,11 @@ import { fetchAcademicYearsData } from "@/hooks/useAcademicYears";
 import { fetchAcademicPeriodsData } from "@/hooks/useAcademicPeriods";
 import { preloadLearnerDashboard } from "@/utils/learnerPreload";
 import { SCHOOL_NAME, SCHOOL_LOGO } from "@/constants/school";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function Auth() {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const { user, loading, login, validateCredentials } = useAuth();
   const { schoolInfo } = usePublicSchoolInfo();
@@ -163,14 +166,14 @@ export default function Auth() {
               } else if (response.data?.no_phone) {
                 // No phone number - proceed with login without 2FA
                 toast({ 
-                  title: "2FA Skipped", 
-                  description: "No phone number on file. Please add one in settings for 2FA.",
+                  title: translatePage("2FA Skipped"),
+                  description: translatePage("No phone number on file. Please add one in settings for 2FA."),
                 });
                 await login(username, password, true);
               } else if (response.data?.otpFailed) {
             // OTP failed to send - BLOCK LOGIN
             toast({ 
-              title: "Login Blocked", 
+              title: translatePage("Login Blocked"),
               description: response.data.message || "Failed to send verification code. Unable to verify your identity.",
               variant: "destructive" 
             });
@@ -181,13 +184,13 @@ export default function Auth() {
           // Check if error is about no phone number
           if (error.message?.includes("No phone number")) {
             toast({ 
-              title: "2FA Skipped", 
-              description: "No phone number on file. Please add one in settings for 2FA.",
+              title: translatePage("2FA Skipped"),
+              description: translatePage("No phone number on file. Please add one in settings for 2FA."),
             });
             await login(username, password, true);
           } else {
             // OTP failed - Block login
-            toast({ title: "Login Blocked", description: error.message || "Failed to send verification code. Please try again later.", variant: "destructive" });
+            toast({ title: translatePage("Login Blocked"), description: error.message || "Failed to send verification code. Please try again later.", variant: "destructive" });
           }
         }
         setIsSubmitting(false);
@@ -254,7 +257,7 @@ export default function Auth() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password.length < 8) {
-      toast({ title: "Password too short", description: "Use at least 8 characters.", variant: "destructive" });
+      toast({ title: translatePage("Password too short"), description: translatePage("Use at least 8 characters."), variant: "destructive" });
       return;
     }
     setIsSubmitting(true);
@@ -274,7 +277,7 @@ export default function Auth() {
       setIsSigningUp(false);
       setPassword("");
     } catch (error: any) {
-      toast({ title: "Sign up failed", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Sign up failed"), description: error.message, variant: "destructive" });
     } finally {
       setIsSubmitting(false);
     }
@@ -282,7 +285,7 @@ export default function Auth() {
 
   const handleSendOtp = async () => {
     if (!username || !phone) {
-      toast({ title: "Error", description: "Please enter your username and phone number", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please enter your username and phone number"), variant: "destructive" });
       return;
     }
     setIsSubmitting(true);
@@ -296,12 +299,12 @@ export default function Auth() {
         setSentOtp(response.data.otp);
         setVerifiedUserId(response.data.userId);
         setOtpSent(true);
-        toast({ title: "OTP Sent", description: `OTP sent to phone ending in ...${response.data.phone}` });
+        toast({ title: translatePage("OTP Sent"), description: `OTP sent to phone ending in ...${response.data.phone}` });
       } else {
         throw new Error(response.data?.message || "Failed to send OTP");
       }
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     } finally {
       setIsSubmitting(false);
     }
@@ -310,23 +313,23 @@ export default function Auth() {
   const handleVerifyOtp = async () => {
     if (otp === sentOtp) {
       setOtpVerified(true);
-      toast({ title: "Success", description: "OTP verified! Please set your new password." });
+      toast({ title: translatePage("Success"), description: translatePage("OTP verified! Please set your new password.") });
     } else {
-      toast({ title: "Error", description: "Invalid OTP. Please try again.", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Invalid OTP. Please try again."), variant: "destructive" });
     }
   };
 
   const handleResetPassword = async () => {
     if (!newPassword || !confirmNewPassword) {
-      toast({ title: "Error", description: "Please enter and confirm your new password", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please enter and confirm your new password"), variant: "destructive" });
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      toast({ title: "Error", description: "Passwords do not match", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Passwords do not match"), variant: "destructive" });
       return;
     }
     if (newPassword.length < 6) {
-      toast({ title: "Error", description: "Password must be at least 6 characters", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Password must be at least 6 characters"), variant: "destructive" });
       return;
     }
     
@@ -347,7 +350,7 @@ export default function Auth() {
         if (error) throw error;
       }
       
-      toast({ title: "Password Reset", description: "Your password has been updated. You can now login." });
+      toast({ title: translatePage("Password Reset"), description: translatePage("Your password has been updated. You can now login.") });
       // Reset all states
       setIsForgotPassword(false);
       setOtpSent(false);
@@ -358,14 +361,17 @@ export default function Auth() {
       setConfirmNewPassword("");
       setPhone("");
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4 md:p-6">
+    <div className="relative min-h-screen flex items-center justify-center bg-background p-4 md:p-6">
+      <div className="absolute right-4 top-4 z-50 sm:right-6 sm:top-6">
+        <LanguageSelector />
+      </div>
       <PageMeta
         title={`School Portal - ${SCHOOL_NAME}`}
         description={`Sign in to access your student, teacher, or admin portal at ${SCHOOL_NAME}.`}
@@ -382,17 +388,18 @@ export default function Auth() {
                 <div className="h-[156px] w-[120px] overflow-hidden rounded-lg bg-white">
                   <img
                     src={schoolLogo}
-                    alt="School Logo"
+                    alt={translatePage("School Logo")}
                     className="h-full w-full object-contain p-1"
                   />
                 </div>
               </div>
-              <p className="text-xl font-bold tracking-tight leading-tight">Modern Arab Generation</p>
-              <p className="text-base font-semibold uppercase tracking-wide">INTERNATIONAL SCHOOL</p>
+              <p className="text-xl font-bold tracking-tight leading-tight">{translatePage("Modern Arab Generation")}</p>
+              <p className="text-base font-semibold uppercase tracking-wide">{translatePage("INTERNATIONAL SCHOOL")}</p>
               <p className="text-base leading-relaxed" dir="rtl" lang="ar">مدارس الجيل العربي الحديث</p>
               <div className="mx-auto mt-5 h-px w-20 bg-sidebar-foreground/30" />
               <p className="mt-3 text-sm opacity-70">
-                Official School Portal
+
+                {translatePage("Official School Portal")}
               </p>
             </div>
           </div>
@@ -408,23 +415,26 @@ export default function Auth() {
                 <div className="h-20 w-20 shrink-0 overflow-hidden rounded-t-none rounded-b-[2rem] bg-primary/5 sm:h-24 sm:w-24">
                   <img
                     src={schoolLogo}
-                    alt="School Logo"
+                    alt={translatePage("School Logo")}
                     className="h-full w-full object-contain p-0"
                   />
                 </div>
               </div>
               <div className="min-w-0 space-y-0.5">
                 <p className="break-words text-sm font-bold leading-tight text-foreground sm:text-base">
-                  Modern Arab Generation
+
+                  {translatePage("Modern Arab Generation")}
                 </p>
                 <p className="break-words text-xs font-semibold tracking-wide text-foreground sm:text-sm">
-                  INTERNATIONAL SCHOOL
+
+                  {translatePage("INTERNATIONAL SCHOOL")}
                 </p>
                 <p className="break-words text-sm leading-tight text-foreground" dir="rtl" lang="ar">
                   مدارس الجيل العربي الحديث
                 </p>
                 <p className="pt-1 text-xs text-muted-foreground">
-                  Official School Portal
+
+                  {translatePage("Official School Portal")}
                 </p>
               </div>
             </div>
@@ -436,7 +446,8 @@ export default function Auth() {
               </h2>
               {!isForgotPassword && !isSigningUp && (
                 <p className="mt-1 text-base text-muted-foreground">
-                  Enter valid credentials to log in.
+
+                  {translatePage("Enter valid credentials to log in.")}
                 </p>
               )}
             </div>
@@ -447,7 +458,7 @@ export default function Auth() {
             // Forgot Password OTP Form
             <div className="space-y-4">
               <div className="text-center mb-2">
-                <h2 className="text-lg font-semibold">Reset Password</h2>
+                <h2 className="text-lg font-semibold">{translatePage("Reset Password")}</h2>
                 <p className="text-xs text-muted-foreground">
                   {otpSent ? "Enter the OTP sent to your phone" : "Enter your details to receive an OTP"}
                 </p>
@@ -456,7 +467,7 @@ export default function Auth() {
               {!otpSent ? (
                 <>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-foreground">I am a</Label>
+                    <Label className="text-sm font-medium text-foreground">{translatePage("I am a")}</Label>
                     <div className="flex gap-2">
                       <Button
                         type="button"
@@ -465,7 +476,8 @@ export default function Auth() {
                         className="flex-1 text-xs"
                         onClick={() => setUserType("learner")}
                       >
-                        Learner
+
+                        {translatePage("Learner")}
                       </Button>
                       <Button
                         type="button"
@@ -474,7 +486,8 @@ export default function Auth() {
                         className="flex-1 text-xs"
                         onClick={() => setUserType("teacher")}
                       >
-                        Teacher
+
+                        {translatePage("Teacher")}
                       </Button>
                     </div>
                   </div>
@@ -493,13 +506,13 @@ export default function Auth() {
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="phone" className="text-sm font-medium text-foreground">Phone Number</Label>
+                    <Label htmlFor="phone" className="text-sm font-medium text-foreground">{translatePage("Phone Number")}</Label>
                     <Input
                       id="phone"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       className="h-11 rounded-lg border-border/60 text-base"
-                      placeholder="e.g., 0712345678"
+                      placeholder={translatePage("e.g., 0712345678")}
                     />
                     <p className="text-xs text-muted-foreground">
                       {userType === "learner" ? "Parent's phone number" : "Your registered phone number"}
@@ -513,7 +526,7 @@ export default function Auth() {
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? (
-                      <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Sending OTP...</>
+                      <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{translatePage("Sending OTP...")}</>
                     ) : (
                       "Send OTP"
                     )}
@@ -522,13 +535,13 @@ export default function Auth() {
               ) : (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="otp" className="text-sm font-medium text-foreground">Enter OTP</Label>
+                    <Label htmlFor="otp" className="text-sm font-medium text-foreground">{translatePage("Enter OTP")}</Label>
                     <Input
                       id="otp"
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
                       className="h-11 rounded-lg border-border/60 text-base text-center tracking-widest"
-                      placeholder="Enter 6-digit OTP"
+                      placeholder={translatePage("Enter 6-digit OTP")}
                       maxLength={6}
                     />
                   </div>
@@ -539,7 +552,8 @@ export default function Auth() {
                     onClick={handleVerifyOtp}
                     disabled={isSubmitting}
                   >
-                    Verify OTP
+
+                    {translatePage("Verify OTP")}
                   </Button>
                   
                   <button
@@ -547,7 +561,8 @@ export default function Auth() {
                     onClick={() => { setOtpSent(false); setOtp(""); }}
                     className="w-full text-sm text-muted-foreground hover:text-foreground"
                   >
-                    Resend OTP
+
+                    {translatePage("Resend OTP")}
                   </button>
                 </>
               )}
@@ -558,35 +573,36 @@ export default function Auth() {
                 className="w-full text-sm text-primary hover:text-primary/80 font-medium flex items-center justify-center gap-1"
               >
                 <ArrowLeft className="h-3 w-3" />
-                Back to Sign In
+
+                {translatePage("Back to Sign In")}
               </button>
             </div>
           ) : isSigningUp ? (
             <form onSubmit={handleSignup} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="signup-name" className="text-sm font-medium text-foreground">Full name</Label>
+                <Label htmlFor="signup-name" className="text-sm font-medium text-foreground">{translatePage("Full name")}</Label>
                 <Input id="signup-name" value={fullName} onChange={(e) => setFullName(e.target.value)} required autoComplete="name" className="h-11 rounded-none border border-border bg-background text-foreground caret-foreground text-base" />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="signup-email" className="text-sm font-medium text-foreground">Email</Label>
+                <Label htmlFor="signup-email" className="text-sm font-medium text-foreground">{translatePage("Email")}</Label>
                 <Input id="signup-email" type="email" value={username} onChange={(e) => setUsername(e.target.value)} required autoComplete="email" className="h-11 rounded-none border border-border bg-background text-foreground caret-foreground text-base" />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="signup-password" className="text-sm font-medium text-foreground">Password</Label>
+                <Label htmlFor="signup-password" className="text-sm font-medium text-foreground">{translatePage("Password")}</Label>
                 <Input id="signup-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" className="h-11 rounded-none border border-border bg-background text-foreground caret-foreground text-base" />
               </div>
               <Button type="submit" className="w-full h-11 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-base font-semibold" disabled={isSubmitting}>
-                {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Creating account...</> : <><UserPlus className="mr-2 h-4 w-4" />Create account</>}
+                {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{translatePage("Creating account...")}</> : <><UserPlus className="mr-2 h-4 w-4" />{translatePage("Create account")}</>}
               </Button>
               <button type="button" onClick={() => setIsSigningUp(false)} className="w-full text-sm text-primary hover:text-primary/80 font-medium flex items-center justify-center gap-1">
-                <ArrowLeft className="h-3 w-3" /> Back to Sign In
+                <ArrowLeft className="h-3 w-3" />  {translatePage("Back to Sign In")}
               </button>
             </form>
           ) : (
             // Sign In Form
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="username" className="text-sm font-medium text-foreground">Username</Label>
+                <Label htmlFor="username" className="text-sm font-medium text-foreground">{translatePage("Username")}</Label>
                 <Input
                   id="username"
                   value={username}
@@ -598,7 +614,7 @@ export default function Auth() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-sm font-medium text-foreground">Password</Label>
+                <Label htmlFor="password" className="text-sm font-medium text-foreground">{translatePage("Password")}</Label>
                 <div className="relative">
                   <Input
                     id="password"
@@ -628,35 +644,38 @@ export default function Auth() {
                     className="rounded h-3.5 w-3.5"
                   />
                   <Label htmlFor="remember" className="text-xs font-normal text-muted-foreground cursor-pointer">
-                    Remember me
+
+                    {translatePage("Remember me")}
                   </Label>
                 </div>
                 <Link
                   to="/forgot-password"
                   className="text-sm text-primary hover:text-primary/80 font-medium"
                 >
-                  Forgot password?
+
+                  {translatePage("Forgot password?")}
                 </Link>
               </div>
 
               <Button type="submit" className="w-full h-11 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-base font-semibold mt-2" disabled={isSubmitting || isPrefetching}>
                 {isPrefetching ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-label="Loading" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-label={translatePage("Loading")} />
                 ) : isSubmitting ? (
-                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Signing in...</>
+                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{translatePage("Signing in...")}</>
                 ) : (
-                  <><LogIn className="mr-2 h-4 w-4" />Sign In</>
+                  <><LogIn className="mr-2 h-4 w-4" />{translatePage("Sign In")}</>
                 )}
               </Button>
               {signupEnabled && (
                 <button type="button" onClick={() => setIsSigningUp(true)} className="w-full text-sm text-primary hover:text-primary/80 font-medium flex items-center justify-center gap-1">
-                  <UserPlus className="h-4 w-4" /> Create an account
+                  <UserPlus className="h-4 w-4" />  {translatePage("Create an account")}
                 </button>
               )}
             </form>
           )}
             <p className="text-center text-xs text-muted-foreground mt-3">
-              Need help? Contact your school administrator
+
+              {translatePage("Need help? Contact your school administrator")}
             </p>
             </div>
           </div>

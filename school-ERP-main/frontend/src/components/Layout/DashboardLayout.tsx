@@ -6,11 +6,13 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { azureApi } from "@/integrations/azure/client";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { NotificationsDropdown } from "@/components/NotificationsDropdown";
+import { LanguageSelector } from "@/components/LanguageSelector";
 import { AdminSearchBar } from "@/components/AdminSearchBar";
 import { SCHOOL_NAME } from "@/constants/school";
 import { useAdminNavigation } from "@/hooks/useAdminNavigation";
@@ -67,6 +69,13 @@ import {
   Unlock,
   Search,
   X,
+  Newspaper,
+  Images,
+  BookOpen,
+  Home,
+  Building2,
+  Calendar,
+  FileCheck,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import {
@@ -84,6 +93,7 @@ interface DashboardLayoutProps {
 // Theme toggle component for dark/light/system mode
 function ThemeToggle() {
   const { theme, setTheme } = useTheme();
+  const { t: translateTheme } = useLanguage();
 
   const cycleTheme = () => {
     if (theme === "light") {
@@ -102,9 +112,9 @@ function ThemeToggle() {
   };
 
   const getTooltip = () => {
-    if (theme === "dark") return "Dark mode (click for system)";
-    if (theme === "light") return "Light mode (click for dark)";
-    return "System mode (click for light)";
+    if (theme === "dark") return translateTheme("Dark mode (click for system)");
+    if (theme === "light") return translateTheme("Light mode (click for dark)");
+    return translateTheme("System mode (click for light)");
   };
 
   return (
@@ -122,8 +132,6 @@ function ThemeToggle() {
     </TooltipProvider>
   );
 }
-
-import { Newspaper, Images, BookOpen, Home, Building2, Calendar, FileCheck } from "lucide-react";
 
 // Icon color values (actual hex/rgb for inline styles to override theme)
 const iconColorValues: Record<string, string> = {
@@ -190,6 +198,7 @@ const navigation = [
 ];
 
 function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (path: string) => void; isNavigating: boolean; pendingPath: string | null }) {
+  const { language, t: translateSidebar } = useLanguage();
   const location = useLocation();
   const { user } = useAuth();
   const { state, isMobile, openMobile } = useSidebar();
@@ -223,7 +232,12 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
   const useLightText = isGradient && sidebarTextType !== 'dark';
 
   return (
-    <Sidebar collapsible="icon" className={cn(sidebarClass, "relative overflow-hidden border-r")} style={sidebarStyle}>
+    <Sidebar
+      side={language === "ar" ? "right" : "left"}
+      collapsible="icon"
+      className={cn(sidebarClass, "relative overflow-hidden", language === "ar" ? "border-l" : "border-r")}
+      style={sidebarStyle}
+    >
       {/* Decorative bubble pattern */}
       <div className="absolute inset-0 pointer-events-none opacity-10">
         <div className="absolute top-0 left-0 w-20 h-20 bg-white rounded-full -translate-x-1/2 -translate-y-1/2" />
@@ -246,7 +260,7 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Search pages..."
+              placeholder={translateSidebar("Search pages...")}
               value={navSearchQuery}
               onChange={(e) => setNavSearchQuery(e.target.value)}
               className="h-8 pl-8 pr-8 text-sm bg-white border-border placeholder:text-slate-400 focus-visible:ring-primary/30 !text-slate-900 dark:!text-slate-900 dark:placeholder:text-slate-500"
@@ -305,12 +319,13 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
                                 ) : (
                                   <item.icon className="h-5 w-5" color="#ffffff" stroke="#ffffff" />
                                 )}
-                                <span>{item.name}</span>
+                                <span>{translateSidebar(item.name)}</span>
                               </SidebarMenuButton>
                               {isDashboard && !collapsed && (
                                 <SidebarTrigger
                                   className={cn(
-                                    "h-7 w-7 p-0 shrink-0 rounded-md transition-colors mr-1",
+                                  "h-7 w-7 p-0 shrink-0 rounded-md transition-colors",
+                                  language === "ar" ? "ml-1" : "mr-1",
                                     useLightText 
                                       ? "text-white/70 hover:text-white hover:bg-white/10" 
                                       : isGradient 
@@ -318,13 +333,14 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
                                         : "text-muted-foreground hover:text-foreground hover:bg-muted"
                                   )}
                                 >
-                                  <ChevronLeft className="h-4 w-4" />
+                                  {language === "ar" ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
                                 </SidebarTrigger>
                               )}
                               {isDashboard && collapsed && (
                                 <SidebarTrigger
                                   className={cn(
-                                    "absolute right-1 h-6 w-6 p-0 shrink-0 rounded-md transition-colors",
+                                  "absolute h-6 w-6 p-0 shrink-0 rounded-md transition-colors",
+                                  language === "ar" ? "left-1" : "right-1",
                                     useLightText 
                                       ? "text-white/70 hover:text-white hover:bg-white/10" 
                                       : isGradient 
@@ -332,14 +348,14 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
                                         : "text-muted-foreground hover:text-foreground hover:bg-muted"
                                   )}
                                 >
-                                  <ChevronRight className="h-4 w-4" />
+                                  {language === "ar" ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                                 </SidebarTrigger>
                               )}
                             </div>
                           </TooltipTrigger>
                           {collapsed && (
-                            <TooltipContent side="right">
-                              {item.name}
+                            <TooltipContent side={language === "ar" ? "left" : "right"}>
+                              {translateSidebar(item.name)}
                             </TooltipContent>
                           )}
                         </Tooltip>
@@ -362,6 +378,7 @@ let profileCache: { full_name: string; avatar_url: string | null } | null = null
 let profileCacheUserId: string | null = null;
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
+  const { language, t: translateDashboard } = useLanguage();
   const [profile, setProfile] = useState<any>(profileCache);
   const navigate = useNavigate();
   const { user, logout } = useAuth();
@@ -376,8 +393,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     profileCacheUserId = null;
     await logout();
     toast({
-      title: "Logged out",
-      description: "You have been successfully logged out.",
+      title: translateDashboard("Logged out"),
+      description: translateDashboard("You have been successfully logged out."),
     });
     navigate("/");
   };
@@ -468,7 +485,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <SidebarProvider>
       <GlobalContextMenu>
-        <div className={cn("admin-portal relative h-screen w-full flex flex-col overflow-hidden", getPageBackgroundClass())} style={getPageBackgroundStyle()}>
+        <div
+          dir={language === "ar" ? "rtl" : "ltr"}
+          className={cn("admin-portal relative h-screen w-full flex flex-col overflow-hidden", getPageBackgroundClass())}
+          style={getPageBackgroundStyle()}
+        >
         <div
           className={cn(
             "pointer-events-none absolute top-0 left-0 right-0 h-0.5 bg-primary/80 transition-all duration-300",
@@ -485,11 +506,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           </SidebarTrigger>
           
           {/* School Logo and Name */}
-          <div className="flex items-center gap-2 min-w-0 sm:justify-center md:justify-start">
+          <div className="order-1 flex items-center gap-2 min-w-0 sm:justify-center md:justify-start">
             <div className="h-10 w-10 md:h-12 md:w-12 lg:h-16 lg:w-16 overflow-hidden rounded-t-none rounded-b-[2rem] flex-shrink-0">
               <img
                 src={schoolLogo}
-                alt="School Logo"
+                alt={translateDashboard("School Logo")}
                 className="h-full w-full object-contain p-0"
               />
             </div>
@@ -498,16 +519,23 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             </span>
           </div>
           
-          {/* Admin Search Bar - Centered */}
+          {/* Admin search stays between the brand and controls, moving left in RTL. */}
           {(user?.role === "admin" || user?.role === "developer") && (
-            <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 w-full max-w-2xl px-8">
+            <div className={cn(
+              "hidden min-w-0 flex-1 max-w-2xl px-4 lg:flex",
+              language === "ar" ? "order-3" : "order-2",
+            )}>
               <div className="w-full">
                 <AdminSearchBar />
               </div>
             </div>
           )}
 
-          <div className="flex items-center gap-1 sm:gap-2 md:gap-3 ml-auto flex-shrink-0">
+          <div className={cn(
+            "flex items-center gap-1 sm:gap-2 md:gap-3 flex-shrink-0",
+            language === "ar" ? "order-2" : "order-3 ml-auto",
+          )}>
+            <LanguageSelector />
             <span className="hidden sm:inline-flex items-center text-base font-medium text-muted-foreground max-w-[200px] truncate">
               {displayName}
             </span>
@@ -527,18 +555,21 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuItem onClick={() => navigateTo("/profile")} className="cursor-pointer">
                   <User className="mr-2 h-4 w-4" />
-                  Profile
+
+                  {translateDashboard("Profile")}
                 </DropdownMenuItem>
                 {(user?.role === "admin" || user?.role === "developer") && (
                   <DropdownMenuItem onClick={() => navigateTo("/settings")} className="cursor-pointer">
                     <Settings className="mr-2 h-4 w-4" />
-                    Settings
+
+                    {translateDashboard("Settings")}
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
-                  Logout
+
+                  {translateDashboard("Logout")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -577,6 +608,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
 // Bottom Navigation Component for mobile
 function BottomNavigation({ onNavigate, isNavigating, pendingPath }: { onNavigate: (path: string) => void; isNavigating: boolean; pendingPath: string | null }) {
+  const { t: translateBottomNavigation } = useLanguage();
   const location = useLocation();
   const { user } = useAuth();
   const { getBottomNavClass } = useUIStyles();
@@ -601,7 +633,7 @@ function BottomNavigation({ onNavigate, isNavigating, pendingPath }: { onNavigat
       "fixed bottom-0 left-0 right-0 z-50 lg:hidden border-t safe-area-inset-bottom",
       getBottomNavClass()
     )}>
-      <div className="flex items-stretch justify-around min-h-16 px-1 py-1">
+      <div className="flex items-stretch justify-around min-h-12 px-1 py-0">
         {bottomNavItems.map((item) => {
           const isActive = location.pathname === item.href;
           const isPending = pendingPath === item.href;
@@ -610,19 +642,21 @@ function BottomNavigation({ onNavigate, isNavigating, pendingPath }: { onNavigat
               key={item.name}
               onClick={(e) => handleNavClick(e, item.href)}
               className={cn(
-                "h-14 min-w-0 flex-1 flex flex-col items-center justify-center gap-0.5 px-1 py-1 text-[11px] font-medium leading-tight rounded-md transition-all",
-                isActive 
-                  ? "text-primary bg-primary/15 shadow-sm" 
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/30",
+                "group h-10 min-w-0 flex-1 flex flex-col items-center justify-center gap-0.5 rounded-md bg-transparent px-1 py-0 text-[10px] font-medium leading-tight hover:bg-transparent active:bg-transparent",
                 isPending && "opacity-70"
               )}
             >
               {isPending ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin text-primary" />
               ) : (
-                <item.icon className={cn("h-5 w-5 transition-transform", isActive && "scale-110")} />
+                <item.icon
+                  className={cn(
+                    "h-4 w-4 transition-colors",
+                    isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary group-active:text-primary",
+                  )}
+                />
               )}
-              <span className="max-w-full truncate">{item.name}</span>
+              <span className="max-w-full truncate text-muted-foreground">{translateBottomNavigation(item.name)}</span>
             </button>
           );
         })}

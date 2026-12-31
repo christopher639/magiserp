@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { X, Download } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -9,6 +10,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 export function PWAInstallPrompt() {
+  const { t } = useLanguage();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
 
@@ -55,17 +57,18 @@ export function PWAInstallPrompt() {
             <X className="h-4 w-4" />
           </Button>
           <div className="flex items-center gap-3">
-            <img src="/icon.png" alt="App Icon" className="h-12 w-12 rounded-lg" />
+            <img src="/icon.png" alt={t("App Icon")} className="h-12 w-12 rounded-lg" />
             <div>
-              <CardTitle className="text-base">Install School App</CardTitle>
-              <CardDescription className="text-xs">Add to your home screen for quick access</CardDescription>
+              <CardTitle className="text-base">{t("Install School App")}</CardTitle>
+              <CardDescription className="text-xs">{t("Add to your home screen for quick access")}</CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent className="pt-0">
           <Button onClick={handleInstall} className="w-full rounded-sm" size="sm">
             <Download className="mr-2 h-4 w-4" />
-            Download
+
+            {t("Download")}
           </Button>
         </CardContent>
       </Card>

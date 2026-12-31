@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const avatarColors = [
   "bg-red-500", "bg-blue-500", "bg-green-500", "bg-yellow-500", 
@@ -34,6 +35,7 @@ const getInitials = (firstName: string, lastName: string) => {
 };
 
 const Teachers = () => {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -77,7 +79,8 @@ const Teachers = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-4 flex-wrap">
             <CardTitle className="text-base">
-              Teachers
+
+              {translatePage("Teachers")}
               <span className="ml-2 text-sm font-normal text-muted-foreground">({filteredTeachers.length})</span>
             </CardTitle>
             {/* Inline filter chips */}
@@ -125,7 +128,8 @@ const Teachers = () => {
               {!searchQuery && (
                 <Button size="sm" onClick={() => setAddDialogOpen(true)} className="mt-1">
                   <Plus className="h-3.5 w-3.5 mr-1" />
-                  Add First Teacher
+
+                  {translatePage("Add First Teacher")}
                 </Button>
               )}
             </div>
@@ -151,12 +155,12 @@ const Teachers = () => {
                   <thead className="border-b border-border bg-muted/50 sticky top-0 z-10">
                     <tr className="text-left font-medium text-muted-foreground">
                       <th className="px-2.5 py-2 w-8"></th>
-                      <th className="px-2.5 py-2">Name</th>
-                      <th className="px-2.5 py-2 hidden md:table-cell">Phone</th>
-                      <th className="px-2.5 py-2 hidden lg:table-cell">Class</th>
-                      <th className="px-2.5 py-2 hidden xl:table-cell">Hired Date</th>
-                      <th className="px-2.5 py-2">Status</th>
-                      <th className="px-2.5 py-2 text-right w-16">Actions</th>
+                      <th className="px-2.5 py-2">{translatePage("Name")}</th>
+                      <th className="px-2.5 py-2 hidden md:table-cell">{translatePage("Phone")}</th>
+                      <th className="px-2.5 py-2 hidden lg:table-cell">{translatePage("Class")}</th>
+                      <th className="px-2.5 py-2 hidden xl:table-cell">{translatePage("Hired Date")}</th>
+                      <th className="px-2.5 py-2">{translatePage("Status")}</th>
+                      <th className="px-2.5 py-2 text-right w-16">{translatePage("Actions")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -237,7 +241,7 @@ const Teachers = () => {
                               variant="ghost"
                               size="icon"
                               className="h-6 w-6"
-                              title="Send Message"
+                              title={translatePage("Send Message")}
                               onClick={(e) => { e.stopPropagation(); setMessageTargetTeacher(teacher); setSendMessageOpen(true); }}
                             >
                               <Send className="h-3 w-3" />
@@ -268,13 +272,13 @@ const Teachers = () => {
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem onClick={() => { setMessageTargetTeacher(teacher); setSendMessageOpen(true); }}>
-                                  <Send className="mr-2 h-3 w-3" /> Send Message
+                                  <Send className="mr-2 h-3 w-3" />  {translatePage("Send Message")}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => setPreviewTeacher(teacher)}>
-                                  <User className="mr-2 h-3 w-3" /> Preview
+                                  <User className="mr-2 h-3 w-3" />  {translatePage("Preview")}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleTeacherClick(teacher.id)}>
-                                  <Eye className="mr-2 h-3 w-3" /> View Profile
+                                  <Eye className="mr-2 h-3 w-3" />  {translatePage("View Profile")}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -295,7 +299,7 @@ const Teachers = () => {
     <Card className="h-full flex flex-col min-h-0">
       <CardHeader className="py-3 px-4 shrink-0">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle className="text-sm">Teacher Preview</CardTitle>
+          <CardTitle className="text-sm">{translatePage("Teacher Preview")}</CardTitle>
           {previewTeacher && (
             <Button
               variant="ghost"
@@ -331,9 +335,9 @@ const Teachers = () => {
                     { label: "Status", value: <Badge variant={previewTeacher.status === "active" ? "default" : "secondary"} className="text-xs capitalize">{previewTeacher.status || "active"}</Badge> },
                     { label: "Class Teacher", value: (previewTeacher as any).classStreams?.length > 0
                       ? <div className="flex flex-wrap gap-1 justify-end">{(previewTeacher as any).classStreams.map((cs: any, i: number) => <Badge key={i} variant="outline" className="text-xs">{cs.gradeName} {cs.streamName}</Badge>)}</div>
-                      : <span className="text-xs text-muted-foreground">Not assigned</span>
+                      : <span className="text-xs text-muted-foreground">{translatePage("Not assigned")}</span>
                     },
-                    { label: "Specialization", value: previewTeacher.specialization ? <Badge variant="outline" className="text-xs">{previewTeacher.specialization}</Badge> : <span className="text-xs text-muted-foreground">N/A</span> },
+                    { label: "Specialization", value: previewTeacher.specialization ? <Badge variant="outline" className="text-xs">{previewTeacher.specialization}</Badge> : <span className="text-xs text-muted-foreground">{translatePage("N/A")}</span> },
                     { label: "Email", value: <span className="text-xs text-right break-all">{previewTeacher.email || "N/A"}</span> },
                     { label: "Phone", value: <span className="text-xs">{previewTeacher.phone || "N/A"}</span> },
                     { label: "Hired Date", value: <span className="text-xs">{previewTeacher.hired_date ? new Date(previewTeacher.hired_date).toLocaleDateString() : "N/A"}</span> },
@@ -354,15 +358,17 @@ const Teachers = () => {
                     onClick={() => { setMessageTargetTeacher(previewTeacher); setSendMessageOpen(true); }}
                   >
                     <Send className="h-3.5 w-3.5" />
-                    Send Message
+
+                    {translatePage("Send Message")}
                   </Button>
                   <Button size="sm" className="w-full" onClick={() => handleTeacherClick(previewTeacher.id)}>
-                    Open Profile
+
+                    {translatePage("Open Profile")}
                   </Button>
                 </div>
               </>
             ) : (
-              <p className="text-xs text-muted-foreground">Select a teacher to preview details.</p>
+              <p className="text-xs text-muted-foreground">{translatePage("Select a teacher to preview details.")}</p>
             )}
           </div>
         </ScrollArea>
@@ -378,16 +384,17 @@ const Teachers = () => {
           <div className="flex-shrink-0">
             <h1 className="text-xl font-bold flex items-center gap-2">
               <GraduationCap className="h-6 w-6 text-primary" />
-              Teachers
+
+              {translatePage("Teachers")}
             </h1>
-            <p className="text-xs text-muted-foreground">Manage teaching staff</p>
+            <p className="text-xs text-muted-foreground">{translatePage("Manage teaching staff")}</p>
           </div>
           
           <div className="w-full lg:flex-1 lg:max-w-md lg:mx-4 min-w-0">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
-                placeholder="Search by name, email, or employee number..."
+                placeholder={translatePage("Search by name, email, or employee number...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9 h-8 text-sm bg-background border-input"
@@ -403,11 +410,13 @@ const Teachers = () => {
               onClick={() => { setMessageTargetTeacher(null); setSendMessageOpen(true); }}
             >
               <Send className="h-3.5 w-3.5" />
-              Send Message
+
+              {translatePage("Send Message")}
             </Button>
             <Button onClick={() => setAddDialogOpen(true)} size="sm" className="gap-2 flex-1 sm:flex-none">
               <Plus className="h-3.5 w-3.5" />
-              Add Teacher
+
+              {translatePage("Add Teacher")}
             </Button>
           </div>
         </div>

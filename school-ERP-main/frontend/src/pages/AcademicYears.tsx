@@ -9,8 +9,10 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { DashboardLayout } from "@/components/Layout/DashboardLayout";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function AcademicYears() {
+  const { t: translatePage } = useLanguage();
   const [year, setYear] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -37,11 +39,11 @@ export default function AcademicYears() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["academic-years"] });
       setYear("");
-      toast({ title: "Success", description: "Academic year created" });
+      toast({ title: translatePage("Success"), description: translatePage("Academic year created") });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -58,11 +60,11 @@ export default function AcademicYears() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["academic-years"] });
-      toast({ title: "Success", description: "Academic year updated" });
+      toast({ title: translatePage("Success"), description: translatePage("Academic year updated") });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -79,11 +81,11 @@ export default function AcademicYears() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["academic-years"] });
-      toast({ title: "Success", description: "Academic year deleted" });
+      toast({ title: translatePage("Success"), description: translatePage("Academic year deleted") });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -94,8 +96,8 @@ export default function AcademicYears() {
     e.preventDefault();
     if (!year.trim()) {
       toast({
-        title: "Error",
-        description: "Please enter an academic year",
+        title: translatePage("Error"),
+        description: translatePage("Please enter an academic year"),
         variant: "destructive",
       });
       return;
@@ -107,20 +109,21 @@ export default function AcademicYears() {
     <DashboardLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold">Academic Years</h1>
+          <h1 className="text-xl font-bold">{translatePage("Academic Years")}</h1>
           <p className="text-sm text-muted-foreground">
-            Manage academic years for fee structures and reporting
+
+            {translatePage("Manage academic years for fee structures and reporting")}
           </p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Add Academic Year</CardTitle>
+            <CardTitle>{translatePage("Add Academic Year")}</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="flex gap-4">
               <div className="flex-1">
-                <Label htmlFor="year">Academic Year (e.g., 2024/2025)</Label>
+                <Label htmlFor="year">{translatePage("Academic Year (e.g., 2024/2025)")}</Label>
                 <Input
                   id="year"
                   value={year}
@@ -134,7 +137,8 @@ export default function AcademicYears() {
                 ) : (
                   <Plus className="w-4 h-4 mr-2" />
                 )}
-                Add Year
+
+                {translatePage("Add Year")}
               </Button>
             </form>
           </CardContent>
@@ -142,7 +146,7 @@ export default function AcademicYears() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Academic Years</CardTitle>
+            <CardTitle>{translatePage("Academic Years")}</CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
@@ -160,13 +164,14 @@ export default function AcademicYears() {
                       <span className="text-lg font-semibold">{ay.year}</span>
                       {ay.is_active && (
                         <span className="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">
-                          Active
+
+                          {translatePage("Active")}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="flex items-center gap-2">
-                        <Label htmlFor={`active-${ay.id}`}>Active</Label>
+                        <Label htmlFor={`active-${ay.id}`}>{translatePage("Active")}</Label>
                         <Switch
                           id={`active-${ay.id}`}
                           checked={ay.is_active}
@@ -189,7 +194,8 @@ export default function AcademicYears() {
               </div>
             ) : (
               <p className="text-center text-muted-foreground py-8">
-                No academic years found. Add one to get started.
+
+                {translatePage("No academic years found. Add one to get started.")}
               </p>
             )}
           </CardContent>

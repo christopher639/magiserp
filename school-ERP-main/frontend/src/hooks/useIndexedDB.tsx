@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { dbManager as db, STORES } from "@/utils/indexedDB";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function useIndexedDB<T = any>(storeName: string) {
   const [data, setData] = useState<T[]>([]);
@@ -17,8 +18,8 @@ export function useIndexedDB<T = any>(storeName: string) {
     } catch (error: any) {
       console.error(`Error loading from IndexedDB (${storeName}):`, error);
       toast({
-        title: "Cache Error",
-        description: "Failed to load cached data",
+        title: t("Cache Error"),
+        description: t("Failed to load cached data"),
         variant: "destructive",
       });
     } finally {
@@ -35,8 +36,8 @@ export function useIndexedDB<T = any>(storeName: string) {
     } catch (error: any) {
       console.error(`Error saving to IndexedDB (${storeName}):`, error);
       toast({
-        title: "Cache Error",
-        description: "Failed to cache data locally",
+        title: t("Cache Error"),
+        description: t("Failed to cache data locally"),
         variant: "destructive",
       });
       return false;
@@ -119,16 +120,16 @@ export function useIndexedDB<T = any>(storeName: string) {
       await saveData(serverData);
       
       toast({
-        title: "Sync Complete",
-        description: `${storeName} data synced successfully`,
+        title: t("Sync Complete"),
+        description: `${storeName} ${t("data synced successfully")}`,
       });
       
       return true;
     } catch (error: any) {
       console.error(`Error syncing ${storeName}:`, error);
       toast({
-        title: "Sync Failed",
-        description: "Using cached data",
+        title: t("Sync Failed"),
+        description: t("Using cached data"),
         variant: "destructive",
       });
       return false;
@@ -160,6 +161,7 @@ export function useIndexedDB<T = any>(storeName: string) {
 
 // Hook for managing offline queue
 export function useOfflineQueue() {
+  const { t } = useLanguage();
   const { data: queue, addItem, deleteItem, clearData } = useIndexedDB(STORES.SYNC_QUEUE);
   const { toast } = useToast();
 
@@ -177,8 +179,8 @@ export function useOfflineQueue() {
     await addItem(queueItem);
     
     toast({
-      title: "Queued for Sync",
-      description: "Your changes will sync when you're online",
+      title: t("Queued for Sync"),
+      description: t("Your changes will sync when you're online"),
     });
   }, [addItem]);
 
@@ -188,8 +190,8 @@ export function useOfflineQueue() {
     if (unsynced.length === 0) return;
 
     toast({
-      title: "Syncing Changes",
-      description: `Processing ${unsynced.length} pending operations`,
+      title: t("Syncing Changes"),
+      description: `${t("Processing")} ${unsynced.length} ${t("pending operations")}`,
     });
 
     // Process queue items

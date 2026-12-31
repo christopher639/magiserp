@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { sendAdminNotificationSms } from "@/utils/adminNotificationSms";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const fetchLearnersData = async (gradeId?: string, streamId?: string, status: string = "active") => {
   const normalizedStatus = status?.trim().toLowerCase();
@@ -61,6 +62,7 @@ const fetchLearnersData = async (gradeId?: string, streamId?: string, status: st
 };
 
 export function useLearners(gradeId?: string, streamId?: string, status: string = "active") {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -82,7 +84,7 @@ export function useLearners(gradeId?: string, streamId?: string, status: string 
           await azureApi.rpc("generate_admission_number");
         if (admissionNumberError) throw admissionNumberError;
         admissionNumber = String(generatedAdmissionNumber ?? "").trim();
-        if (!admissionNumber) throw new Error("Could not generate an admission number.");
+        if (!admissionNumber) throw new Error(t("Could not generate an admission number."));
       }
 
       learnerToCreate.admission_number = admissionNumber;
@@ -130,8 +132,8 @@ export function useLearners(gradeId?: string, streamId?: string, status: string 
       }
       
       toast({
-        title: "Success",
-        description: `Learner added successfully. Admission number: ${data.admission_number}. Use it as both username and password.`,
+        title: t("Success"),
+        description: `${t("Learner added successfully.")} ${t("Admission number")}: ${data.admission_number}. ${t("Use it as both username and password.")}`,
       });
 
       // Send admin notification SMS
@@ -148,7 +150,7 @@ export function useLearners(gradeId?: string, streamId?: string, status: string 
       return data;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

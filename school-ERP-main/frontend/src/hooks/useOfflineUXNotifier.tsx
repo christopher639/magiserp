@@ -1,14 +1,16 @@
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function useOfflineUXNotifier() {
+  const { t } = useLanguage();
   const { toast } = useToast();
 
   useEffect(() => {
     const onQueued = () => {
       toast({
-        title: "Saved Offline",
-        description: "Your change was saved locally and will sync automatically when internet returns.",
+        title: t("Saved Offline"),
+        description: t("Your change was saved locally and will sync automatically when internet returns."),
       });
     };
 

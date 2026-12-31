@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { BookOpen, FileText, Loader2, NotebookPen, UploadCloud } from "lucide-react";
 import { format } from "date-fns";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface OutletContext {
   teacher: {
@@ -62,6 +63,7 @@ const initialForm = {
 };
 
 export default function TeacherNotes() {
+  const { t: translatePage } = useLanguage();
   const { teacher } = useOutletContext<OutletContext>();
   const { toast } = useToast();
   const [materials, setMaterials] = useState<MaterialRecord[]>([]);
@@ -150,7 +152,7 @@ export default function TeacherNotes() {
       }
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message || "Failed to load teaching notes.",
         variant: "destructive",
       });
@@ -164,8 +166,8 @@ export default function TeacherNotes() {
 
     if (error) {
       toast({
-        title: "Error",
-        description: "Failed to load streams.",
+        title: translatePage("Error"),
+        description: translatePage("Failed to load streams."),
         variant: "destructive",
       });
       return;
@@ -197,8 +199,8 @@ export default function TeacherNotes() {
 
     if (!teacherSessionToken) {
       toast({
-        title: "Session missing",
-        description: "Please sign in again to save teaching notes.",
+        title: translatePage("Session missing"),
+        description: translatePage("Please sign in again to save teaching notes."),
         variant: "destructive",
       });
       return;
@@ -222,8 +224,8 @@ export default function TeacherNotes() {
       if (error) throw error;
 
       toast({
-        title: "Saved",
-        description: "Teaching material is now available to learners in the AI tutor.",
+        title: translatePage("Saved"),
+        description: translatePage("Teaching material is now available to learners in the AI tutor."),
       });
 
       setFormData(initialForm);
@@ -231,7 +233,7 @@ export default function TeacherNotes() {
       await loadTeacherNotesPage();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: translatePage("Error"),
         description: error.message || "Failed to save teaching material.",
         variant: "destructive",
       });
@@ -252,13 +254,14 @@ export default function TeacherNotes() {
     <div className="space-y-6 px-2 py-4 sm:px-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Teaching Notes</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{translatePage("Teaching Notes")}</h1>
           <p className="text-sm text-muted-foreground">
-            Add revision notes and lesson content for your assigned learning areas.
+
+            {translatePage("Add revision notes and lesson content for your assigned learning areas.")}
           </p>
         </div>
         <Badge variant="secondary" className="w-fit">
-          {materials.length} material{materials.length === 1 ? "" : "s"}
+          {materials.length}  {translatePage("material")}{materials.length === 1 ? "" : "s"}
         </Badge>
       </div>
 
@@ -267,20 +270,22 @@ export default function TeacherNotes() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <NotebookPen className="h-5 w-5 text-primary" />
-              Create teaching material
+
+              {translatePage("Create teaching material")}
             </CardTitle>
             <CardDescription>
-              Learners will use these notes inside their AI tutor for revision and personalized support.
+
+              {translatePage("Learners will use these notes inside their AI tutor for revision and personalized support.")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div className="grid gap-4 lg:grid-cols-2">
                 <div className="space-y-2">
-                  <Label>Learning Area *</Label>
+                  <Label>{translatePage("Learning Area *")}</Label>
                   <Select value={formData.learning_area_id} onValueChange={handleLearningAreaChange}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select learning area" />
+                      <SelectValue placeholder={translatePage("Select learning area")} />
                     </SelectTrigger>
                     <SelectContent>
                       {learningAreas.map((area) => (
@@ -293,25 +298,25 @@ export default function TeacherNotes() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Material Type *</Label>
+                  <Label>{translatePage("Material Type *")}</Label>
                   <Select value={formData.material_type} onValueChange={(value) => setFormData((prev) => ({ ...prev, material_type: value }))}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Choose type" />
+                      <SelectValue placeholder={translatePage("Choose type")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="notes">Notes</SelectItem>
-                      <SelectItem value="lesson">Lesson</SelectItem>
-                      <SelectItem value="revision">Revision</SelectItem>
-                      <SelectItem value="worksheet">Worksheet</SelectItem>
+                      <SelectItem value="notes">{translatePage("Notes")}</SelectItem>
+                      <SelectItem value="lesson">{translatePage("Lesson")}</SelectItem>
+                      <SelectItem value="revision">{translatePage("Revision")}</SelectItem>
+                      <SelectItem value="worksheet">{translatePage("Worksheet")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Grade *</Label>
+                  <Label>{translatePage("Grade *")}</Label>
                   <Select value={formData.grade_id} onValueChange={handleGradeChange} disabled={!formData.learning_area_id}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select grade" />
+                      <SelectValue placeholder={translatePage("Select grade")} />
                     </SelectTrigger>
                     <SelectContent>
                       {availableGrades.map((grade) => (
@@ -324,13 +329,13 @@ export default function TeacherNotes() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Stream</Label>
+                  <Label>{translatePage("Stream")}</Label>
                   <Select value={formData.stream_id} onValueChange={(value) => setFormData((prev) => ({ ...prev, stream_id: value }))} disabled={!formData.grade_id}>
                     <SelectTrigger>
-                      <SelectValue placeholder="All streams" />
+                      <SelectValue placeholder={translatePage("All streams")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all-streams">All streams in this grade</SelectItem>
+                      <SelectItem value="all-streams">{translatePage("All streams in this grade")}</SelectItem>
                       {streams.map((stream) => (
                         <SelectItem key={stream.id} value={stream.id}>
                           {stream.name}
@@ -342,46 +347,48 @@ export default function TeacherNotes() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="title">Title *</Label>
+                <Label htmlFor="title">{translatePage("Title *")}</Label>
                 <Input
                   id="title"
                   value={formData.title}
                   onChange={(event) => setFormData((prev) => ({ ...prev, title: event.target.value }))}
-                  placeholder="Example: Fractions revision guide"
+                  placeholder={translatePage("Example: Fractions revision guide")}
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="summary">Short Summary</Label>
+                <Label htmlFor="summary">{translatePage("Short Summary")}</Label>
                 <Textarea
                   id="summary"
                   rows={3}
                   value={formData.summary}
                   onChange={(event) => setFormData((prev) => ({ ...prev, summary: event.target.value }))}
-                  placeholder="What should the learner focus on in this material?"
+                  placeholder={translatePage("What should the learner focus on in this material?")}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="content">Teaching Material *</Label>
+                <Label htmlFor="content">{translatePage("Teaching Material *")}</Label>
                 <Textarea
                   id="content"
                   rows={12}
                   value={formData.content}
                   onChange={(event) => setFormData((prev) => ({ ...prev, content: event.target.value }))}
-                  placeholder="Paste lesson notes, worked examples, key points, revision questions, and explanations here."
+                  placeholder={translatePage("Paste lesson notes, worked examples, key points, revision questions, and explanations here.")}
                   required
                 />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/30 p-3">
                 <p className="text-sm text-muted-foreground">
-                  Published materials are immediately used by the learner AI tutor.
+
+                  {translatePage("Published materials are immediately used by the learner AI tutor.")}
                 </p>
                 <Button type="submit" disabled={saving}>
                   {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UploadCloud className="mr-2 h-4 w-4" />}
-                  Save Material
+
+                  {translatePage("Save Material")}
                 </Button>
               </div>
             </form>
@@ -392,19 +399,22 @@ export default function TeacherNotes() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BookOpen className="h-5 w-5 text-primary" />
-              Saved materials
+
+              {translatePage("Saved materials")}
             </CardTitle>
             <CardDescription>
-              Review the notes already available to learners from your portal.
+
+              {translatePage("Review the notes already available to learners from your portal.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {materials.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border/70 px-6 py-12 text-center">
                 <FileText className="mb-3 h-10 w-10 text-muted-foreground" />
-                <p className="font-medium">No teaching materials yet</p>
+                <p className="font-medium">{translatePage("No teaching materials yet")}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Your saved notes will appear here after the first upload.
+
+                  {translatePage("Your saved notes will appear here after the first upload.")}
                 </p>
               </div>
             ) : (
@@ -439,7 +449,7 @@ export default function TeacherNotes() {
                   </p>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                    <span>Updated {format(new Date(material.updated_at), "MMM dd, yyyy • hh:mm a")}</span>
+                    <span>{translatePage("Updated")} {format(new Date(material.updated_at), "MMM dd, yyyy • hh:mm a")}</span>
                     <Badge variant={material.is_published ? "default" : "secondary"}>
                       {material.is_published ? "Published" : "Draft"}
                     </Badge>

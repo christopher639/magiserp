@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { sendAdminNotificationSms } from "@/utils/adminNotificationSms";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function useTransactions(invoiceId?: string, learnerId?: string) {
+  const { t } = useLanguage();
   const [transactions, setTransactions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -42,7 +44,7 @@ export function useTransactions(invoiceId?: string, learnerId?: string) {
       setTransactions(data || []);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -78,8 +80,8 @@ export function useTransactions(invoiceId?: string, learnerId?: string) {
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Payment recorded successfully",
+        title: t("Success"),
+        description: t("Payment recorded successfully"),
       });
 
       // Send admin notification SMS
@@ -92,7 +94,7 @@ export function useTransactions(invoiceId?: string, learnerId?: string) {
       return data;
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

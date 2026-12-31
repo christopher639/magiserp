@@ -15,8 +15,10 @@ import { DollarSign, TrendingDown, FileText, Receipt, Smartphone, Info, Search, 
 import { format } from "date-fns";
 import { MpesaPaymentDialog } from "@/components/MpesaPaymentDialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function LearnerFeesPortal() {
+  const { t: translatePage } = useLanguage();
   const [selectedLearnerId, setSelectedLearnerId] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
@@ -124,25 +126,26 @@ export default function LearnerFeesPortal() {
     <DashboardLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold">Learner Fees Portal</h1>
+          <h1 className="text-xl font-bold">{translatePage("Learner Fees Portal")}</h1>
           <p className="text-sm text-muted-foreground">
-            View comprehensive fee information and payment history
+
+            {translatePage("View comprehensive fee information and payment history")}
           </p>
         </div>
 
         {/* Learner Search */}
         <Card>
           <CardHeader>
-            <CardTitle>Search Learner</CardTitle>
-            <CardDescription>Search by admission number or name</CardDescription>
+            <CardTitle>{translatePage("Search Learner")}</CardTitle>
+            <CardDescription>{translatePage("Search by admission number or name")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="max-w-md relative">
-              <Label>Learner</Label>
+              <Label>{translatePage("Learner")}</Label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Enter admission number or name..."
+                  placeholder={translatePage("Enter admission number or name...")}
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
@@ -188,7 +191,8 @@ export default function LearnerFeesPortal() {
               
               {showDropdown && searchQuery.trim() && filteredLearners.length === 0 && !learnersLoading && (
                 <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-md shadow-lg p-4 text-center text-muted-foreground">
-                  No learners found matching "{searchQuery}"
+
+                  {translatePage("No learners found matching \"")}{searchQuery}"
                 </div>
               )}
             </div>
@@ -200,24 +204,24 @@ export default function LearnerFeesPortal() {
             {/* Learner Info */}
             <Card>
               <CardHeader>
-                <CardTitle>Learner Information</CardTitle>
+                <CardTitle>{translatePage("Learner Information")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-4 md:grid-cols-4">
                   <div>
-                    <p className="text-sm text-muted-foreground">Name</p>
+                    <p className="text-sm text-muted-foreground">{translatePage("Name")}</p>
                     <p className="font-medium">{selectedLearner.first_name} {selectedLearner.last_name}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Admission Number</p>
+                    <p className="text-sm text-muted-foreground">{translatePage("Admission Number")}</p>
                     <p className="font-medium">{selectedLearner.admission_number}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Grade</p>
+                    <p className="text-sm text-muted-foreground">{translatePage("Grade")}</p>
                     <p className="font-medium">{selectedLearner.current_grade?.name || "N/A"}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Academic Year</p>
+                    <p className="text-sm text-muted-foreground">{translatePage("Academic Year")}</p>
                     <p className="font-medium">{currentPeriod?.academic_year || "N/A"}</p>
                   </div>
                 </div>
@@ -230,7 +234,8 @@ export default function LearnerFeesPortal() {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm font-medium flex items-center gap-2">
                     <DollarSign className="h-4 w-4" />
-                    Current Term Balance
+
+                    {translatePage("Current Term Balance")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -240,7 +245,8 @@ export default function LearnerFeesPortal() {
                   {currentTermBalance < 0 && (
                     <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
                       <TrendingDown className="h-3 w-3" />
-                      Overpaid (Credit)
+
+                      {translatePage("Overpaid (Credit)")}
                     </p>
                   )}
                 </CardContent>
@@ -250,14 +256,15 @@ export default function LearnerFeesPortal() {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm font-medium flex items-center gap-2">
                     <DollarSign className="h-4 w-4" />
-                    Overall Balance
+
+                    {translatePage("Overall Balance")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className={`text-2xl font-bold ${overallBalance < 0 ? 'text-primary' : overallBalance > 0 ? 'text-destructive' : 'text-foreground'}`}>
                     {overallBalance < 0 && '-'}${Math.abs(overallBalance).toFixed(2)}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">All Terms</p>
+                  <p className="text-xs text-muted-foreground mt-1">{translatePage("All Terms")}</p>
                 </CardContent>
               </Card>
 
@@ -265,12 +272,13 @@ export default function LearnerFeesPortal() {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm font-medium flex items-center gap-2">
                     <Receipt className="h-4 w-4" />
-                    Total Paid
+
+                    {translatePage("Total Paid")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-primary">${totalPaid.toFixed(2)}</div>
-                  <p className="text-xs text-muted-foreground mt-1">All Payments</p>
+                  <p className="text-xs text-muted-foreground mt-1">{translatePage("All Payments")}</p>
                 </CardContent>
               </Card>
 
@@ -278,12 +286,13 @@ export default function LearnerFeesPortal() {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm font-medium flex items-center gap-2">
                     <FileText className="h-4 w-4" />
-                    Total Fees
+
+                    {translatePage("Total Fees")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">${totalDue.toFixed(2)}</div>
-                  <p className="text-xs text-muted-foreground mt-1">Annual</p>
+                  <p className="text-xs text-muted-foreground mt-1">{translatePage("Annual")}</p>
                 </CardContent>
               </Card>
             </div>
@@ -291,20 +300,21 @@ export default function LearnerFeesPortal() {
             {/* M-Pesa Payment Instructions */}
             <Alert className="border-green-200 bg-green-50 dark:bg-green-950/20 dark:border-green-800">
               <Smartphone className="h-4 w-4 text-green-600" />
-              <AlertTitle className="text-green-800 dark:text-green-400">Pay via M-Pesa</AlertTitle>
+              <AlertTitle className="text-green-800 dark:text-green-400">{translatePage("Pay via M-Pesa")}</AlertTitle>
               <AlertDescription className="text-green-700 dark:text-green-300">
                 <div className="mt-2 space-y-2">
-                  <p className="font-medium">To pay school fees via M-Pesa:</p>
+                  <p className="font-medium">{translatePage("To pay school fees via M-Pesa:")}</p>
                   <ol className="list-decimal list-inside space-y-1 text-sm">
-                    <li>Go to M-Pesa menu on your phone</li>
-                    <li>Select <strong>Lipa na M-Pesa</strong> → <strong>Pay Bill</strong></li>
-                    <li>Enter Business Number: <strong className="font-mono">600426</strong></li>
-                    <li>Enter Account Number: <strong className="font-mono">{selectedLearner?.admission_number}</strong></li>
-                    <li>Enter the amount you wish to pay</li>
-                    <li>Confirm and enter your M-Pesa PIN</li>
+                    <li>{translatePage("Go to M-Pesa menu on your phone")}</li>
+                    <li>{translatePage("Select")} <strong>{translatePage("Lipa na M-Pesa")}</strong> → <strong>{translatePage("Pay Bill")}</strong></li>
+                    <li>{translatePage("Enter Business Number:")} <strong className="font-mono">600426</strong></li>
+                    <li>{translatePage("Enter Account Number:")} <strong className="font-mono">{selectedLearner?.admission_number}</strong></li>
+                    <li>{translatePage("Enter the amount you wish to pay")}</li>
+                    <li>{translatePage("Confirm and enter your M-Pesa PIN")}</li>
                   </ol>
                   <p className="text-xs mt-2 text-muted-foreground">
-                    Payments are automatically recorded to the learner's account using the admission number as reference.
+
+                    {translatePage("Payments are automatically recorded to the learner's account using the admission number as reference.")}
                   </p>
                 </div>
               </AlertDescription>
@@ -313,27 +323,27 @@ export default function LearnerFeesPortal() {
             {/* Invoices */}
             <Card>
               <CardHeader>
-                <CardTitle>Fee Invoices</CardTitle>
-                <CardDescription>Term-wise fee breakdown - Click "Pay via M-Pesa" to initiate payment</CardDescription>
+                <CardTitle>{translatePage("Fee Invoices")}</CardTitle>
+                <CardDescription>{translatePage("Term-wise fee breakdown - Click \"Pay via M-Pesa\" to initiate payment")}</CardDescription>
               </CardHeader>
               <CardContent>
                 {invoicesLoading ? (
-                  <p className="text-sm text-muted-foreground">Loading invoices...</p>
+                  <p className="text-sm text-muted-foreground">{translatePage("Loading invoices...")}</p>
                 ) : invoices.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No invoices found</p>
+                  <p className="text-sm text-muted-foreground">{translatePage("No invoices found")}</p>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Invoice #</TableHead>
-                        <TableHead>Term</TableHead>
-                        <TableHead>Year</TableHead>
-                        <TableHead className="text-right">Total Amount</TableHead>
-                        <TableHead className="text-right">Discount</TableHead>
-                        <TableHead className="text-right">Paid</TableHead>
-                        <TableHead className="text-right">Balance</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Action</TableHead>
+                        <TableHead>{translatePage("Invoice #")}</TableHead>
+                        <TableHead>{translatePage("Term")}</TableHead>
+                        <TableHead>{translatePage("Year")}</TableHead>
+                        <TableHead className="text-right">{translatePage("Total Amount")}</TableHead>
+                        <TableHead className="text-right">{translatePage("Discount")}</TableHead>
+                        <TableHead className="text-right">{translatePage("Paid")}</TableHead>
+                        <TableHead className="text-right">{translatePage("Balance")}</TableHead>
+                        <TableHead>{translatePage("Status")}</TableHead>
+                        <TableHead>{translatePage("Action")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -376,7 +386,8 @@ export default function LearnerFeesPortal() {
                                 onClick={() => handleMpesaPayment(invoice)}
                               >
                                 <Smartphone className="h-3 w-3 mr-1" />
-                                M-Pesa
+
+                                {translatePage("M-Pesa")}
                               </Button>
                             )}
                           </TableCell>
@@ -392,24 +403,24 @@ export default function LearnerFeesPortal() {
             {/* Payment History */}
             <Card>
               <CardHeader>
-                <CardTitle>Payment History</CardTitle>
-                <CardDescription>All recorded payments</CardDescription>
+                <CardTitle>{translatePage("Payment History")}</CardTitle>
+                <CardDescription>{translatePage("All recorded payments")}</CardDescription>
               </CardHeader>
               <CardContent>
                 {transactionsLoading ? (
-                  <p className="text-sm text-muted-foreground">Loading transactions...</p>
+                  <p className="text-sm text-muted-foreground">{translatePage("Loading transactions...")}</p>
                 ) : transactions.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No payments recorded</p>
+                  <p className="text-sm text-muted-foreground">{translatePage("No payments recorded")}</p>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Transaction #</TableHead>
-                        <TableHead>Date</TableHead>
-                        <TableHead>Invoice</TableHead>
-                        <TableHead>Method</TableHead>
-                        <TableHead className="text-right">Amount</TableHead>
-                        <TableHead>Reference</TableHead>
+                        <TableHead>{translatePage("Transaction #")}</TableHead>
+                        <TableHead>{translatePage("Date")}</TableHead>
+                        <TableHead>{translatePage("Invoice")}</TableHead>
+                        <TableHead>{translatePage("Method")}</TableHead>
+                        <TableHead className="text-right">{translatePage("Amount")}</TableHead>
+                        <TableHead>{translatePage("Reference")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>

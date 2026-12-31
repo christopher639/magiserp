@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export type LedgerEntryType =
   | "charge"
@@ -50,6 +51,7 @@ const EMPTY_SUMMARY: LedgerSummary = {
 const num = (v: any) => Number(v || 0);
 
 export function useLearnerLedger(learnerId?: string) {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -158,7 +160,7 @@ export function useLearnerLedger(learnerId?: string) {
       /** For reversals: true adds the amount back to the balance, false reduces it. */
       increases_balance?: boolean;
     }) => {
-      if (!learnerId) throw new Error("No learner selected");
+      if (!learnerId) throw new Error(t("No learner selected"));
 
       // charges increase what is owed, everything else reduces it
       const increasesBalance =
@@ -207,7 +209,7 @@ export function useLearnerLedger(learnerId?: string) {
       if (rpcError) throw rpcError;
     },
     onSuccess: async () => {
-      toast({ title: "Saved", description: "The learner's fee account has been updated." });
+      toast({ title: t("Saved"), description: t("The learner's fee account has been updated.") });
       await queryClient.invalidateQueries({ queryKey: ["learnerLedger", learnerId] });
       await queryClient.refetchQueries({ queryKey: ["learnerLedger", learnerId] });
       queryClient.invalidateQueries({ queryKey: ["financeOverview"] });
@@ -217,8 +219,8 @@ export function useLearnerLedger(learnerId?: string) {
     },
     onError: (error: any) => {
       toast({
-        title: "Could not save",
-        description: error?.message || "Please try again.",
+        title: t("Could not save"),
+        description: error?.message || t("Please try again."),
         variant: "destructive",
       });
     },
@@ -265,13 +267,13 @@ export function useLearnerLedger(learnerId?: string) {
       throw error;
     },
     onSuccess: () => {
-      toast({ title: "Entry removed", description: "The account balance has been recalculated." });
+      toast({ title: t("Entry removed"), description: t("The account balance has been recalculated.") });
       refreshAll();
     },
     onError: (error: any) => {
       toast({
-        title: "Could not remove entry",
-        description: error?.message || "Please try again.",
+        title: t("Could not remove entry"),
+        description: error?.message || t("Please try again."),
         variant: "destructive",
       });
     },
@@ -321,7 +323,7 @@ export function useLearnerLedger(learnerId?: string) {
       }
 
       if (input.entry.source !== "manual") {
-        throw new Error("This line comes from an invoice and cannot be edited here.");
+        throw new Error(t("This line comes from an invoice and cannot be edited here."));
       }
 
       const methodLabel = input.payment_method.replace("_", " ");
@@ -330,7 +332,7 @@ export function useLearnerLedger(learnerId?: string) {
         .update({
           amount: -amount,
           entry_date: input.entry_date,
-          description: `Payment received — ${methodLabel}${ref ? ` (Ref: ${ref})` : ""}`,
+          description: `${t("Payment received")} — ${methodLabel}${ref ? ` (${t("Ref")}: ${ref})` : ""}`,
           edited_by: (await azureApi.auth.getUser()).data.user?.id ?? null,
         })
         .eq("id", input.entry.id)
@@ -338,13 +340,13 @@ export function useLearnerLedger(learnerId?: string) {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast({ title: "Payment updated", description: "The fee account has been recalculated." });
+      toast({ title: t("Payment updated"), description: t("The fee account has been recalculated.") });
       refreshAll();
     },
     onError: (error: any) => {
       toast({
-        title: "Could not update payment",
-        description: error?.message || "Please try again.",
+        title: t("Could not update payment"),
+        description: error?.message || t("Please try again."),
         variant: "destructive",
       });
     },

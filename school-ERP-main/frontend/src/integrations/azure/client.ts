@@ -1,4 +1,9 @@
 import type { Database } from "./types";
+import { translate } from "@/i18n/translations";
+const utilityT = (text: string) =>
+  typeof window !== "undefined" && localStorage.getItem("preferred_language") === "ar"
+    ? translate(text, "ar")
+    : text;
 
 const configuredApiUrl = import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV ? "http://localhost:3001" : undefined);
@@ -50,9 +55,9 @@ class QueryBuilder implements PromiseLike<Result<any>> {
         body: this.operation === "select" ? undefined : JSON.stringify({ operation: this.operation, values: this.payload, filters: Object.fromEntries(this.params) }),
       });
       const body = await response.json();
-      if (!response.ok) return { data: null, error: { message: body.error || "Request failed" } };
+      if (!response.ok) return { data: null, error: { message: body.error || utilityT("Request failed") } };
       return { data: body.data, error: null, count: body.count };
-    } catch (error) { return { data: null, error: { message: error instanceof Error ? error.message : "API request failed" } }; }
+    } catch (error) { return { data: null, error: { message: error instanceof Error ? error.message : utilityT("API request failed") } }; }
   }
 }
 
@@ -71,10 +76,10 @@ class RpcBuilder implements PromiseLike<Result<any>> {
         body: JSON.stringify(this.args),
       });
       const body = await response.json();
-      if (!response.ok) return { data: null, error: { message: body.error || "Request failed" } };
+      if (!response.ok) return { data: null, error: { message: body.error || utilityT("Request failed") } };
       return { data: body.data, error: null };
     } catch (error) {
-      return { data: null, error: { message: error instanceof Error ? error.message : "API request failed" } };
+      return { data: null, error: { message: error instanceof Error ? error.message : utilityT("API request failed") } };
     }
   }
 }
@@ -93,11 +98,11 @@ async function authRequest(path: string, body: unknown, method = "POST") {
   try {
     const response = await fetch(`${API_URL}${path}`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const result = await response.json();
-    if (!response.ok) return { data: null, error: { message: result.error || "Authentication failed" } };
+    if (!response.ok) return { data: null, error: { message: result.error || utilityT("Authentication failed") } };
     if (result.session) localStorage.setItem("azure_session", JSON.stringify(result.session));
     return { data: result, error: null };
   } catch {
-    return { data: null, error: { message: `Authentication service unavailable. Start the backend at ${API_URL}.` } };
+    return { data: null, error: { message: `${utilityT("Authentication service unavailable.")} ${utilityT("Start the backend at")} ${API_URL}.` } };
   }
 }
 
@@ -107,8 +112,8 @@ export const azureApi = {
   from: (table: keyof Database["public"]["Tables"] | string) => new QueryBuilder(String(table)),
   rpc: (name: string, args?: Record<string, unknown>) => new RpcBuilder(name, args || {}),
   auth,
-  functions: { invoke: (name: string, options?: { body?: unknown }) => fetch(`${API_URL}/api/functions/${name}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(options?.body || {}) }).then(async (response) => ({ data: await response.json(), error: response.ok ? null : { message: "Function request failed" } })) },
-  storage: { from: () => ({ upload: async () => ({ data: null, error: { message: "File storage API is not migrated yet" } }), getPublicUrl: () => ({ data: { publicUrl: "" } }) }) },
+  functions: { invoke: (name: string, options?: { body?: unknown }) => fetch(`${API_URL}/api/functions/${name}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(options?.body || {}) }).then(async (response) => ({ data: await response.json(), error: response.ok ? null : { message: utilityT("Function request failed") } })) },
+  storage: { from: () => ({ upload: async () => ({ data: null, error: { message: utilityT("File storage API is not migrated yet") } }), getPublicUrl: () => ({ data: { publicUrl: "" } }) }) },
   channel: () => {
     const channel = {
       on: () => channel,

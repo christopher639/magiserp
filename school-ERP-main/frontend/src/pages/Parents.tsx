@@ -27,6 +27,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const avatarColors = [
   "bg-red-500", "bg-blue-500", "bg-green-500", "bg-yellow-500",
@@ -68,6 +69,7 @@ const fetchParents = async (): Promise<ParentRow[]> => {
 };
 
 const Parents = () => {
+  const { t: translatePage } = useLanguage();
   const { schoolInfo } = useSchoolInfo();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -170,8 +172,8 @@ const Parents = () => {
     if (!editingParent) return;
     if (!form.first_name.trim() || !form.last_name.trim() || !form.phone.trim()) {
       toast({
-        title: "Missing information",
-        description: "First name, last name and phone number are required.",
+        title: translatePage("Missing information"),
+        description: translatePage("First name, last name and phone number are required."),
         variant: "destructive",
       });
       return;
@@ -192,13 +194,13 @@ const Parents = () => {
 
       if (error) throw error;
 
-      toast({ title: "Parent updated", description: "Parent information saved successfully." });
+      toast({ title: translatePage("Parent updated"), description: translatePage("Parent information saved successfully.") });
       setEditingParent(null);
       queryClient.invalidateQueries({ queryKey: ["parents-admin"] });
       queryClient.invalidateQueries({ queryKey: ["learners"] });
     } catch (error: any) {
       toast({
-        title: "Update failed",
+        title: translatePage("Update failed"),
         description: error.message || "Could not update parent information.",
         variant: "destructive",
       });
@@ -209,12 +211,12 @@ const Parents = () => {
 
   const handleSendMessage = async () => {
     if (!messageParent || !messageText.trim()) {
-      toast({ title: "Message required", description: "Enter a message before sending.", variant: "destructive" });
+      toast({ title: translatePage("Message required"), description: translatePage("Enter a message before sending."), variant: "destructive" });
       return;
     }
     const child = messageParent.children?.[0];
     if (!child) {
-      toast({ title: "No learner linked", description: "This parent has no linked learner to use for messaging.", variant: "destructive" });
+      toast({ title: translatePage("No learner linked"), description: translatePage("This parent has no linked learner to use for messaging."), variant: "destructive" });
       return;
     }
 
@@ -241,11 +243,11 @@ const Parents = () => {
       });
       if (response.error) throw response.error;
 
-      toast({ title: "Message sent", description: `SMS sent to ${messageParent.first_name} ${messageParent.last_name}.` });
+      toast({ title: translatePage("Message sent"), description: `SMS sent to ${messageParent.first_name} ${messageParent.last_name}.` });
       setMessageParent(null);
       setMessageText("");
     } catch (error: any) {
-      toast({ title: "Message failed", description: error.message || "Could not send the message.", variant: "destructive" });
+      toast({ title: translatePage("Message failed"), description: error.message || "Could not send the message.", variant: "destructive" });
     } finally {
       setSendingMessage(false);
     }
@@ -257,8 +259,8 @@ const Parents = () => {
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 shrink-0">
           <div>
-            <h1 className="text-xl font-bold text-foreground">Parents</h1>
-            <p className="text-xs text-muted-foreground">Manage parent and guardian information</p>
+            <h1 className="text-xl font-bold text-foreground">{translatePage("Parents")}</h1>
+            <p className="text-xs text-muted-foreground">{translatePage("Manage parent and guardian information")}</p>
           </div>
 
           <div className="grid w-full min-w-0 flex-1 grid-cols-3 items-center gap-1 sm:gap-2 lg:max-w-2xl">
@@ -275,10 +277,10 @@ const Parents = () => {
               onValueChange={(value) => setRelationshipFilter(value === "all" ? "" : value)}
             >
               <SelectTrigger className="w-full min-w-0 px-2 text-xs sm:px-3 sm:text-sm">
-                <SelectValue placeholder="All Relationships" />
+                <SelectValue placeholder={translatePage("All Relationships")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Relationships</SelectItem>
+                <SelectItem value="all">{translatePage("All Relationships")}</SelectItem>
                 {relationships.map((rel) => (
                   <SelectItem key={rel} value={rel} className="capitalize">
                     {rel}
@@ -291,13 +293,13 @@ const Parents = () => {
               onValueChange={(value) => setPhoneFilter(value || "")}
             >
               <SelectTrigger className="w-full min-w-0 px-2 text-xs sm:px-3 sm:text-sm">
-                <SelectValue placeholder="All Phone Numbers" />
+                <SelectValue placeholder={translatePage("All Phone Numbers")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="safaricom">Safaricom</SelectItem>
-                <SelectItem value="airtel">Airtel</SelectItem>
-                <SelectItem value="absent">Absent Subscriber</SelectItem>
-                <SelectItem value="none">No Phone Number</SelectItem>
+                <SelectItem value="safaricom">{translatePage("Safaricom")}</SelectItem>
+                <SelectItem value="airtel">{translatePage("Airtel")}</SelectItem>
+                <SelectItem value="absent">{translatePage("Absent Subscriber")}</SelectItem>
+                <SelectItem value="none">{translatePage("No Phone Number")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -307,9 +309,9 @@ const Parents = () => {
         <Card className="flex-1 flex flex-col min-h-0 overflow-hidden">
           <CardHeader className="shrink-0 py-3 px-4">
             <div className="flex items-center justify-between">
-              <CardTitle>All Parents ({filteredParents.length})</CardTitle>
+              <CardTitle>{translatePage("All Parents (")}{filteredParents.length})</CardTitle>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">Show:</span>
+                <span className="text-xs text-muted-foreground">{translatePage("Show:")}</span>
                 <Select value={String(pageSize)} onValueChange={(v) => setPageSize(Number(v))}>
                   <SelectTrigger className="h-7 w-[80px] text-xs">
                     <SelectValue />
@@ -318,7 +320,7 @@ const Parents = () => {
                     <SelectItem value="25">25</SelectItem>
                     <SelectItem value="50">50</SelectItem>
                     <SelectItem value="100">100</SelectItem>
-                    <SelectItem value="-1">All</SelectItem>
+                    <SelectItem value="-1">{translatePage("All")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -333,7 +335,7 @@ const Parents = () => {
               </div>
             ) : filteredParents.length === 0 ? (
               <div className="text-center py-10">
-                <p className="text-muted-foreground">No parents found</p>
+                <p className="text-muted-foreground">{translatePage("No parents found")}</p>
               </div>
             ) : (
               <>
@@ -355,11 +357,11 @@ const Parents = () => {
                     <table className="w-full table-fixed text-sm">
                       <thead className="border-b border-border bg-muted/50 sticky top-0 z-10">
                         <tr className="text-left font-medium text-muted-foreground">
-                          <th className="w-1/4 px-1 py-2 text-center sm:w-1/5 sm:px-2">Photo</th>
-                          <th className="w-1/4 px-1 py-2 sm:w-1/5 sm:px-2">Name</th>
-                          <th className="hidden px-1 py-2 sm:table-cell sm:w-1/5 sm:px-2">Phone</th>
-                          <th className="w-1/4 px-1 py-2 text-center sm:w-1/5 sm:px-2">Status</th>
-                          <th className="w-1/4 px-1 py-2 text-center sm:w-1/5 sm:px-2">Profile</th>
+                          <th className="w-1/4 px-1 py-2 text-center sm:w-1/5 sm:px-2">{translatePage("Photo")}</th>
+                          <th className="w-1/4 px-1 py-2 sm:w-1/5 sm:px-2">{translatePage("Name")}</th>
+                          <th className="hidden px-1 py-2 sm:table-cell sm:w-1/5 sm:px-2">{translatePage("Phone")}</th>
+                          <th className="w-1/4 px-1 py-2 text-center sm:w-1/5 sm:px-2">{translatePage("Status")}</th>
+                          <th className="w-1/4 px-1 py-2 text-center sm:w-1/5 sm:px-2">{translatePage("Profile")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border">
@@ -388,7 +390,7 @@ const Parents = () => {
                               <span className="block truncate text-foreground text-sm">{parent.phone || "N/A"}</span>
                             </td>
                             <td className="px-1 py-1.5 text-center sm:px-2">
-                              <Badge variant="secondary" className="text-xs">Active</Badge>
+                              <Badge variant="secondary" className="text-xs">{translatePage("Active")}</Badge>
                             </td>
                             <td className="px-1 py-1.5 sm:px-2">
                               <div className="flex flex-col items-center justify-center sm:flex-row sm:justify-end">
@@ -396,8 +398,8 @@ const Parents = () => {
                                   variant="ghost"
                                   size="icon"
                                   className="h-7 w-7 sm:h-8 sm:w-8"
-                                  aria-label="Message parent"
-                                  title="Message parent"
+                                  aria-label={translatePage("Message parent")}
+                                  title={translatePage("Message parent")}
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setMessageParent(parent);
@@ -414,7 +416,8 @@ const Parents = () => {
                                     navigate(`/parents/${parent.id}`);
                                   }}
                                 >
-                                  Profile
+
+                                  {translatePage("Profile")}
                                 </Button>
                               </div>
                             </td>
@@ -427,8 +430,9 @@ const Parents = () => {
                 {pageSize !== -1 && totalPages > 1 && (
                   <div className="flex items-center justify-between px-4 py-2 border-t border-border bg-muted/30 shrink-0">
                     <span className="text-xs text-muted-foreground">
-                      Showing {(currentPage - 1) * pageSize + 1}–
-                      {Math.min(currentPage * pageSize, totalParents)} of {totalParents}
+
+                      {translatePage("Showing")} {(currentPage - 1) * pageSize + 1}–
+                      {Math.min(currentPage * pageSize, totalParents)}  {translatePage("of")} {totalParents}
                     </span>
                     <div className="flex items-center gap-1">
                       <Button
@@ -438,7 +442,8 @@ const Parents = () => {
                         disabled={currentPage === 1}
                         onClick={() => setCurrentPage((p) => p - 1)}
                       >
-                        Previous
+
+                        {translatePage("Previous")}
                       </Button>
                       <span className="text-xs text-muted-foreground px-2">
                         {currentPage} / {totalPages}
@@ -450,7 +455,8 @@ const Parents = () => {
                         disabled={currentPage === totalPages}
                         onClick={() => setCurrentPage((p) => p + 1)}
                       >
-                        Next
+
+                        {translatePage("Next")}
                       </Button>
                     </div>
                   </div>
@@ -464,24 +470,25 @@ const Parents = () => {
       <Dialog open={!!messageParent} onOpenChange={(open) => !open && setMessageParent(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Message {messageParent?.first_name} {messageParent?.last_name}</DialogTitle>
+            <DialogTitle>{translatePage("Message")} {messageParent?.first_name} {messageParent?.last_name}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">Send an SMS to {messageParent?.phone || "this parent"}.</p>
+            <p className="text-sm text-muted-foreground">{translatePage("Send an SMS to")} {messageParent?.phone || "this parent"}.</p>
             <Textarea
               value={messageText}
               onChange={(e) => setMessageText(e.target.value)}
-              placeholder="Write your message..."
+              placeholder={translatePage("Write your message...")}
               rows={5}
               maxLength={480}
             />
             <p className="text-right text-xs text-muted-foreground">{messageText.length}/480</p>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setMessageParent(null)} disabled={sendingMessage}>Cancel</Button>
+            <Button variant="outline" onClick={() => setMessageParent(null)} disabled={sendingMessage}>{translatePage("Cancel")}</Button>
             <Button onClick={handleSendMessage} disabled={sendingMessage || !messageText.trim()}>
               {sendingMessage && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Send Message
+
+              {translatePage("Send Message")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -491,11 +498,11 @@ const Parents = () => {
       <Dialog open={!!editingParent} onOpenChange={(open) => !open && setEditingParent(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Edit Parent Information</DialogTitle>
+            <DialogTitle>{translatePage("Edit Parent Information")}</DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="p-first">First Name *</Label>
+              <Label htmlFor="p-first">{translatePage("First Name *")}</Label>
               <Input
                 id="p-first"
                 value={form.first_name}
@@ -503,7 +510,7 @@ const Parents = () => {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="p-last">Last Name *</Label>
+              <Label htmlFor="p-last">{translatePage("Last Name *")}</Label>
               <Input
                 id="p-last"
                 value={form.last_name}
@@ -511,7 +518,7 @@ const Parents = () => {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="p-phone">Phone *</Label>
+              <Label htmlFor="p-phone">{translatePage("Phone *")}</Label>
               <Input
                 id="p-phone"
                 value={form.phone}
@@ -519,7 +526,7 @@ const Parents = () => {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="p-email">Email</Label>
+              <Label htmlFor="p-email">{translatePage("Email")}</Label>
               <Input
                 id="p-email"
                 type="email"
@@ -528,16 +535,16 @@ const Parents = () => {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="p-rel">Relationship</Label>
+              <Label htmlFor="p-rel">{translatePage("Relationship")}</Label>
               <Input
                 id="p-rel"
-                placeholder="Father, Mother, Guardian"
+                placeholder={translatePage("Father, Mother, Guardian")}
                 value={form.relationship}
                 onChange={(e) => setForm({ ...form, relationship: e.target.value })}
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="p-addr">Address</Label>
+              <Label htmlFor="p-addr">{translatePage("Address")}</Label>
               <Input
                 id="p-addr"
                 value={form.address}
@@ -547,11 +554,13 @@ const Parents = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditingParent(null)} disabled={saving}>
-              Cancel
+
+              {translatePage("Cancel")}
             </Button>
             <Button onClick={handleSave} disabled={saving}>
               {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Save Changes
+
+              {translatePage("Save Changes")}
             </Button>
           </DialogFooter>
         </DialogContent>

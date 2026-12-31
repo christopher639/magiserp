@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Grade {
   id: string;
@@ -38,6 +39,7 @@ export function GradeSelect({
   className,
   showCounts = false,
 }: GradeSelectProps) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -71,7 +73,7 @@ export function GradeSelect({
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search grades..."
+            placeholder={t("Search grades...")}
             className="h-8 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 text-sm"
             autoFocus
           />
@@ -80,7 +82,8 @@ export function GradeSelect({
           <div className="grid grid-cols-2 gap-1 p-2">
             {filtered.length === 0 ? (
               <div className="col-span-2 py-6 text-center text-sm text-muted-foreground">
-                No grade found.
+
+                {t("No grade found.")}
               </div>
             ) : (
               filtered.map((grade) => (
@@ -107,7 +110,7 @@ export function GradeSelect({
                     <span className="truncate font-medium">{grade.name}</span>
                     {showCounts && (grade.learner_count !== undefined || grade.stream_count !== undefined) && (
                       <span className="text-xs text-muted-foreground truncate">
-                        {grade.learner_count || 0} learners • {grade.stream_count || 0} streams
+                        {grade.learner_count || 0}  {t("learners •")} {grade.stream_count || 0}  {t("streams")}
                       </span>
                     )}
                   </div>

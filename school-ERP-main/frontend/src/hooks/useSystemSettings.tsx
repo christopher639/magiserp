@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface SystemSetting {
   id: string;
@@ -12,6 +13,7 @@ interface SystemSetting {
 }
 
 export function useSystemSettings() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -51,14 +53,14 @@ export function useSystemSettings() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['system-settings'] });
       toast({
-        title: "Setting Updated",
-        description: "The setting has been updated successfully",
+        title: t("Setting Updated"),
+        description: t("The setting has been updated successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
-        description: error.message || "Failed to update setting",
+        title: t("Error"),
+        description: error.message || t("Failed to update setting"),
         variant: "destructive",
       });
     },

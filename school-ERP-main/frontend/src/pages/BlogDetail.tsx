@@ -5,6 +5,7 @@ import { usePublicSchoolInfo } from "@/hooks/usePublicSchoolInfo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, Calendar, Heart, User, Loader2, GraduationCap } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Blog {
   id: string;
@@ -25,6 +26,7 @@ const getVisitorId = (): string => {
 };
 
 export default function BlogDetail() {
+  const { t: translatePage } = useLanguage();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { schoolInfo } = usePublicSchoolInfo();
@@ -125,7 +127,7 @@ export default function BlogDetail() {
           <div className="flex items-center justify-between h-16">
             <Link to="/" className="flex items-center gap-2">
               {schoolInfo?.logo_url ? (
-                <img src={schoolInfo.logo_url} alt="Logo" className="h-8 w-8 object-contain rounded" />
+                <img src={schoolInfo.logo_url} alt={translatePage("Logo")} className="h-8 w-8 object-contain rounded" />
               ) : (
                 <div className="h-8 w-8 bg-primary/10 rounded flex items-center justify-center">
                   <User className="h-4 w-4 text-primary" />
@@ -135,7 +137,8 @@ export default function BlogDetail() {
             </Link>
             <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back
+
+              {translatePage("Back")}
             </Button>
           </div>
         </div>
@@ -173,7 +176,7 @@ export default function BlogDetail() {
               }`}
             >
               <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
-              {blog.likes_count} likes
+              {blog.likes_count}  {translatePage("likes")}
             </button>
           </div>
 
@@ -192,7 +195,8 @@ export default function BlogDetail() {
         <div className="mt-12 pt-8 border-t border-border">
           <Button variant="outline" onClick={() => navigate("/")}>
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Home
+
+            {translatePage("Back to Home")}
           </Button>
         </div>
       </main>
@@ -203,14 +207,14 @@ export default function BlogDetail() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               {schoolInfo?.logo_url ? (
-                <img src={schoolInfo.logo_url} alt="Logo" className="h-8 w-8 object-contain" />
+                <img src={schoolInfo.logo_url} alt={translatePage("Logo")} className="h-8 w-8 object-contain" />
               ) : (
                 <GraduationCap className="h-6 w-6 text-primary" />
               )}
               <span className="font-bold text-foreground">{schoolInfo?.school_name || "School"}</span>
             </div>
             <p className="text-muted-foreground text-sm text-center">
-              © {new Date().getFullYear()} {schoolInfo?.school_name || "School"}. All rights reserved.
+              © {new Date().getFullYear()} {schoolInfo?.school_name || "School"}{translatePage(". All rights reserved.")}
             </p>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface GradeLearningArea {
   id: string;
@@ -48,6 +49,7 @@ interface LearnerLearningArea {
 }
 
 export function useLearningAreaRegistration() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -152,13 +154,13 @@ export function useLearningAreaRegistration() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["grade-learning-areas"] });
       toast({
-        title: "Success",
-        description: "Learning areas registered for grade successfully",
+        title: t("Success"),
+        description: t("Learning areas registered for grade successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -178,13 +180,13 @@ export function useLearningAreaRegistration() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["grade-learning-areas"] });
       toast({
-        title: "Success",
-        description: "Learning area removed from grade",
+        title: t("Success"),
+        description: t("Learning area removed from grade"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -217,13 +219,13 @@ export function useLearningAreaRegistration() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["learner-learning-areas"] });
       toast({
-        title: "Success",
-        description: "Learning areas registered for learner successfully",
+        title: t("Success"),
+        description: t("Learning areas registered for learner successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -243,13 +245,13 @@ export function useLearningAreaRegistration() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["learner-learning-areas"] });
       toast({
-        title: "Success",
-        description: "Learning area removed from learner",
+        title: t("Success"),
+        description: t("Learning area removed from learner"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

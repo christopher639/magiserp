@@ -9,6 +9,7 @@ import { useGrades } from "@/hooks/useGrades";
 import { useStreams } from "@/hooks/useStreams";
 import { Loader2 } from "lucide-react";
 import { GradeSelect } from "@/components/GradeSelect";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface GenerateInvoicesDialogProps {
   open: boolean;
@@ -21,6 +22,7 @@ export function GenerateInvoicesDialog({
   onOpenChange,
   onGenerate,
 }: GenerateInvoicesDialogProps) {
+  const { t } = useLanguage();
   const [academicYear, setAcademicYear] = useState("");
   const [term, setTerm] = useState("");
   const [gradeId, setGradeId] = useState<string | undefined>(undefined);
@@ -62,14 +64,14 @@ export function GenerateInvoicesDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Bulk Generate Invoices</DialogTitle>
+          <DialogTitle>{t("Bulk Generate Invoices")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Academic Year</Label>
+            <Label>{t("Academic Year")}</Label>
             <Select value={academicYear} onValueChange={setAcademicYear}>
               <SelectTrigger>
-                <SelectValue placeholder="Select academic year" />
+                <SelectValue placeholder={t("Select academic year")} />
               </SelectTrigger>
               <SelectContent>
                 {academicYears.map((year) => (
@@ -82,38 +84,38 @@ export function GenerateInvoicesDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Term</Label>
+            <Label>{t("Term")}</Label>
             <Select value={term} onValueChange={setTerm}>
               <SelectTrigger>
-                <SelectValue placeholder="Select term" />
+                <SelectValue placeholder={t("Select term")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="term_1">Term 1</SelectItem>
-                <SelectItem value="term_2">Term 2</SelectItem>
-                <SelectItem value="term_3">Term 3</SelectItem>
+                <SelectItem value="term_1">{t("Term 1")}</SelectItem>
+                <SelectItem value="term_2">{t("Term 2")}</SelectItem>
+                <SelectItem value="term_3">{t("Term 3")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-2">
-            <Label>Grade (Optional - Leave empty for all grades)</Label>
+            <Label>{t("Grade (Optional - Leave empty for all grades)")}</Label>
             <GradeSelect
               grades={[{ id: "all", name: "All grades" }, ...grades]}
               value={gradeId || "all"}
               onValueChange={(value) => setGradeId(value === "all" ? undefined : value)}
-              placeholder="All grades"
+              placeholder={t("All grades")}
             />
           </div>
 
           {gradeId && gradeId !== "all" && filteredStreams.length > 0 && (
             <div className="space-y-2">
-              <Label>Stream (Optional - Leave empty for all streams in grade)</Label>
+              <Label>{t("Stream (Optional - Leave empty for all streams in grade)")}</Label>
               <Select value={streamId} onValueChange={(value) => setStreamId(value === "all" ? undefined : value)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="All streams" />
+                  <SelectValue placeholder={t("All streams")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All streams</SelectItem>
+                  <SelectItem value="all">{t("All streams")}</SelectItem>
                   {filteredStreams.map((stream) => (
                     <SelectItem key={stream.id} value={stream.id}>
                       {stream.name}
@@ -134,17 +136,20 @@ export function GenerateInvoicesDialog({
               htmlFor="previous-balances"
               className="text-sm font-normal cursor-pointer"
             >
-              Include previous term balances in new invoices
+
+              {t("Include previous term balances in new invoices")}
             </Label>
           </div>
 
           <div className="flex gap-2 justify-end">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button onClick={handleGenerate} disabled={loading || !academicYear || !term}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Generate Invoices
+
+              {t("Generate Invoices")}
             </Button>
           </div>
         </div>

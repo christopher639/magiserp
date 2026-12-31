@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface PerformanceFormula {
   id: string;
@@ -27,6 +28,7 @@ export interface FormulaExamWeight {
 }
 
 export function usePerformanceFormulas() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -93,13 +95,13 @@ export function usePerformanceFormulas() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["performance-formulas"] });
       toast({
-        title: "Success",
-        description: "Formula created successfully",
+        title: t("Success"),
+        description: t("Formula created successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -127,13 +129,13 @@ export function usePerformanceFormulas() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["performance-formulas"] });
       toast({
-        title: "Success",
-        description: "Formula updated successfully",
+        title: t("Success"),
+        description: t("Formula updated successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -160,13 +162,13 @@ export function usePerformanceFormulas() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["performance-formulas"] });
       toast({
-        title: "Success",
-        description: "Active formula updated",
+        title: t("Success"),
+        description: t("Active formula updated"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -194,13 +196,13 @@ export function usePerformanceFormulas() {
       queryClient.invalidateQueries({ queryKey: ["performance-formulas"] });
       queryClient.invalidateQueries({ queryKey: ["formula-exam-weights"] });
       toast({
-        title: "Success",
-        description: "Formula deleted successfully",
+        title: t("Success"),
+        description: t("Formula deleted successfully"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -244,13 +246,13 @@ export function usePerformanceFormulas() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["formula-exam-weights"] });
       toast({
-        title: "Success",
-        description: "Weight saved",
+        title: t("Success"),
+        description: t("Weight saved"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -270,13 +272,13 @@ export function usePerformanceFormulas() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["formula-exam-weights"] });
       toast({
-        title: "Success",
-        description: "Weight removed",
+        title: t("Success"),
+        description: t("Weight removed"),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

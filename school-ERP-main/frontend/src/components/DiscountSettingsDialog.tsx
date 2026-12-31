@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
 import { formatCurrency } from "@/lib/currency";
 import { recalculateLearnerInvoiceDiscounts } from "@/lib/learnerDiscounts";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface DiscountSettingsDialogProps {
   open: boolean;
@@ -37,6 +38,7 @@ interface LearnerDiscount {
 }
 
 export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { settings, loading, updateSettings } = useDiscountSettings();
   const { academicYears: years, currentYear } = useAcademicYears();
@@ -167,15 +169,15 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
 
     const success = await updateSettings(updates);
     if (success) {
-      toast({ title: "Settings saved successfully" });
+      toast({ title: t("Settings saved successfully") });
     }
   };
 
   const handleAddLearnerDiscount = async () => {
     if (!selectedLearner || !discountAmount || !discountReason) {
       toast({
-        title: "Missing information",
-        description: "Please select a learner, enter discount amount and reason",
+        title: t("Missing information"),
+        description: t("Please select a learner, enter discount amount and reason"),
         variant: "destructive",
       });
       return;
@@ -184,16 +186,16 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
     const discountPercentage = parseFloat(discountAmount);
     if (isNaN(discountPercentage) || discountPercentage <= 0 || discountPercentage > 100) {
       toast({
-        title: "Invalid discount",
-        description: "Discount must be between 1 and 100 percent",
+        title: t("Invalid discount"),
+        description: t("Discount must be between 1 and 100 percent"),
         variant: "destructive",
       });
       return;
     }
     if (discountPeriodTerm !== "all" && discountPeriodYear === "all") {
       toast({
-        title: "Year required",
-        description: "Select an academic year when applying discount to a specific term",
+        title: t("Year required"),
+        description: t("Select an academic year when applying discount to a specific term"),
         variant: "destructive",
       });
       return;
@@ -223,7 +225,7 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
 
         if (error) throw error;
         await recalculateLearnerInvoiceDiscounts(selectedLearner.id);
-        toast({ title: "Discount updated successfully" });
+        toast({ title: t("Discount updated successfully") });
       } else {
         // Create new discount
         const { error } = await azureApi
@@ -239,7 +241,7 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
 
         if (error) throw error;
         await recalculateLearnerInvoiceDiscounts(selectedLearner.id);
-        toast({ title: "Discount added successfully" });
+        toast({ title: t("Discount added successfully") });
       }
 
       // Reset form
@@ -253,7 +255,7 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
       fetchLearnerDiscounts();
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -263,7 +265,7 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
   };
 
   const handleRemoveDiscount = async (discountId: string) => {
-    if (!confirm("Are you sure you want to remove this discount?")) return;
+    if (!confirm(t("Are you sure you want to remove this discount?"))) return;
 
     try {
       const { error } = await azureApi
@@ -276,10 +278,10 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
       if (target?.learner_id) {
         await recalculateLearnerInvoiceDiscounts(target.learner_id);
       }
-      toast({ title: "Discount removed" });
+      toast({ title: t("Discount removed") });
       fetchLearnerDiscounts();
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     }
   };
 
@@ -294,7 +296,7 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
       await recalculateLearnerInvoiceDiscounts(discount.learner_id);
       fetchLearnerDiscounts();
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     }
   };
 
@@ -302,16 +304,17 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Fee Discount Settings</DialogTitle>
+          <DialogTitle>{t("Fee Discount Settings")}</DialogTitle>
           <DialogDescription>
-            Configure automatic fee discounts and individual learner discounts
+
+            {t("Configure automatic fee discounts and individual learner discounts")}
           </DialogDescription>
         </DialogHeader>
 
         <Tabs defaultValue="individual" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="individual">Individual Learner</TabsTrigger>
-            <TabsTrigger value="global">Global Settings</TabsTrigger>
+            <TabsTrigger value="individual">{t("Individual Learner")}</TabsTrigger>
+            <TabsTrigger value="global">{t("Global Settings")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="individual" className="space-y-4 mt-4">
@@ -319,15 +322,16 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
             <div className="p-4 border rounded-lg space-y-4">
               <h4 className="font-semibold flex items-center gap-2">
                 <Percent className="h-4 w-4" />
-                Add Individual Discount
+
+                {t("Add Individual Discount")}
               </h4>
 
               {/* Search Learner */}
               <div className="space-y-2">
-                <Label>Search Learner (by admission number or name)</Label>
+                <Label>{t("Search Learner (by admission number or name)")}</Label>
                 <div className="flex gap-2">
                   <Input
-                    placeholder="Enter admission number or name..."
+                    placeholder={t("Enter admission number or name...")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -369,7 +373,8 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
                       <Badge variant="outline">{selectedLearner.admission_number}</Badge>
                     </div>
                     <Button variant="ghost" size="sm" onClick={() => setSelectedLearner(null)}>
-                      Change
+
+                      {t("Change")}
                     </Button>
                   </div>
                 )}
@@ -379,18 +384,18 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
                 <>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Discount Percentage (%)</Label>
+                      <Label>{t("Discount Percentage (%)")}</Label>
                       <Input
                         type="number"
                         min="1"
                         max="100"
                         value={discountAmount}
                         onChange={(e) => setDiscountAmount(e.target.value)}
-                        placeholder="e.g., 10"
+                        placeholder={t("e.g., 10")}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Applies To Year</Label>
+                      <Label>{t("Applies To Year")}</Label>
                       <Select
                         value={discountPeriodYear}
                         onValueChange={(value) => {
@@ -402,7 +407,7 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">All Years (Permanent)</SelectItem>
+                          <SelectItem value="all">{t("All Years (Permanent)")}</SelectItem>
                           {years.map((year) => (
                             <SelectItem key={year.id} value={year.year}>{year.year}</SelectItem>
                           ))}
@@ -412,7 +417,7 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Applies To Term</Label>
+                    <Label>{t("Applies To Term")}</Label>
                     <Select
                       value={discountPeriodTerm}
                       onValueChange={setDiscountPeriodTerm}
@@ -422,20 +427,20 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Terms</SelectItem>
-                        <SelectItem value="term_1">Term 1</SelectItem>
-                        <SelectItem value="term_2">Term 2</SelectItem>
-                        <SelectItem value="term_3">Term 3</SelectItem>
+                        <SelectItem value="all">{t("All Terms")}</SelectItem>
+                        <SelectItem value="term_1">{t("Term 1")}</SelectItem>
+                        <SelectItem value="term_2">{t("Term 2")}</SelectItem>
+                        <SelectItem value="term_3">{t("Term 3")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Reason for Discount</Label>
+                    <Label>{t("Reason for Discount")}</Label>
                     <Input
                       value={discountReason}
                       onChange={(e) => setDiscountReason(e.target.value)}
-                      placeholder="e.g., Scholarship, Financial hardship, Special arrangement"
+                      placeholder={t("e.g., Scholarship, Financial hardship, Special arrangement")}
                     />
                   </div>
 
@@ -445,7 +450,8 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
                     className="w-full"
                   >
                     {savingDiscount ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-                    Apply Discount
+
+                    {t("Apply Discount")}
                   </Button>
                 </>
               )}
@@ -453,13 +459,13 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
 
             {/* Existing Discounts */}
             <div className="space-y-2">
-              <h4 className="font-semibold">Active Individual Discounts</h4>
+              <h4 className="font-semibold">{t("Active Individual Discounts")}</h4>
               {loadingDiscounts ? (
                 <div className="flex justify-center py-4">
                   <Loader2 className="h-5 w-5 animate-spin" />
                 </div>
               ) : learnerDiscounts.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-4">No individual discounts set</p>
+                <p className="text-sm text-muted-foreground text-center py-4">{t("No individual discounts set")}</p>
               ) : (
                 <div className="space-y-2 max-h-60 overflow-y-auto">
                   {learnerDiscounts.map((discount) => (
@@ -477,7 +483,7 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                          {discount.discount_reason} • {discount.applies_to_year || "All Years"}{discount.applies_to_term ? ` (${discount.applies_to_term.replace("_", " ").toUpperCase()})` : ""}
+                          {discount.discount_reason} ï¿½ {discount.applies_to_year || "All Years"}{discount.applies_to_term ? ` (${discount.applies_to_term.replace("_", " ").toUpperCase()})` : ""}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -506,9 +512,10 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label className="text-base font-semibold">Sibling Discount</Label>
+                  <Label className="text-base font-semibold">{t("Sibling Discount")}</Label>
                   <p className="text-sm text-muted-foreground">
-                    Discount for families with multiple children enrolled
+
+                    {t("Discount for families with multiple children enrolled")}
                   </p>
                 </div>
                 <Switch
@@ -518,7 +525,7 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
               </div>
               {siblingDiscountEnabled && (
                 <div className="space-y-2 pl-4">
-                  <Label htmlFor="siblingDiscount">Discount Percentage</Label>
+                  <Label htmlFor="siblingDiscount">{t("Discount Percentage")}</Label>
                   <div className="flex items-center gap-2">
                     <Input
                       id="siblingDiscount"
@@ -532,7 +539,8 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
                     <span className="text-sm text-muted-foreground">%</span>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Applied to 2nd child and onwards
+
+                    {t("Applied to 2nd child and onwards")}
                   </p>
                 </div>
               )}
@@ -544,9 +552,10 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label className="text-base font-semibold">Early Payment Discount</Label>
+                  <Label className="text-base font-semibold">{t("Early Payment Discount")}</Label>
                   <p className="text-sm text-muted-foreground">
-                    Discount for paying fees early in the term
+
+                    {t("Discount for paying fees early in the term")}
                   </p>
                 </div>
                 <Switch
@@ -557,7 +566,7 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
               {earlyPaymentEnabled && (
                 <div className="space-y-3 pl-4">
                   <div className="space-y-2">
-                    <Label htmlFor="earlyDiscount">Discount Percentage</Label>
+                    <Label htmlFor="earlyDiscount">{t("Discount Percentage")}</Label>
                     <div className="flex items-center gap-2">
                       <Input
                         id="earlyDiscount"
@@ -572,7 +581,7 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="earlyDays">Early Payment Window</Label>
+                    <Label htmlFor="earlyDays">{t("Early Payment Window")}</Label>
                     <div className="flex items-center gap-2">
                       <Input
                         id="earlyDays"
@@ -583,7 +592,7 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
                         max="60"
                         className="w-24"
                       />
-                      <span className="text-sm text-muted-foreground">days from term start</span>
+                      <span className="text-sm text-muted-foreground">{t("days from term start")}</span>
                     </div>
                   </div>
                 </div>
@@ -596,9 +605,10 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label className="text-base font-semibold">Bursary Support</Label>
+                  <Label className="text-base font-semibold">{t("Bursary Support")}</Label>
                   <p className="text-sm text-muted-foreground">
-                    Enable individual discount assignments for needy learners
+
+                    {t("Enable individual discount assignments for needy learners")}
                   </p>
                 </div>
                 <Switch
@@ -616,7 +626,8 @@ export function DiscountSettingsDialog({ open, onOpenChange }: DiscountSettingsD
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Close
+
+            {t("Close")}
           </Button>
         </DialogFooter>
       </DialogContent>

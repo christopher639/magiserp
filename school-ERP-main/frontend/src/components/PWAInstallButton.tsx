@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -9,6 +10,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 export function PWAInstallButton() {
+  const { t } = useLanguage();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showButton, setShowButton] = useState(false);
   const { toast } = useToast();
@@ -35,8 +37,8 @@ export function PWAInstallButton() {
       setDeferredPrompt(null);
       setShowButton(false);
       toast({
-        title: "Success",
-        description: "App installed successfully!",
+        title: t("Success"),
+        description: t("App installed successfully!"),
       });
     }
   };
@@ -48,10 +50,10 @@ export function PWAInstallButton() {
       onClick={handleInstall}
       variant="ghost"
       className="h-9 rounded-sm px-2"
-      title="Install App"
+      title={t("Install App")}
     >
       <Download className="h-4 w-4" />
-      <span>Download</span>
+      <span>{t("Download")}</span>
     </Button>
   );
 }

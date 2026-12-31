@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { useUIStyles } from "@/hooks/useUIStyles";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const financeNavigation = [
   { id: "overview", label: "Analytics", icon: LayoutDashboard },
@@ -56,6 +57,7 @@ function FinanceSidebar({
   activeSection: string;
   onSectionChange: (section: string) => void;
 }) {
+  const { t: translatePage } = useLanguage();
   const { isMobile, setOpen, setOpenMobile } = useSidebar();
   const { getSidebarClass, getSidebarStyle, getSidebarTextType, isGradientSidebar } = useUIStyles();
   const isGradient = isGradientSidebar();
@@ -117,6 +119,7 @@ export function FinanceBottomNavigation({
   activeSection: string;
   onSectionChange: (section: string) => void;
 }) {
+  const { t: translatePage } = useLanguage();
   const location = useLocation();
 
   return (
@@ -150,6 +153,7 @@ export function FinanceBottomNavigation({
 }
 
 export default function FinanceDashboard() {
+  const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, logout } = useAuth();
@@ -201,22 +205,22 @@ export default function FinanceDashboard() {
     <SidebarProvider>
       <div className="flex h-screen w-full flex-col overflow-hidden bg-muted/30">
         <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-3 sm:px-4 md:h-16 md:px-6">
-          <SidebarTrigger className="lg:hidden" aria-label="Open navigation">
+          <SidebarTrigger className="lg:hidden" aria-label={translatePage("Open navigation")}>
                 <Menu className="h-5 w-5" />
           </SidebarTrigger>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center sm:h-10 sm:w-10">
-              <img src={schoolLogo} alt="School Logo" className="h-full w-full object-contain p-1" />
+              <img src={schoolLogo} alt={translatePage("School Logo")} className="h-full w-full object-contain p-1" />
             </div>
             <div className="min-w-0">
               <h1 className="truncate text-xs font-semibold sm:text-sm">{SCHOOL_NAME}</h1>
-              <p className="hidden text-xs text-muted-foreground sm:block">Finance dashboard</p>
+              <p className="hidden text-xs text-muted-foreground sm:block">{translatePage("Finance dashboard")}</p>
             </div>
           </div>
           <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
             <div className="hidden min-w-0 text-right sm:block">
               <p className="max-w-40 truncate text-sm font-medium">{name}</p>
-              <p className="text-xs text-muted-foreground">Finance officer</p>
+              <p className="text-xs text-muted-foreground">{translatePage("Finance officer")}</p>
             </div>
 
             <DropdownMenu>
@@ -231,16 +235,19 @@ export default function FinanceDashboard() {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuItem onClick={() => navigate("/profile")} className="cursor-pointer">
                   <User className="mr-2 h-4 w-4" />
-                  Profile
+
+                  {translatePage("Profile")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/finance-dashboard?section=overview")} className="cursor-pointer">
                   <LayoutDashboard className="mr-2 h-4 w-4" />
-                  Overview
+
+                  {translatePage("Overview")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
-                  Logout
+
+                  {translatePage("Logout")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

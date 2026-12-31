@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function useLearnerJourney() {
+  const { t } = useLanguage();
   const [journeyData, setJourneyData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
@@ -111,7 +113,7 @@ export function useLearnerJourney() {
       });
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });

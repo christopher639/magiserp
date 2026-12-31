@@ -16,7 +16,9 @@ import { useVisitorAccess } from "@/hooks/useVisitorAccess";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { useLanguage } from "@/contexts/LanguageContext";
 export default function Houses() {
+  const { t: translatePage } = useLanguage();
   const { houses, loading, addHouse, updateHouse, deleteHouse } = useHouses();
   const { toast } = useToast();
   const { checkAccess } = useVisitorAccess();
@@ -40,7 +42,7 @@ export default function Houses() {
 
   const downloadHouseLearnersPDF = async () => {
     if (!filterHouseId || filterHouseId === "all" || filteredLearners.length === 0) {
-      toast({ title: "Error", description: "Please select a house with learners", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Please select a house with learners"), variant: "destructive" });
       return;
     }
 
@@ -124,9 +126,9 @@ export default function Houses() {
       }
 
       doc.save(`${houseName.toLowerCase().replace(/\s+/g, "-")}-learners.pdf`);
-      toast({ title: "Success", description: "PDF downloaded successfully" });
+      toast({ title: translatePage("Success"), description: translatePage("PDF downloaded successfully") });
     } catch (error: any) {
-      toast({ title: "Error", description: "Failed to generate PDF", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Failed to generate PDF"), variant: "destructive" });
     }
     setDownloading(false);
   };
@@ -134,7 +136,7 @@ export default function Houses() {
   const handleAdd = async () => {
     if (!checkAccess("add houses")) return;
     if (!formData.name.trim()) {
-      toast({ title: "Error", description: "House name is required", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("House name is required"), variant: "destructive" });
       return;
     }
     setSubmitting(true);
@@ -149,7 +151,7 @@ export default function Houses() {
   const handleEdit = async () => {
     if (!checkAccess("edit houses")) return;
     if (!formData.name.trim()) {
-      toast({ title: "Error", description: "House name is required", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("House name is required"), variant: "destructive" });
       return;
     }
     setSubmitting(true);
@@ -191,7 +193,7 @@ export default function Houses() {
       if (error) throw error;
       setFilteredLearners(data || []);
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     }
     setLoadingLearners(false);
   };
@@ -201,11 +203,11 @@ export default function Houses() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold">Houses</h1>
-            <p className="text-sm text-muted-foreground">Manage learner houses</p>
+            <h1 className="text-xl font-bold">{translatePage("Houses")}</h1>
+            <p className="text-sm text-muted-foreground">{translatePage("Manage learner houses")}</p>
           </div>
           <Button onClick={() => { setFormData({ name: "", description: "", color: "" }); setAddDialogOpen(true); }}>
-            <Plus className="h-4 w-4 mr-2" /> Add House
+            <Plus className="h-4 w-4 mr-2" />  {translatePage("Add House")}
           </Button>
         </div>
 
@@ -214,21 +216,21 @@ export default function Houses() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <Home className="h-5 w-5" /> All Houses ({houses.length})
+                <Home className="h-5 w-5" />  {translatePage("All Houses (")}{houses.length})
               </CardTitle>
             </CardHeader>
             <CardContent>
               {loading ? (
                 <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
               ) : houses.length === 0 ? (
-                <p className="text-muted-foreground text-center py-8">No houses created yet</p>
+                <p className="text-muted-foreground text-center py-8">{translatePage("No houses created yet")}</p>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Color</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead>{translatePage("Name")}</TableHead>
+                      <TableHead>{translatePage("Color")}</TableHead>
+                      <TableHead className="text-right">{translatePage("Actions")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -264,25 +266,26 @@ export default function Houses() {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2 text-lg">
-                  <Users className="h-5 w-5" /> Learners by House
+                  <Users className="h-5 w-5" />  {translatePage("Learners by House")}
                 </CardTitle>
                 {filterHouseId && filterHouseId !== "all" && filteredLearners.length > 0 && (
                   <Button size="sm" variant="outline" onClick={downloadHouseLearnersPDF} disabled={downloading}>
                     {downloading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Download className="h-4 w-4 mr-1" />}
-                    Download PDF
+
+                    {translatePage("Download PDF")}
                   </Button>
                 )}
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>Select House</Label>
+                <Label>{translatePage("Select House")}</Label>
                 <Select value={filterHouseId} onValueChange={filterLearnersByHouse}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a house to filter" />
+                    <SelectValue placeholder={translatePage("Select a house to filter")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Houses</SelectItem>
+                    <SelectItem value="all">{translatePage("All Houses")}</SelectItem>
                     {houses.map((house) => (
                       <SelectItem key={house.id} value={house.id}>{house.name}</SelectItem>
                     ))}
@@ -293,14 +296,14 @@ export default function Houses() {
               {loadingLearners ? (
                 <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
               ) : filterHouseId && filteredLearners.length === 0 ? (
-                <p className="text-muted-foreground text-center py-8">No learners in this house</p>
+                <p className="text-muted-foreground text-center py-8">{translatePage("No learners in this house")}</p>
               ) : filteredLearners.length > 0 ? (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Adm No</TableHead>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Grade</TableHead>
+                      <TableHead>{translatePage("Adm No")}</TableHead>
+                      <TableHead>{translatePage("Name")}</TableHead>
+                      <TableHead>{translatePage("Grade")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -314,7 +317,7 @@ export default function Houses() {
                   </TableBody>
                 </Table>
               ) : !filterHouseId && (
-                <p className="text-muted-foreground text-center py-8">Select a house to view learners</p>
+                <p className="text-muted-foreground text-center py-8">{translatePage("Select a house to view learners")}</p>
               )}
             </CardContent>
           </Card>
@@ -323,25 +326,25 @@ export default function Houses() {
         {/* Add Dialog */}
         <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
           <DialogContent>
-            <DialogHeader><DialogTitle>Add New House</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{translatePage("Add New House")}</DialogTitle></DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>House Name *</Label>
-                <Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="e.g., Red House" />
+                <Label>{translatePage("House Name *")}</Label>
+                <Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder={translatePage("e.g., Red House")} />
               </div>
               <div className="space-y-2">
-                <Label>Color</Label>
+                <Label>{translatePage("Color")}</Label>
                 <Input type="color" value={formData.color || "#000000"} onChange={(e) => setFormData({ ...formData, color: e.target.value })} />
               </div>
               <div className="space-y-2">
-                <Label>Description</Label>
-                <Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Optional description" />
+                <Label>{translatePage("Description")}</Label>
+                <Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder={translatePage("Optional description")} />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setAddDialogOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setAddDialogOpen(false)}>{translatePage("Cancel")}</Button>
               <Button onClick={handleAdd} disabled={submitting}>
-                {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />} Add House
+                {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}  {translatePage("Add House")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -350,25 +353,25 @@ export default function Houses() {
         {/* Edit Dialog */}
         <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
           <DialogContent>
-            <DialogHeader><DialogTitle>Edit House</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{translatePage("Edit House")}</DialogTitle></DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>House Name *</Label>
+                <Label>{translatePage("House Name *")}</Label>
                 <Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} />
               </div>
               <div className="space-y-2">
-                <Label>Color</Label>
+                <Label>{translatePage("Color")}</Label>
                 <Input type="color" value={formData.color || "#000000"} onChange={(e) => setFormData({ ...formData, color: e.target.value })} />
               </div>
               <div className="space-y-2">
-                <Label>Description</Label>
+                <Label>{translatePage("Description")}</Label>
                 <Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setEditDialogOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setEditDialogOpen(false)}>{translatePage("Cancel")}</Button>
               <Button onClick={handleEdit} disabled={submitting}>
-                {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />} Save Changes
+                {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}  {translatePage("Save Changes")}
               </Button>
             </DialogFooter>
           </DialogContent>

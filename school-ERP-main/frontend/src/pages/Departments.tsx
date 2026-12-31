@@ -13,8 +13,10 @@ import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, Trash2, Building2, Users, Loader2 } from "lucide-react";
 import { useVisitorAccess } from "@/hooks/useVisitorAccess";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Departments() {
+  const { t: translatePage } = useLanguage();
   const { departments, loading, addDepartment, updateDepartment, deleteDepartment } = useDepartments();
   const { toast } = useToast();
   const { checkAccess } = useVisitorAccess();
@@ -32,7 +34,7 @@ export default function Departments() {
   const handleAdd = async () => {
     if (!checkAccess("add departments")) return;
     if (!formData.name.trim()) {
-      toast({ title: "Error", description: "Department name is required", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Department name is required"), variant: "destructive" });
       return;
     }
     setSubmitting(true);
@@ -47,7 +49,7 @@ export default function Departments() {
   const handleEdit = async () => {
     if (!checkAccess("edit departments")) return;
     if (!formData.name.trim()) {
-      toast({ title: "Error", description: "Department name is required", variant: "destructive" });
+      toast({ title: translatePage("Error"), description: translatePage("Department name is required"), variant: "destructive" });
       return;
     }
     setSubmitting(true);
@@ -88,7 +90,7 @@ export default function Departments() {
       if (error) throw error;
       setFilteredTeachers(data || []);
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: translatePage("Error"), description: error.message, variant: "destructive" });
     }
     setLoadingTeachers(false);
   };
@@ -98,11 +100,11 @@ export default function Departments() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold">Departments</h1>
-            <p className="text-sm text-muted-foreground">Manage teacher departments</p>
+            <h1 className="text-xl font-bold">{translatePage("Departments")}</h1>
+            <p className="text-sm text-muted-foreground">{translatePage("Manage teacher departments")}</p>
           </div>
           <Button onClick={() => { setFormData({ name: "", description: "" }); setAddDialogOpen(true); }}>
-            <Plus className="h-4 w-4 mr-2" /> Add Department
+            <Plus className="h-4 w-4 mr-2" />  {translatePage("Add Department")}
           </Button>
         </div>
 
@@ -111,21 +113,21 @@ export default function Departments() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <Building2 className="h-5 w-5" /> All Departments ({departments.length})
+                <Building2 className="h-5 w-5" />  {translatePage("All Departments (")}{departments.length})
               </CardTitle>
             </CardHeader>
             <CardContent>
               {loading ? (
                 <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
               ) : departments.length === 0 ? (
-                <p className="text-muted-foreground text-center py-8">No departments created yet</p>
+                <p className="text-muted-foreground text-center py-8">{translatePage("No departments created yet")}</p>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Description</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead>{translatePage("Name")}</TableHead>
+                      <TableHead>{translatePage("Description")}</TableHead>
+                      <TableHead className="text-right">{translatePage("Actions")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -153,18 +155,18 @@ export default function Departments() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <Users className="h-5 w-5" /> Teachers by Department
+                <Users className="h-5 w-5" />  {translatePage("Teachers by Department")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>Select Department</Label>
+                <Label>{translatePage("Select Department")}</Label>
                 <Select value={filterDeptId} onValueChange={filterTeachersByDepartment}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a department to filter" />
+                    <SelectValue placeholder={translatePage("Select a department to filter")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Departments</SelectItem>
+                    <SelectItem value="all">{translatePage("All Departments")}</SelectItem>
                     {departments.map((dept) => (
                       <SelectItem key={dept.id} value={dept.id}>{dept.name}</SelectItem>
                     ))}
@@ -175,14 +177,14 @@ export default function Departments() {
               {loadingTeachers ? (
                 <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
               ) : filterDeptId && filteredTeachers.length === 0 ? (
-                <p className="text-muted-foreground text-center py-8">No teachers in this department</p>
+                <p className="text-muted-foreground text-center py-8">{translatePage("No teachers in this department")}</p>
               ) : filteredTeachers.length > 0 ? (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Emp No</TableHead>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Specialization</TableHead>
+                      <TableHead>{translatePage("Emp No")}</TableHead>
+                      <TableHead>{translatePage("Name")}</TableHead>
+                      <TableHead>{translatePage("Specialization")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -196,7 +198,7 @@ export default function Departments() {
                   </TableBody>
                 </Table>
               ) : !filterDeptId && (
-                <p className="text-muted-foreground text-center py-8">Select a department to view teachers</p>
+                <p className="text-muted-foreground text-center py-8">{translatePage("Select a department to view teachers")}</p>
               )}
             </CardContent>
           </Card>
@@ -205,21 +207,21 @@ export default function Departments() {
         {/* Add Dialog */}
         <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
           <DialogContent>
-            <DialogHeader><DialogTitle>Add New Department</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{translatePage("Add New Department")}</DialogTitle></DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Department Name *</Label>
-                <Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="e.g., Mathematics" />
+                <Label>{translatePage("Department Name *")}</Label>
+                <Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder={translatePage("e.g., Mathematics")} />
               </div>
               <div className="space-y-2">
-                <Label>Description</Label>
-                <Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Optional description" />
+                <Label>{translatePage("Description")}</Label>
+                <Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder={translatePage("Optional description")} />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setAddDialogOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setAddDialogOpen(false)}>{translatePage("Cancel")}</Button>
               <Button onClick={handleAdd} disabled={submitting}>
-                {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />} Add Department
+                {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}  {translatePage("Add Department")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -228,21 +230,21 @@ export default function Departments() {
         {/* Edit Dialog */}
         <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
           <DialogContent>
-            <DialogHeader><DialogTitle>Edit Department</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{translatePage("Edit Department")}</DialogTitle></DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Department Name *</Label>
+                <Label>{translatePage("Department Name *")}</Label>
                 <Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} />
               </div>
               <div className="space-y-2">
-                <Label>Description</Label>
+                <Label>{translatePage("Description")}</Label>
                 <Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setEditDialogOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setEditDialogOpen(false)}>{translatePage("Cancel")}</Button>
               <Button onClick={handleEdit} disabled={submitting}>
-                {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />} Save Changes
+                {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}  {translatePage("Save Changes")}
               </Button>
             </DialogFooter>
           </DialogContent>

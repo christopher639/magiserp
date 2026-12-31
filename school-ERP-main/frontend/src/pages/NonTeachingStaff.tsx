@@ -12,6 +12,7 @@ import { useNonTeachingStaff } from "@/hooks/useNonTeachingStaff";
 import { AddNonTeachingStaffDialog } from "@/components/AddNonTeachingStaffDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const avatarColors = [
   "bg-red-500", "bg-blue-500", "bg-green-500", "bg-yellow-500", 
@@ -29,6 +30,7 @@ const getInitials = (firstName: string, lastName: string) => {
 };
 
 export default function NonTeachingStaff() {
+  const { t: translatePage } = useLanguage();
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -65,9 +67,10 @@ export default function NonTeachingStaff() {
           <div className="flex-shrink-0">
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <Briefcase className="h-7 w-7 text-muted-foreground" />
-              Non-Teaching Staff
+
+              {translatePage("Non-Teaching Staff")}
             </h1>
-            <p className="text-muted-foreground">Manage support staff members</p>
+            <p className="text-muted-foreground">{translatePage("Manage support staff members")}</p>
           </div>
           
           {/* Search - between title and button on large screens */}
@@ -75,7 +78,7 @@ export default function NonTeachingStaff() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search by name, job title, or email..."
+                placeholder={translatePage("Search by name, job title, or email...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 bg-background border-input"
@@ -85,7 +88,8 @@ export default function NonTeachingStaff() {
           
           <Button onClick={() => setShowAddDialog(true)} className="gap-2 flex-shrink-0">
             <Plus className="h-4 w-4" />
-            Add Staff
+
+            {translatePage("Add Staff")}
           </Button>
         </div>
 
@@ -94,9 +98,9 @@ export default function NonTeachingStaff() {
           <CardHeader className="pb-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <CardTitle className="text-lg">Staff List</CardTitle>
+                <CardTitle className="text-lg">{translatePage("Staff List")}</CardTitle>
                 <CardDescription>
-                  {filteredStaff.length} staff member{filteredStaff.length !== 1 ? 's' : ''} found
+                  {filteredStaff.length}  {translatePage("staff member")}{filteredStaff.length !== 1 ? 's' : ''}  {translatePage("found")}
                 </CardDescription>
               </div>
               
@@ -111,7 +115,7 @@ export default function NonTeachingStaff() {
                 >
                   <Users className="h-4 w-4" />
                   <span className="text-base font-semibold">{loading ? "..." : stats.total}</span>
-                  <span className="text-sm text-muted-foreground">Total</span>
+                  <span className="text-sm text-muted-foreground">{translatePage("Total")}</span>
                 </button>
                 <button
                   onClick={() => setStatusFilter("active")}
@@ -122,7 +126,7 @@ export default function NonTeachingStaff() {
                 >
                   <CheckCircle className="h-4 w-4" />
                   <span className="text-base font-semibold">{loading ? "..." : stats.active}</span>
-                  <span className="text-sm text-muted-foreground">Active</span>
+                  <span className="text-sm text-muted-foreground">{translatePage("Active")}</span>
                 </button>
                 <button
                   onClick={() => setStatusFilter("inactive")}
@@ -133,12 +137,12 @@ export default function NonTeachingStaff() {
                 >
                   <XCircle className="h-4 w-4" />
                   <span className="text-base font-semibold">{loading ? "..." : stats.inactive}</span>
-                  <span className="text-sm text-muted-foreground">Inactive</span>
+                  <span className="text-sm text-muted-foreground">{translatePage("Inactive")}</span>
                 </button>
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/50">
                   <Building2 className="h-4 w-4 text-muted-foreground" />
                   <span className="text-base font-semibold">{loading ? "..." : stats.departments}</span>
-                  <span className="text-sm text-muted-foreground">Departments</span>
+                  <span className="text-sm text-muted-foreground">{translatePage("Departments")}</span>
                 </div>
               </div>
             </div>
@@ -147,13 +151,13 @@ export default function NonTeachingStaff() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/50">
-                  <TableHead className="font-semibold">Employee</TableHead>
-                  <TableHead className="font-semibold">Job Title</TableHead>
-                  <TableHead className="font-semibold hidden md:table-cell">Department</TableHead>
-                  <TableHead className="font-semibold hidden lg:table-cell">Contact</TableHead>
-                  <TableHead className="font-semibold">Status</TableHead>
-                  <TableHead className="font-semibold text-right hidden md:table-cell">Salary</TableHead>
-                  <TableHead className="text-right font-semibold">Actions</TableHead>
+                  <TableHead className="font-semibold">{translatePage("Employee")}</TableHead>
+                  <TableHead className="font-semibold">{translatePage("Job Title")}</TableHead>
+                  <TableHead className="font-semibold hidden md:table-cell">{translatePage("Department")}</TableHead>
+                  <TableHead className="font-semibold hidden lg:table-cell">{translatePage("Contact")}</TableHead>
+                  <TableHead className="font-semibold">{translatePage("Status")}</TableHead>
+                  <TableHead className="font-semibold text-right hidden md:table-cell">{translatePage("Salary")}</TableHead>
+                  <TableHead className="text-right font-semibold">{translatePage("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -162,7 +166,8 @@ export default function NonTeachingStaff() {
                     <TableCell colSpan={7} className="text-center py-8">
                       <div className="flex items-center justify-center gap-2">
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                        Loading staff...
+
+                        {translatePage("Loading staff...")}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -177,7 +182,8 @@ export default function NonTeachingStaff() {
                         {!searchQuery && (
                           <Button size="sm" onClick={() => setShowAddDialog(true)} className="mt-2">
                             <Plus className="h-4 w-4 mr-1" />
-                            Add First Staff
+
+                            {translatePage("Add First Staff")}
                           </Button>
                         )}
                       </div>
@@ -224,9 +230,9 @@ export default function NonTeachingStaff() {
                           )}
                         >
                           {member.status === "active" ? (
-                            <><CheckCircle className="h-3 w-3 mr-1" /> Active</>
+                            <><CheckCircle className="h-3 w-3 mr-1" />  {translatePage("Active")}</>
                           ) : (
-                            <><XCircle className="h-3 w-3 mr-1" /> Inactive</>
+                            <><XCircle className="h-3 w-3 mr-1" />  {translatePage("Inactive")}</>
                           )}
                         </Badge>
                       </TableCell>
@@ -243,7 +249,8 @@ export default function NonTeachingStaff() {
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem>
                               <Eye className="mr-2 h-4 w-4" />
-                              View Details
+
+                              {translatePage("View Details")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

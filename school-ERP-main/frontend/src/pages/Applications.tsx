@@ -26,6 +26,7 @@ import { Separator } from "@/components/ui/separator";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useVisitorAccess } from "@/hooks/useVisitorAccess";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Application {
   id: string;
@@ -77,6 +78,7 @@ interface ApplicationSettings {
 }
 
 export default function Applications() {
+  const { t: translatePage } = useLanguage();
   const queryClient = useQueryClient();
   const { isVisitor, checkAccess } = useVisitorAccess();
   const { schoolInfo } = useSchoolInfo();
@@ -237,11 +239,11 @@ export default function Applications() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "pending":
-        return <Badge variant="outline" className="bg-accent text-accent-foreground border-border"><Clock className="h-3 w-3 mr-1" /> Pending</Badge>;
+        return <Badge variant="outline" className="bg-accent text-accent-foreground border-border"><Clock className="h-3 w-3 mr-1" />  {translatePage("Pending")}</Badge>;
       case "approved":
-        return <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20"><CheckCircle className="h-3 w-3 mr-1" /> Approved</Badge>;
+        return <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20"><CheckCircle className="h-3 w-3 mr-1" />  {translatePage("Approved")}</Badge>;
       case "rejected":
-        return <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/20"><XCircle className="h-3 w-3 mr-1" /> Rejected</Badge>;
+        return <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/20"><XCircle className="h-3 w-3 mr-1" />  {translatePage("Rejected")}</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -303,9 +305,10 @@ export default function Applications() {
           <div className="flex-shrink-0">
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <ClipboardList className="h-7 w-7 text-primary" />
-              Applications
+
+              {translatePage("Applications")}
             </h1>
-            <p className="text-muted-foreground">Manage learner admission applications</p>
+            <p className="text-muted-foreground">{translatePage("Manage learner admission applications")}</p>
           </div>
           
           {/* Search - between title and button on large screens */}
@@ -313,7 +316,7 @@ export default function Applications() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search by name, application number, or email..."
+                placeholder={translatePage("Search by name, application number, or email...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 bg-background border-input"
@@ -324,7 +327,8 @@ export default function Applications() {
           {!isVisitor && (
             <Button onClick={openSettings} className="gap-2 flex-shrink-0">
               <Settings className="h-4 w-4" />
-              Settings
+
+              {translatePage("Settings")}
             </Button>
           )}
         </div>
@@ -334,9 +338,9 @@ export default function Applications() {
           <CardHeader className="pb-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <CardTitle className="text-lg">Applications List</CardTitle>
+                <CardTitle className="text-lg">{translatePage("Applications List")}</CardTitle>
                 <CardDescription>
-                  {filteredApplications.length} application{filteredApplications.length !== 1 ? 's' : ''} found
+                  {filteredApplications.length}  {translatePage("application")}{filteredApplications.length !== 1 ? 's' : ''}  {translatePage("found")}
                 </CardDescription>
               </div>
               
@@ -351,7 +355,7 @@ export default function Applications() {
                 >
                   <FileText className="h-4 w-4" />
                   <span className="text-base font-semibold">{stats.total}</span>
-                  <span className="text-sm text-muted-foreground">Total</span>
+                  <span className="text-sm text-muted-foreground">{translatePage("Total")}</span>
                 </button>
                 <button
                   onClick={() => setStatusFilter("pending")}
@@ -362,7 +366,7 @@ export default function Applications() {
                 >
                   <Clock className="h-4 w-4" />
                   <span className="text-base font-semibold">{stats.pending}</span>
-                  <span className="text-sm text-muted-foreground">Pending</span>
+                  <span className="text-sm text-muted-foreground">{translatePage("Pending")}</span>
                 </button>
                 <button
                   onClick={() => setStatusFilter("approved")}
@@ -373,7 +377,7 @@ export default function Applications() {
                 >
                   <CheckCircle className="h-4 w-4" />
                   <span className="text-base font-semibold">{stats.approved}</span>
-                  <span className="text-sm text-muted-foreground">Approved</span>
+                  <span className="text-sm text-muted-foreground">{translatePage("Approved")}</span>
                 </button>
                 <button
                   onClick={() => setStatusFilter("rejected")}
@@ -384,7 +388,7 @@ export default function Applications() {
                 >
                   <XCircle className="h-4 w-4" />
                   <span className="text-base font-semibold">{stats.rejected}</span>
-                  <span className="text-sm text-muted-foreground">Rejected</span>
+                  <span className="text-sm text-muted-foreground">{translatePage("Rejected")}</span>
                 </button>
               </div>
             </div>
@@ -394,13 +398,13 @@ export default function Applications() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/50">
-                  <TableHead className="font-semibold">Application #</TableHead>
-                  <TableHead className="font-semibold">Applicant</TableHead>
-                  <TableHead className="font-semibold">Grade</TableHead>
-                  <TableHead className="font-semibold">Parent Contact</TableHead>
-                  <TableHead className="font-semibold">Status</TableHead>
-                  <TableHead className="font-semibold">Date</TableHead>
-                  <TableHead className="text-right font-semibold">Actions</TableHead>
+                  <TableHead className="font-semibold">{translatePage("Application #")}</TableHead>
+                  <TableHead className="font-semibold">{translatePage("Applicant")}</TableHead>
+                  <TableHead className="font-semibold">{translatePage("Grade")}</TableHead>
+                  <TableHead className="font-semibold">{translatePage("Parent Contact")}</TableHead>
+                  <TableHead className="font-semibold">{translatePage("Status")}</TableHead>
+                  <TableHead className="font-semibold">{translatePage("Date")}</TableHead>
+                  <TableHead className="text-right font-semibold">{translatePage("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -409,7 +413,8 @@ export default function Applications() {
                     <TableCell colSpan={7} className="text-center py-8">
                       <div className="flex items-center justify-center gap-2">
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                        Loading applications...
+
+                        {translatePage("Loading applications...")}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -418,7 +423,7 @@ export default function Applications() {
                     <TableCell colSpan={7} className="text-center py-12">
                       <div className="flex flex-col items-center gap-2">
                         <FileText className="h-12 w-12 text-muted-foreground/50" />
-                        <p className="text-muted-foreground">No applications found</p>
+                        <p className="text-muted-foreground">{translatePage("No applications found")}</p>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -453,7 +458,8 @@ export default function Applications() {
                             }}
                           >
                             <Eye className="h-3.5 w-3.5" />
-                            View
+
+                            {translatePage("View")}
                           </Button>
                           {!isVisitor && (
                             <Button
@@ -499,50 +505,53 @@ export default function Applications() {
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="applicant" className="gap-1">
                   <User className="h-4 w-4" />
-                  Applicant
+
+                  {translatePage("Applicant")}
                 </TabsTrigger>
                 <TabsTrigger value="parent" className="gap-1">
                   <Users className="h-4 w-4" />
-                  Parent
+
+                  {translatePage("Parent")}
                 </TabsTrigger>
                 <TabsTrigger value="medical" className="gap-1">
                   <FileText className="h-4 w-4" />
-                  Medical
+
+                  {translatePage("Medical")}
                 </TabsTrigger>
               </TabsList>
               
               <TabsContent value="applicant" className="space-y-4 mt-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Full Name</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Full Name")}</Label>
                     <p className="font-medium">{selectedApplication.first_name} {selectedApplication.last_name}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Date of Birth</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Date of Birth")}</Label>
                     <p className="font-medium">{format(new Date(selectedApplication.date_of_birth), "PPP")}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Gender</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Gender")}</Label>
                     <p className="font-medium capitalize">{selectedApplication.gender}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Birth Certificate</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Birth Certificate")}</Label>
                     <p className="font-medium">{selectedApplication.birth_certificate_number || "-"}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Applying for Grade</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Applying for Grade")}</Label>
                     <Badge variant="secondary">{selectedApplication.applying_for_grade_name}</Badge>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Boarding Status</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Boarding Status")}</Label>
                     <p className="font-medium capitalize">{selectedApplication.boarding_status}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Previous School</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Previous School")}</Label>
                     <p className="font-medium">{selectedApplication.previous_school || "-"}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Previous Grade</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Previous Grade")}</Label>
                     <p className="font-medium">{selectedApplication.previous_grade || "-"}</p>
                   </div>
                 </div>
@@ -551,19 +560,19 @@ export default function Applications() {
               <TabsContent value="parent" className="space-y-4 mt-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Parent Name</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Parent Name")}</Label>
                     <p className="font-medium">{selectedApplication.parent_first_name} {selectedApplication.parent_last_name}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Email</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Email")}</Label>
                     <p className="font-medium">{selectedApplication.parent_email}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Phone</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Phone")}</Label>
                     <p className="font-medium">{selectedApplication.parent_phone}</p>
                   </div>
                   <div className="col-span-2 space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Address</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Address")}</Label>
                     <p className="font-medium">{selectedApplication.parent_address || "-"}</p>
                   </div>
                 </div>
@@ -572,19 +581,19 @@ export default function Applications() {
               <TabsContent value="medical" className="space-y-4 mt-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Allergies</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Allergies")}</Label>
                     <p className="font-medium">{selectedApplication.allergies || "-"}</p>
                   </div>
                   <div className="col-span-2 space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Medical Info</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Medical Info")}</Label>
                     <p className="font-medium">{selectedApplication.medical_info || "-"}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Emergency Contact</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Emergency Contact")}</Label>
                     <p className="font-medium">{selectedApplication.emergency_contact || "-"}</p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">Emergency Phone</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wide">{translatePage("Emergency Phone")}</Label>
                     <p className="font-medium">{selectedApplication.emergency_phone || "-"}</p>
                   </div>
                 </div>
@@ -596,11 +605,13 @@ export default function Applications() {
             <DialogFooter className="mt-6 gap-2">
               <Button variant="outline" onClick={() => handleReview("reject")} className="gap-2">
                 <XCircle className="h-4 w-4" />
-                Reject
+
+                {translatePage("Reject")}
               </Button>
               <Button onClick={() => handleReview("approve")} className="gap-2">
                 <CheckCircle className="h-4 w-4" />
-                Approve
+
+                {translatePage("Approve")}
               </Button>
             </DialogFooter>
           )}
@@ -608,16 +619,18 @@ export default function Applications() {
           {selectedApplication?.status !== "pending" && (
             <div className={`mt-4 p-4 rounded-lg ${selectedApplication?.status === "approved" ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" : "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"}`}>
               <p className="text-sm font-medium">
-                Status: {selectedApplication?.status === "approved" ? "✓ Approved" : "✕ Rejected"}
+
+                {translatePage("Status:")} {selectedApplication?.status === "approved" ? "✓ Approved" : "✕ Rejected"}
               </p>
               {selectedApplication?.reviewed_at && (
                 <p className="text-sm text-muted-foreground">
-                  Reviewed on {format(new Date(selectedApplication.reviewed_at), "PPP")}
+
+                  {translatePage("Reviewed on")} {format(new Date(selectedApplication.reviewed_at), "PPP")}
                 </p>
               )}
               {selectedApplication?.rejection_reason && (
                 <p className="text-sm mt-2">
-                  <strong>Reason:</strong> {selectedApplication.rejection_reason}
+                  <strong>{translatePage("Reason:")}</strong> {selectedApplication.rejection_reason}
                 </p>
               )}
             </div>
@@ -629,15 +642,15 @@ export default function Applications() {
       <AlertDialog open={!!applicationToDelete} onOpenChange={(open) => !open && setApplicationToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete application?</AlertDialogTitle>
+            <AlertDialogTitle>{translatePage("Delete application?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently remove the application for{" "}
-              <strong>{applicationToDelete?.first_name} {applicationToDelete?.last_name}</strong> ({applicationToDelete?.application_number}).
-              This cannot be undone.
+
+              {translatePage("This will permanently remove the application for")}{" "}
+              <strong>{applicationToDelete?.first_name} {applicationToDelete?.last_name}</strong> ({applicationToDelete?.application_number}{translatePage(").\n              This cannot be undone.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{translatePage("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => applicationToDelete && deleteMutation.mutate(applicationToDelete.id)}
@@ -671,21 +684,21 @@ export default function Applications() {
           <div className="space-y-4">
             {reviewAction === "reject" && (
               <div className="space-y-2">
-                <Label>Rejection Reason *</Label>
+                <Label>{translatePage("Rejection Reason *")}</Label>
                 <Textarea
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
-                  placeholder="Please explain why this application is being rejected..."
+                  placeholder={translatePage("Please explain why this application is being rejected...")}
                   rows={3}
                 />
               </div>
             )}
             <div className="space-y-2">
-              <Label>Review Notes (Internal)</Label>
+              <Label>{translatePage("Review Notes (Internal)")}</Label>
               <Textarea
                 value={reviewNotes}
                 onChange={(e) => setReviewNotes(e.target.value)}
-                placeholder="Add any internal notes about this review..."
+                placeholder={translatePage("Add any internal notes about this review...")}
                 rows={2}
               />
             </div>
@@ -693,7 +706,8 @@ export default function Applications() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setReviewDialogOpen(false)}>
-              Cancel
+
+              {translatePage("Cancel")}
             </Button>
             <Button 
               onClick={submitReview}
@@ -712,10 +726,12 @@ export default function Applications() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Settings className="h-5 w-5" />
-              Application Settings
+
+              {translatePage("Application Settings")}
             </DialogTitle>
             <DialogDescription>
-              Configure application process and fees
+
+              {translatePage("Configure application process and fees")}
             </DialogDescription>
           </DialogHeader>
           
@@ -723,9 +739,10 @@ export default function Applications() {
             {/* Applications Open */}
             <div className="flex items-center justify-between p-4 rounded-lg border">
               <div>
-                <Label className="font-medium">Applications Open</Label>
+                <Label className="font-medium">{translatePage("Applications Open")}</Label>
                 <p className="text-sm text-muted-foreground">
-                  Allow visitors to submit new applications
+
+                  {translatePage("Allow visitors to submit new applications")}
                 </p>
               </div>
               <Switch
@@ -742,9 +759,10 @@ export default function Applications() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <Label className="font-medium">Application Fee</Label>
+                  <Label className="font-medium">{translatePage("Application Fee")}</Label>
                   <p className="text-sm text-muted-foreground">
-                    Charge fee for application submission
+
+                    {translatePage("Charge fee for application submission")}
                   </p>
                 </div>
                 <Switch
@@ -758,7 +776,7 @@ export default function Applications() {
               {(localSettings.fee_enabled ?? settings?.fee_enabled) && (
                 <div className="ml-4 pl-4 border-l-2 border-primary/20 space-y-3">
                   <div className="space-y-2">
-                    <Label>Fee Amount (KES)</Label>
+                    <Label>{translatePage("Fee Amount (KES)")}</Label>
                     <Input
                       type="number"
                       value={localSettings.fee_amount ?? settings?.fee_amount ?? 0}
@@ -768,7 +786,7 @@ export default function Applications() {
                           fee_amount: parseFloat(e.target.value) || 0 
                         }))
                       }
-                      placeholder="Enter fee amount"
+                      placeholder={translatePage("Enter fee amount")}
                     />
                   </div>
                 </div>
@@ -781,9 +799,10 @@ export default function Applications() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <Label className="font-medium">Interview Required</Label>
+                  <Label className="font-medium">{translatePage("Interview Required")}</Label>
                   <p className="text-sm text-muted-foreground">
-                    Require interview as part of admission process
+
+                    {translatePage("Require interview as part of admission process")}
                   </p>
                 </div>
                 <Switch
@@ -798,7 +817,7 @@ export default function Applications() {
                 <div className="ml-4 pl-4 border-l-2 border-primary/20 space-y-4">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <Label>Interview Date</Label>
+                      <Label>{translatePage("Interview Date")}</Label>
                       <Input
                         type="date"
                         value={localSettings.interview_date ?? settings?.interview_date ?? ""}
@@ -808,10 +827,10 @@ export default function Applications() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Interview Time</Label>
+                      <Label>{translatePage("Interview Time")}</Label>
                       <Input
                         type="text"
-                        placeholder="e.g., 9:00 AM - 12:00 PM"
+                        placeholder={translatePage("e.g., 9:00 AM - 12:00 PM")}
                         value={localSettings.interview_time ?? settings?.interview_time ?? ""}
                         onChange={(e) => 
                           setLocalSettings(prev => ({ ...prev, interview_time: e.target.value }))
@@ -820,9 +839,9 @@ export default function Applications() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Interview Location</Label>
+                    <Label>{translatePage("Interview Location")}</Label>
                     <Input
-                      placeholder="e.g., School Main Hall"
+                      placeholder={translatePage("e.g., School Main Hall")}
                       value={localSettings.interview_location ?? settings?.interview_location ?? ""}
                       onChange={(e) => 
                         setLocalSettings(prev => ({ ...prev, interview_location: e.target.value }))
@@ -830,9 +849,9 @@ export default function Applications() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Interview Requirements</Label>
+                    <Label>{translatePage("Interview Requirements")}</Label>
                     <Textarea
-                      placeholder="List requirements (e.g., bring report cards, birth certificate, etc.)"
+                      placeholder={translatePage("List requirements (e.g., bring report cards, birth certificate, etc.)")}
                       value={localSettings.interview_requirements ?? settings?.interview_requirements ?? ""}
                       onChange={(e) => 
                         setLocalSettings(prev => ({ ...prev, interview_requirements: e.target.value }))
@@ -841,7 +860,7 @@ export default function Applications() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Interview Fee (KES)</Label>
+                    <Label>{translatePage("Interview Fee (KES)")}</Label>
                     <Input
                       type="number"
                       placeholder="0"
@@ -855,9 +874,9 @@ export default function Applications() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Fee Note</Label>
+                    <Label>{translatePage("Fee Note")}</Label>
                     <Input
-                      placeholder="e.g., This fee is non-refundable"
+                      placeholder={translatePage("e.g., This fee is non-refundable")}
                       value={localSettings.interview_fee_note ?? settings?.interview_fee_note ?? ""}
                       onChange={(e) => 
                         setLocalSettings(prev => ({ ...prev, interview_fee_note: e.target.value }))
@@ -871,7 +890,8 @@ export default function Applications() {
 
           <DialogFooter className="mt-4">
             <Button variant="outline" onClick={() => setSettingsDialogOpen(false)}>
-              Cancel
+
+              {translatePage("Cancel")}
             </Button>
             <Button onClick={saveSettings} disabled={updateSettingsMutation.isPending}>
               {updateSettingsMutation.isPending ? "Saving..." : "Save Settings"}

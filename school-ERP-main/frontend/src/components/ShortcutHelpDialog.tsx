@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const shortcuts = [
   { keys: ["Ctrl", "K"], label: "Open command palette" },
@@ -10,6 +11,7 @@ const shortcuts = [
 ];
 
 export function ShortcutHelpDialog() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -35,12 +37,12 @@ export function ShortcutHelpDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Keyboard Shortcuts</DialogTitle>
+          <DialogTitle>{t("Keyboard Shortcuts")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           {shortcuts.map((shortcut) => (
             <div key={shortcut.label} className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">{shortcut.label}</span>
+              <span className="text-sm text-muted-foreground">{t(shortcut.label)}</span>
               <div className="flex items-center gap-1">
                 {shortcut.keys.map((key) => (
                   <Badge key={key} variant="secondary" className="font-mono text-xs">

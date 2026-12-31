@@ -3,6 +3,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Users } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type Teacher = {
   id: string;
@@ -26,6 +27,7 @@ export function TeacherMultiSelect({
   onToggleTeacher,
   disabled,
 }: TeacherMultiSelectProps) {
+  const { t } = useLanguage();
   const selectedNames = selectedTeacherIds
     .map((id) => {
       const t = teachers.find((x) => x.id === id);
@@ -37,12 +39,12 @@ export function TeacherMultiSelect({
     <div className="space-y-3">
       <Label className="flex items-center gap-2">
         <Users className="h-4 w-4" />
-        {label} ({selectedTeacherIds.length} selected)
+        {label} ({selectedTeacherIds.length}  {t("selected)")}
       </Label>
 
       <div className="border rounded-lg p-3 bg-muted/30">
         {teachers.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-4">No teachers available</p>
+          <p className="text-sm text-muted-foreground text-center py-4">{t("No teachers available")}</p>
         ) : (
           <ScrollArea className="h-40">
             <div className="space-y-2">

@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { azureApi } from "@/integrations/azure/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface EditGradeDialogProps {
   open: boolean;
@@ -21,6 +22,7 @@ interface EditGradeDialogProps {
 }
 
 export function EditGradeDialog({ open, onOpenChange, grade, onSuccess }: EditGradeDialogProps) {
+  const { t } = useLanguage();
   const [name, setName] = useState(grade.name);
   const [description, setDescription] = useState(grade.description || "");
   const [isLastGrade, setIsLastGrade] = useState(grade.is_last_grade || false);
@@ -32,8 +34,8 @@ export function EditGradeDialog({ open, onOpenChange, grade, onSuccess }: EditGr
     
     if (!name.trim()) {
       toast({
-        title: "Error",
-        description: "Grade name is required",
+        title: t("Error"),
+        description: t("Grade name is required"),
         variant: "destructive",
       });
       return;
@@ -54,15 +56,15 @@ export function EditGradeDialog({ open, onOpenChange, grade, onSuccess }: EditGr
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Grade updated successfully. All learners and records have been updated.",
+        title: t("Success"),
+        description: t("Grade updated successfully. All learners and records have been updated."),
       });
 
       onSuccess();
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Error",
+        title: t("Error"),
         description: error.message,
         variant: "destructive",
       });
@@ -75,30 +77,31 @@ export function EditGradeDialog({ open, onOpenChange, grade, onSuccess }: EditGr
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Grade</DialogTitle>
+          <DialogTitle>{t("Edit Grade")}</DialogTitle>
           <DialogDescription>
-            Update grade information. This will automatically update all learners and records using this grade.
+
+            {t("Update grade information. This will automatically update all learners and records using this grade.")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Grade Name *</Label>
+              <Label htmlFor="name">{t("Grade Name *")}</Label>
               <Input
                 id="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Grade 8"
+                placeholder={t("e.g., Grade 8")}
                 disabled={loading}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">{t("Description")}</Label>
               <Textarea
                 id="description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Optional description"
+                placeholder={t("Optional description")}
                 disabled={loading}
               />
             </div>
@@ -110,7 +113,8 @@ export function EditGradeDialog({ open, onOpenChange, grade, onSuccess }: EditGr
                 disabled={loading}
               />
               <Label htmlFor="isLastGrade" className="cursor-pointer">
-                This is the last grade (learners will be promoted to alumni)
+
+                {t("This is the last grade (learners will be promoted to alumni)")}
               </Label>
             </div>
           </div>
@@ -121,7 +125,8 @@ export function EditGradeDialog({ open, onOpenChange, grade, onSuccess }: EditGr
               onClick={() => onOpenChange(false)}
               disabled={loading}
             >
-              Cancel
+
+              {t("Cancel")}
             </Button>
             <Button type="submit" disabled={loading}>
               {loading ? "Saving..." : "Save Changes"}

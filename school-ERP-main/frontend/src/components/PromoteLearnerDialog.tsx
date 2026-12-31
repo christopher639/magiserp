@@ -9,6 +9,7 @@ import { useGrades } from "@/hooks/useGrades";
 import { useStreams } from "@/hooks/useStreams";
 import { usePromoteLearners } from "@/hooks/usePromoteLearners";
 import { GradeSelect } from "@/components/GradeSelect";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PromoteLearnerDialogProps {
   open: boolean;
@@ -25,6 +26,7 @@ export function PromoteLearnerDialog({
   currentGrade,
   onSuccess 
 }: PromoteLearnerDialogProps) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { grades } = useGrades();
   const [targetGrade, setTargetGrade] = useState("");
@@ -37,8 +39,8 @@ export function PromoteLearnerDialog({
   const handlePromote = async () => {
     if (!targetGrade || !targetStream) {
       toast({
-        title: "Error",
-        description: "Please select both grade and stream",
+        title: t("Error"),
+        description: t("Please select both grade and stream"),
         variant: "destructive",
       });
       return;
@@ -69,25 +71,26 @@ export function PromoteLearnerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Promote Learners</DialogTitle>
+          <DialogTitle>{t("Promote Learners")}</DialogTitle>
           <DialogDescription>
-            Promote {selectedLearners.length} learner(s) from {currentGrade} to the next grade
+
+            {t("Promote")} {selectedLearners.length}  {t("learner(s) from")} {currentGrade}  {t("to the next grade")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label htmlFor="targetGrade">Target Grade</Label>
+            <Label htmlFor="targetGrade">{t("Target Grade")}</Label>
             <GradeSelect
               grades={grades}
               value={targetGrade}
               onValueChange={setTargetGrade}
-              placeholder="Select grade"
+              placeholder={t("Select grade")}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="targetStream">Target Stream</Label>
+            <Label htmlFor="targetStream">{t("Target Stream")}</Label>
             <Select 
               value={targetStream} 
               onValueChange={setTargetStream}
@@ -113,14 +116,16 @@ export function PromoteLearnerDialog({
               onCheckedChange={(checked) => setCheckFeeBalance(checked as boolean)}
             />
             <Label htmlFor="checkFees" className="text-sm font-normal">
-              Block promotion for learners with outstanding fee balances
+
+              {t("Block promotion for learners with outstanding fee balances")}
             </Label>
           </div>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+
+            {t("Cancel")}
           </Button>
           <Button onClick={handlePromote} disabled={isPromoting}>
             {isPromoting ? "Promoting..." : "Promote Learners"}
