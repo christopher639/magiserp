@@ -7,7 +7,7 @@ A web-based school administration system for managing learners, academics, fees,
 - [At a glance](#at-a-glance)
 - [System modules](#system-modules)
 - [User portals and access](#user-portals-and-access)
-- [Screenshots](#screenshots)
+- [Student Portal Screenshots](#student-portal-screenshots)
 - [Technology](#technology)
 - [Run locally](#run-locally)
 - [Configuration](#configuration)
@@ -60,13 +60,21 @@ Module availability depends on the signed-in role and the configured database. D
 
 The frontend uses route guards for signed-in and role-specific areas. Learner and teacher portal operations also use session-aware database procedures. Sign-up behavior is currently configured so the first active account becomes an administrator; later public sign-ups are pending approval.
 
-## Screenshots
+## Student Portal Screenshots
 
-Sample mobile screens from the learner portal and sign-in page:
+Sample mobile screens from the learner portal and sign-in page. Entered sign-in values are masked in the repository copy.
 
-| Learner portal (Arabic) | Sign-in |
+| Learner portal home (Arabic) | Sign-in |
 |---|---|
 | <img src="docs/screenshots/learner-portal-arabic-mobile.png" alt="Arabic learner portal on a mobile screen" width="320"> | <img src="docs/screenshots/sign-in-mobile.png" alt="MAGIS School sign-in page on a mobile screen" width="320"> |
+
+| Sign-in sample | Fee statement |
+|---|---|
+| <img src="docs/screenshots/learner-login-sample-redacted.png" alt="Learner sign-in screen with entered values masked" width="320"> | <img src="docs/screenshots/learner-fees-mobile.png" alt="Learner fee statement on a mobile screen" width="320"> |
+
+| Learner profile | Settings (Arabic) |
+|---|---|
+| <img src="docs/screenshots/learner-profile-mobile.png" alt="Learner profile on a mobile screen" width="320"> | <img src="docs/screenshots/learner-settings-arabic-mobile.png" alt="Learner portal settings in Arabic on a mobile screen" width="320"> |
 
 ## Technology
 
