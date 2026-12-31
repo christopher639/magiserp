@@ -11,6 +11,7 @@ A web-based school administration system for managing learners, academics, fees,
 - [Run locally](#run-locally)
 - [Configuration](#configuration)
 - [HTTP API](#http-api)
+- [Deploy on Render](#deploy-on-render)
 - [Development commands](#development-commands)
 - [Repository layout](#repository-layout)
 - [Related documentation](#related-documentation)
@@ -154,16 +155,6 @@ Keep `.env` and production secrets out of source control. For hosted PostgreSQL,
 
 The backend must allow the deployed frontend's exact origin through `FRONTEND_ORIGIN` or `FRONTEND_ORIGINS`. CORS configuration controls browser access; it does not authenticate users.
 
-### Render single-page app routing
-
-The frontend uses client-side routes, so configure the Render static site with this rewrite rule:
-
-| Source | Action | Destination |
-|---|---|---|
-| `/*` | Rewrite | `/index.html` |
-
-Add it in the static site's **Redirects/Rewrites** settings. This preserves routes such as `/auth`, `/learners`, and `/teachers` when someone opens or refreshes them directly. The service-worker fallback is an additional offline/recovery measure; it does not replace this host-level rewrite.
-
 ## HTTP API
 
 Set the API base URL to `http://localhost:3001` for local development, or to the deployed backend URL configured for your environment.
@@ -205,6 +196,23 @@ curl -X POST http://localhost:3001/api/rpc/generate_admission_number \
 Successful API responses generally use a JSON object with a `data` field; errors use an `error` field. The frontend adapter in `frontend/src/integrations/azure/client.ts` shows how application code calls these routes.
 
 > **API access note:** The generic table and procedure routes are application data adapters, not a public third-party API. Do not expose them for external integrations without verifying server-side authentication, role authorization, and database permissions. CORS is not an authorization mechanism. Use the application's guarded workflows and session-aware procedures.
+
+## Deploy on Render
+
+The frontend uses client-side routes such as `/learners`, `/auth`, and `/teachers`. Configure the Render **static site** to rewrite those requests to the SPA entry point:
+
+1. Open the frontend static site in the [Render Dashboard](https://dashboard.render.com).
+2. Open **Redirects/Rewrites** and add a rule:
+
+   | Setting | Value |
+   |---|---|
+   | Action | Rewrite |
+   | Source | `/*` |
+   | Destination | `/index.html` |
+
+3. Save the rule. Use **Rewrite**, not **Redirect**, so the browser stays on the requested route.
+
+Render serves existing files before applying rewrite rules, so assets such as JavaScript, CSS, and images continue to load normally. The rewrite is required for a first visit or refresh on a nested route; a service worker alone cannot guarantee that a browser which has not installed it will receive the app shell.
 
 ## Development commands
 
