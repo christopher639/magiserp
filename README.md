@@ -7,6 +7,7 @@ A web-based school administration system for managing learners, academics, fees,
 - [At a glance](#at-a-glance)
 - [System modules](#system-modules)
 - [User portals and access](#user-portals-and-access)
+- [Screenshots](#screenshots)
 - [Technology](#technology)
 - [Run locally](#run-locally)
 - [Configuration](#configuration)
@@ -58,6 +59,14 @@ Module availability depends on the signed-in role and the configured database. D
 | Learner | Use the learner portal to review personal academic and fee information and communicate with school staff. |
 
 The frontend uses route guards for signed-in and role-specific areas. Learner and teacher portal operations also use session-aware database procedures. Sign-up behavior is currently configured so the first active account becomes an administrator; later public sign-ups are pending approval.
+
+## Screenshots
+
+Sample mobile screens from the learner portal and sign-in page:
+
+| Learner portal (Arabic) | Sign-in |
+|---|---|
+| <img src="docs/screenshots/learner-portal-arabic-mobile.png" alt="Arabic learner portal on a mobile screen" width="320"> | <img src="docs/screenshots/sign-in-mobile.png" alt="MAGIS School sign-in page on a mobile screen" width="320"> |
 
 ## Technology
 
