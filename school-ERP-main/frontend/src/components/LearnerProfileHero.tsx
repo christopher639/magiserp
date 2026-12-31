@@ -19,6 +19,7 @@ function getStatusColor(status?: string) {
 
 interface LearnerProfileHeroProps {
   learnerDetails: any;
+  portalLogo?: string;
   extraBadges?: ReactNode;
   extraDetails?: ReactNode;
   actions?: ReactNode;
@@ -29,6 +30,7 @@ interface LearnerProfileHeroProps {
 
 export default function LearnerProfileHero({
   learnerDetails,
+  portalLogo,
   extraBadges,
   extraDetails,
   actions,
@@ -48,66 +50,91 @@ export default function LearnerProfileHero({
       </div>
 
       <div className="relative flex min-w-0 flex-col gap-5">
-        <div className="flex min-w-0 flex-col items-center gap-4 lg:flex-row lg:items-center">
-          <div className="relative flex-shrink-0">
-            <Avatar className="h-24 w-24 ring-4 ring-white/30 shadow-xl sm:h-28 sm:w-28">
-              {learnerDetails?.photo_url ? (
-                <AvatarImage src={learnerDetails.photo_url} alt={fullName} className="object-cover" />
-              ) : (
-                <AvatarFallback className="text-3xl md:text-4xl bg-white/20 text-white font-bold backdrop-blur-sm">
-                  {fullName
-                    .split(" ")
-                    .map((part) => part?.[0])
-                    .filter(Boolean)
-                    .slice(0, 2)
-                    .join("")}
-                </AvatarFallback>
-              )}
-            </Avatar>
-
-            {learnerDetails?.status && (
-              <Badge className={`absolute -bottom-2 left-1/2 -translate-x-1/2 ${getStatusColor(learnerDetails.status)} shadow-lg text-xs px-3`}>
-                {learnerDetails.status}
-              </Badge>
-            )}
+        {portalLogo && (
+          <div dir="ltr" className="flex items-center">
+            <p className="whitespace-nowrap text-[10px] font-bold tracking-wide text-white sm:text-xs md:text-sm">
+              MAGIS SCHOOL STUDENT PORTAL
+            </p>
           </div>
-
-          <div className="min-w-0 flex-1 text-center text-white lg:text-left">
-            <h1 className="mb-1 break-words text-lg font-bold leading-tight sm:text-xl md:text-2xl">{fullName}</h1>
-            {learnerDetails?.admission_number && (
-              <p className="mb-3 break-all font-mono text-sm text-white/80">#{learnerDetails.admission_number}</p>
-            )}
-
-            <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
-              {learnerDetails?.academic_stage && (
-                <Badge className="border-white/30 bg-white/20 text-white backdrop-blur-sm">
-
-                  {t("Stage:")} {learnerDetails.academic_stage}
+        )}
+        <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center">
+          <div className="flex min-w-0 items-start gap-3 sm:gap-4 lg:flex-1 lg:items-center">
+            <div className="flex shrink-0 flex-col items-center gap-2">
+              <div className="flex items-center gap-2">
+                <Avatar className="h-16 w-16 ring-4 ring-white/30 shadow-xl sm:h-20 sm:w-20 md:h-24 md:w-24">
+                  {learnerDetails?.photo_url ? (
+                    <AvatarImage src={learnerDetails.photo_url} alt={fullName} className="object-cover" />
+                  ) : (
+                    <AvatarFallback className="text-2xl md:text-4xl bg-white/20 text-white font-bold backdrop-blur-sm">
+                      {fullName
+                        .split(" ")
+                        .map((part) => part?.[0])
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .join("")}
+                    </AvatarFallback>
+                  )}
+                </Avatar>
+                {portalLogo && (
+                  <img
+                    src={portalLogo}
+                    alt="MAGIS SCHOOL"
+                    className="h-9 w-9 object-contain sm:h-11 sm:w-11"
+                  />
+                )}
+              </div>
+              {learnerDetails?.status && (
+                <Badge className={`${getStatusColor(learnerDetails.status)} shadow-lg text-xs px-3`}>
+                  {learnerDetails.status}
                 </Badge>
               )}
-              <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
-                <GraduationCap className="h-3.5 w-3.5 mr-1.5" />
-                {learnerDetails?.current_grade?.name || "N/A"}
-                {learnerDetails?.current_stream?.name ? ` • ${learnerDetails?.current_stream?.name}` : ""}
-              </Badge>
-              {learnerDetails?.house?.name && (
-                <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
-                  <Home className="h-3.5 w-3.5 mr-1.5" />
-                  {learnerDetails.house.name}
-                </Badge>
-              )}
-              {learnerDetails?.boarding_status && (
-                <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
-                  <Building2 className="h-3.5 w-3.5 mr-1.5" />
-                  {learnerDetails.boarding_status === "boarder" ? "Boarder" : "Day Scholar"}
-                </Badge>
-              )}
-              {extraBadges}
             </div>
-            {extraDetails}
+
+            <div className="min-w-0 flex-1 text-start text-white">
+              <h1 className="mb-1 break-words text-base font-bold leading-tight sm:text-lg md:text-2xl">{fullName}</h1>
+              {learnerDetails?.admission_number && (
+                <p className="mb-2 break-all font-mono text-xs text-white/80 sm:mb-3 sm:text-sm">#{learnerDetails.admission_number}</p>
+              )}
+
+              <div className="flex flex-wrap justify-start gap-1.5 sm:gap-2">
+                {learnerDetails?.academic_stage && (
+                  <Badge className="border-white/30 bg-white/20 text-white backdrop-blur-sm">
+
+                    {t("Stage:")} {learnerDetails.academic_stage}
+                  </Badge>
+                )}
+                <Badge
+                  className={portalLogo
+                    ? "border-transparent bg-transparent text-white shadow-none"
+                    : "bg-white/20 text-white border-white/30 backdrop-blur-sm"}
+                >
+                  <GraduationCap className="h-3.5 w-3.5 mr-1.5" />
+                  {learnerDetails?.current_grade?.name || "N/A"}
+                  {learnerDetails?.current_stream?.name ? ` • ${learnerDetails?.current_stream?.name}` : ""}
+                </Badge>
+                {learnerDetails?.house?.name && (
+                  <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
+                    <Home className="h-3.5 w-3.5 mr-1.5" />
+                    {learnerDetails.house.name}
+                  </Badge>
+                )}
+                {learnerDetails?.boarding_status && (
+                  <Badge
+                    className={portalLogo
+                      ? "border-transparent bg-transparent text-white shadow-none"
+                      : "bg-white/20 text-white border-white/30 backdrop-blur-sm"}
+                  >
+                    <Building2 className="h-3.5 w-3.5 mr-1.5" />
+                    {learnerDetails.boarding_status === "boarder" ? "Boarder" : "Day Scholar"}
+                  </Badge>
+                )}
+                {extraBadges}
+              </div>
+              {extraDetails}
+            </div>
           </div>
           {actions && (
-            <div className="flex w-full shrink-0 flex-wrap items-center justify-center gap-2 lg:w-auto lg:justify-end">
+            <div className="flex w-full shrink-0 flex-wrap items-center justify-start gap-2 lg:w-auto lg:justify-end">
               {actions}
             </div>
           )}

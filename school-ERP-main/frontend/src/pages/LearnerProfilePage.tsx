@@ -23,11 +23,11 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function LearnerProfilePage() {
   const { t: translatePage } = useLanguage();
-  const { learnerDetails } = useOutletContext<any>();
+  const { learnerDetails, schoolLogo } = useOutletContext<any>();
 
   return (
     <div className="min-h-full max-w-7xl mx-auto pb-8 px-1 sm:px-2">
-      <LearnerProfileHero learnerDetails={learnerDetails} />
+      <LearnerProfileHero learnerDetails={learnerDetails} portalLogo={schoolLogo} />
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">

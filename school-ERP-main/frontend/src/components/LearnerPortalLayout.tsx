@@ -77,6 +77,7 @@ function LearnerSidebar({ onNavigate, pendingUrl, schoolInfo }: { onNavigate: (u
     <Sidebar
       side={language === "ar" ? "right" : "left"}
       collapsible="icon"
+      mobileSheetClassName="bottom-0"
       className={cn("relative overflow-hidden", getSidebarClass(), language === "ar" ? "border-l" : "border-r")}
       style={getSidebarStyle()}
     >
@@ -87,7 +88,7 @@ function LearnerSidebar({ onNavigate, pendingUrl, schoolInfo }: { onNavigate: (u
             <SidebarGroupContent>
               <SidebarMenu>
                 {navigationItems.map((item) => (
-                  <SidebarMenuItem key={item.title} className="border-b border-border/40">
+                  <SidebarMenuItem key={item.title} className="border-b border-border/20">
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -136,6 +137,7 @@ export default function LearnerPortalLayout() {
   const isLearner = user?.role === "learner";
   const learner = isLearner ? user.data : null;
   const location = useLocation();
+  const isLearnerProfileRoute = location.pathname === "/learner-portal/profile";
 
   // Use cache to load UI instantly
   const { learnerData: cachedLearner, schoolData: cachedSchool, updateCache } = useLearnerPortalCache(learner?.id || "");
@@ -280,13 +282,6 @@ export default function LearnerPortalLayout() {
     }
   };
 
-  const isActive = (path: string) => {
-    if (path === "/learner-portal") {
-      return location.pathname === path;
-    }
-    return location.pathname.startsWith(path);
-  };
-
   const { unreadCount: chatMessageCount } = useParentTeacherMessageNotifications({
     role: "learner",
     userId: learnerDetails?.id || cachedLearner?.id || null,
@@ -299,12 +294,15 @@ export default function LearnerPortalLayout() {
   );
 
   const learnerMessageCount = chatMessageCount + schoolMessageCount;
+  const displaySchool = schoolInfo || cachedSchool;
+  const schoolLogo = displaySchool?.logo_url || SCHOOL_LOGO;
 
   // Freeze the previously rendered page while the next one fades in, so a route
   // change never has a commit where neither page is on screen (the "white flash").
   const currentOutlet = useOutlet({
     learnerDetails: learnerDetails || cachedLearner,
-    schoolInfo: schoolInfo || cachedSchool,
+    schoolInfo: displaySchool,
+    schoolLogo,
     refetch: fetchData,
   });
   const [renderedOutlet, setRenderedOutlet] = useState(currentOutlet);
@@ -337,8 +335,6 @@ export default function LearnerPortalLayout() {
 
   // Use cached data if available, otherwise wait for fresh data
   const displayLearner = learnerDetails || cachedLearner;
-  const displaySchool = schoolInfo || cachedSchool;
-  const schoolLogo = displaySchool?.logo_url || SCHOOL_LOGO;
 
   if (!displayLearner) {
     return null;
@@ -355,7 +351,7 @@ export default function LearnerPortalLayout() {
 
 
           {/* Fixed Header */}
-          <header className="fixed top-0 left-0 right-0 md:left-auto z-50 w-full border-b border-border/30 bg-card/70 backdrop-blur-lg supports-[backdrop-filter]:bg-card/60">
+          <header className="fixed top-0 left-0 right-0 md:left-auto z-50 w-full bg-card/70 backdrop-blur-lg supports-[backdrop-filter]:bg-card/60">
             <div className="flex h-14 md:h-16 lg:h-20 items-center justify-between px-4 md:px-6 gap-4 w-full">
               {/* Left - Sidebar Trigger (mobile) and School Logo */}
               <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
@@ -363,13 +359,15 @@ export default function LearnerPortalLayout() {
                   <Menu className="!h-7 !w-7" />
                 </SidebarTrigger>
 
-                <div className="h-12 w-12 lg:h-16 lg:w-16 overflow-hidden rounded-t-none rounded-b-[2rem] flex-shrink-0 bg-background/20">
-                  <img
-                    src={schoolLogo}
-                    alt={t("School Logo")}
-                    className="h-full w-full object-contain p-0"
-                  />
-                </div>
+                {!isLearnerProfileRoute && (
+                  <div className="h-12 w-12 lg:h-16 lg:w-16 overflow-hidden rounded-t-none rounded-b-[2rem] flex-shrink-0 bg-background/20">
+                    <img
+                      src={schoolLogo}
+                      alt={t("School Logo")}
+                      className="h-full w-full object-contain p-0"
+                    />
+                  </div>
+                )}
 
                 <div className="min-w-0 flex-1 text-center md:text-left">
                   <h1 className="text-base md:text-lg font-bold leading-tight text-foreground truncate">
@@ -468,7 +466,7 @@ export default function LearnerPortalLayout() {
           </header>
 
           {/* Main Content */}
-          <main className="flex-1 min-w-0 max-w-full mb-16 md:mb-0 overflow-y-auto overflow-x-hidden relative pt-14 md:pt-16 lg:pt-20">
+          <main className="flex-1 min-w-0 max-w-full overflow-y-auto overflow-x-hidden relative pt-14 md:pt-16 lg:pt-20">
             <div
               className={cn(
                 "min-w-0 max-w-full overflow-x-hidden transition-opacity duration-150 ease-in-out",
@@ -491,30 +489,6 @@ export default function LearnerPortalLayout() {
             </div>
           </main>
 
-          {/* Mobile Bottom Navigation */}
-          <nav className="fixed bottom-0 left-0 right-0 z-[60] md:hidden border-t border-border/30 bg-card/70 backdrop-blur-lg supports-[backdrop-filter]:bg-card/60 safe-area-inset-bottom">
-            <div className="flex items-stretch justify-around min-h-12 px-1 py-0.5">
-              {navigationItems.filter((item) => item.title !== "Settings").map((item) => (
-                <Button
-                  key={item.url}
-                  variant="ghost"
-                  onClick={() => handleNavigate(item.url)}
-                  style={isActive(item.url) ? { color: "hsl(var(--primary))" } : undefined}
-                  className={cn(
-                    "h-10 min-w-0 flex-1 flex-col gap-0.5 rounded-md px-1 py-0.5 text-[11px] font-medium leading-tight transition-all bg-transparent hover:bg-transparent",
-                    !isActive(item.url) && "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {pendingUrl === item.url ? (
-                    <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
-                  ) : (
-                    <item.icon className={cn("h-5 w-5 transition-transform", isActive(item.url) && "scale-110")} />
-                  )}
-                  <span className="max-w-full truncate">{t(item.title)}</span>
-                </Button>
-              ))}
-            </div>
-          </nav>
         </div>
 
         {/* PWA Install Prompt */}

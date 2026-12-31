@@ -386,7 +386,7 @@ export function RightSidePanel() {
       {/* Right Icon Bar - Only visible on large screens */}
       <div className={cn(
         "hidden lg:flex flex-col items-center py-4 px-2 gap-3 h-full text-foreground",
-        language === "ar" ? "border-r" : "border-l",
+        language === "ar" ? "ml-2 border-r" : "border-l",
         "bg-background/80 backdrop-blur-sm",
         getTopbarClass()
       )}>

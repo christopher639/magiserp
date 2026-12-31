@@ -37,7 +37,7 @@ export const SchoolJsonLd = () => {
     "name": schoolInfo.school_name,
     "url": "https://samge.sc.ke",
     "logo": schoolInfo.logo_url || "https://samge.sc.ke/icon.png",
-    "description": schoolInfo.mission || `${schoolInfo.school_name} - We build For The Future`,
+    "description": schoolInfo.mission || schoolInfo.school_name,
     "address": schoolInfo.address ? {
       "@type": "PostalAddress",
       "streetAddress": schoolInfo.address

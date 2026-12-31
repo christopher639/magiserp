@@ -1,4 +1,4 @@
-const CACHE_NAME = 'school-management-v4';
+const CACHE_NAME = 'school-management-v5';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to cache immediately for faster offline loading
@@ -7,12 +7,6 @@ const PRECACHE_ASSETS = [
   '/index.html',
   '/offline.html',
   '/manifest.json',
-  '/learner-portal',
-  '/learner-portal/performance',
-  '/learner-portal/fees',
-  '/learner-portal/fee-structures',
-  '/learner-portal/settings',
-  '/learner-portal/profile',
 ];
 
 // Install event - cache essential assets

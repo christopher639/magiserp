@@ -287,7 +287,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
       <PageMeta
-        title={`${schoolInfo?.school_name || "School"} — ${schoolInfo?.motto || "We Build For The Future"}`}
+        title={schoolInfo?.school_name || "School"}
         description={schoolInfo?.mission || "A premier boarding school delivering academic excellence, character formation and holistic development."}
         canonical="https://samge.sc.ke/"
         keywords="MAGIS SCHOOL, Kenya school, quality education, CBC curriculum, boarding school"
@@ -310,7 +310,9 @@ export default function Home() {
               )}
               <div className="leading-tight">
                 <h1 className="text-sm md:text-base font-bold text-foreground">{schoolInfo?.school_name || "School"}</h1>
-                {schoolInfo?.motto && <p className="hidden sm:block text-[11px] text-muted-foreground italic">{schoolInfo.motto}</p>}
+                {schoolInfo?.motto && schoolInfo.motto.trim().toLowerCase() !== "we build for the future" && (
+                  <p className="hidden sm:block text-[11px] text-muted-foreground italic">{schoolInfo.motto}</p>
+                )}
               </div>
             </Link>
 
