@@ -133,13 +133,6 @@ const routeFetchers: Record<string, () => Promise<any>> = {
     const { data } = await azureApi.from("programs").select("*").order("display_order");
     return { programs: data };
   },
-  "/admissions": async () => {
-    const [learners, grades] = await Promise.all([
-      azureApi.from("learners").select("*").order("enrollment_date", { ascending: false }).limit(50),
-      azureApi.from("grades").select("id, name"),
-    ]);
-    return { learners: learners.data, grades: grades.data };
-  },
   "/alumni": async () => {
     const { data } = await azureApi.from("alumni").select("*, learners(first_name, last_name, admission_number)").order("graduation_date", { ascending: false });
     return { alumni: data };

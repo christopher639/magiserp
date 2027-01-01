@@ -18,33 +18,21 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { useDashboardStats } from "@/hooks/useDashboardStats";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
 import { useAcademicPeriods } from "@/hooks/useAcademicPeriods";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, Legend, PieChart, Pie } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { SCHOOL_LOGO, SCHOOL_NAME } from "@/constants/school";
-
-const houseChartColors = [
-  "hsl(var(--primary))",
-  "hsl(var(--info))",
-  "hsl(var(--success))",
-  "hsl(var(--warning))",
-  "hsl(262 83% 58%)",
-  "hsl(330 81% 60%)",
-];
 
 const Dashboard = () => {
   const { t: translatePage } = useLanguage();
   const [dateRange, setDateRange] = useState<{ start?: Date; end?: Date }>({});
   const {
     stats,
-    recentAdmissions,
     gradeDistribution,
-    houseDistribution,
     loading,
     refreshing,
   } = useDashboardStats(dateRange.start, dateRange.end);
@@ -300,101 +288,6 @@ const Dashboard = () => {
             )}
           </CardContent>
         </Card>
-
-        {/* Boarder distribution by house */}
-        <Card>
-          <CardContent className="pt-6">
-            {loading ? (
-              <Skeleton className="h-[300px] w-full" />
-            ) : houseDistribution.length === 0 ? (
-              <p className="py-8 text-center text-muted-foreground">{translatePage("No learners assigned to houses")}</p>
-            ) : (
-              <div className="relative mx-auto h-[300px] w-full max-w-[420px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={houseDistribution}
-                      dataKey="learners"
-                      nameKey="name"
-                      innerRadius="58%"
-                      outerRadius="82%"
-                      paddingAngle={2}
-                      stroke="hsl(var(--background))"
-                      strokeWidth={2}
-                    >
-                      {houseDistribution.map((house, index) => (
-                        <Cell
-                          key={house.name}
-                          fill={house.color || houseChartColors[index % houseChartColors.length]}
-                        />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(value: number, name: string) => [value, name]}
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--popover))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: "8px",
-                      }}
-                      labelStyle={{ color: "hsl(var(--foreground))" }}
-                      itemStyle={{ color: "hsl(var(--foreground))" }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <img
-                    src={schoolInfo?.logo_url || SCHOOL_LOGO}
-                    alt={SCHOOL_NAME}
-                    className="h-14 w-14 object-contain lg:h-24 lg:w-24"
-                  />
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Recent Admissions */}
-        <section className="min-w-0">
-          <div className="mb-3">
-            <h2 className="text-sm font-semibold sm:text-base">{translatePage("Recent Admissions")}</h2>
-            <p className="text-xs text-muted-foreground">{translatePage("Latest learners enrolled in the system")}</p>
-          </div>
-          {loading ? (
-            <div className="space-y-3">
-              {[1, 2, 3, 4, 5].map((index) => <Skeleton key={index} className="h-12 w-full" />)}
-            </div>
-          ) : recentAdmissions.length === 0 ? (
-            <p className="py-4 text-center text-muted-foreground">{translatePage("No recent admissions")}</p>
-          ) : (
-            <div className="w-full overflow-x-auto">
-              <table className="w-full min-w-[32rem] text-left text-sm">
-                <thead>
-                  <tr>
-                    <th scope="col" className="pb-2 pr-4 text-xs font-medium text-muted-foreground">{translatePage("Learner")}</th>
-                    <th scope="col" className="pb-2 pr-4 text-xs font-medium text-muted-foreground">{translatePage("Admission Number")}</th>
-                    <th scope="col" className="pb-2 text-right text-xs font-medium text-muted-foreground">{translatePage("Enrollment Date")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentAdmissions.slice(0, 5).map((admission, index) => (
-                    <tr key={admission.admission_number || index}>
-                      <td className="py-2 pr-4 font-medium text-foreground">
-                        {admission.first_name} {admission.last_name}
-                      </td>
-                      <td className="py-2 pr-4 text-muted-foreground">{admission.admission_number}</td>
-                      <td className="py-2 text-right text-muted-foreground">
-                        {new Date(admission.enrollment_date).toLocaleDateString()}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          <Link to="/admissions" className="mt-3 inline-flex w-full justify-center text-sm text-foreground underline-offset-4 hover:underline">
-            {translatePage("View All Admissions")}
-          </Link>
-        </section>
 
       </div>
     </DashboardLayout>

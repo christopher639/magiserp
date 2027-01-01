@@ -95,10 +95,7 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
     { data: gradesData },
     { data: allTransactions },
     { data: allFeePayments },
-    { data: admissionsData },
     { data: learnerCounts },
-    { data: housesData },
-    { data: learnerHouseCounts },
     { data: departmentsData },
     { data: teacherDeptCounts },
     { data: paymentsHistoryData },
@@ -147,21 +144,7 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
     azureApi.from("grades").select("id, name"),
     azureApi.from("fee_transactions").select("learner_id, amount_paid").limit(20000),
     azureApi.from("fee_payments").select("learner_id, amount_paid").limit(20000),
-    azureApi
-      .from("learners")
-      .select(`
-        admission_number,
-        first_name,
-        last_name,
-        enrollment_date,
-        current_grade:grades(name),
-        current_stream:streams(name)
-      `)
-      .order("enrollment_date", { ascending: false })
-      .limit(5),
     azureApi.from("learners").select("current_grade_id, boarding_status, current_stream:streams(name)").eq("status", "active").limit(20000),
-    azureApi.from("houses").select("id, name, color"),
-    azureApi.from("learners").select("house_id, boarding_status").eq("status", "active").limit(20000),
     azureApi.from("departments").select("id, name"),
     azureApi.from("teachers").select("department_id").not("department_id", "is", null),
     azureApi
@@ -490,40 +473,6 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
     };
   }).filter((g) => g.learners > 0);
 
-  // Get house distribution
-  // Count boarders by assigned house, retaining those without a valid house as a slice.
-  const houseCountMap = new Map<string, number>();
-  const knownHouseIds = new Set((housesData || []).map((house: any) => house.id));
-  let unassignedBoarders = 0;
-  learnerHouseCounts?.forEach(learner => {
-    const boardingStatus = String(learner.boarding_status || "").toLowerCase();
-    const isBoarder = boardingStatus === "boarder" || boardingStatus === "boarding";
-    if (!isBoarder) return;
-
-    if (learner.house_id && knownHouseIds.has(learner.house_id)) {
-      houseCountMap.set(
-        learner.house_id,
-        (houseCountMap.get(learner.house_id) || 0) + 1
-      );
-    } else {
-      unassignedBoarders += 1;
-    }
-  });
-
-  const houseDistributionData = (housesData || []).map((house: any) => ({
-    name: house.name,
-    learners: houseCountMap.get(house.id) || 0,
-    color: house.color,
-  })).filter(h => h.learners > 0);
-
-  if (unassignedBoarders > 0) {
-    houseDistributionData.push({
-      name: "Unassigned",
-      learners: unassignedBoarders,
-      color: "#94a3b8", // Neutral slate color
-    });
-  }
-
   // Get department distribution for teachers
   const deptCountMap = new Map<string, number>();
   teacherDeptCounts?.forEach(teacher => {
@@ -558,9 +507,7 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
       currentTerm,
       currentYear,
     } as DashboardStats,
-    recentAdmissions: admissionsData || [],
     gradeDistribution: distribution,
-    houseDistribution: houseDistributionData,
     departmentDistribution: departmentDistributionData,
     recentPayments: paymentsHistoryData || [],
     balanceByGrade: balanceByGradeData,
@@ -584,9 +531,7 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
         currentTerm: "Term 1",
         currentYear: new Date().getFullYear().toString(),
       },
-      recentAdmissions: [],
       gradeDistribution: [],
-      houseDistribution: [],
       departmentDistribution: [],
       recentPayments: [],
       balanceByGrade: [],
@@ -628,9 +573,7 @@ export function useDashboardStats(startDate?: Date, endDate?: Date) {
       currentTerm: "Term 1",
       currentYear: new Date().getFullYear().toString(),
     },
-    recentAdmissions: data?.recentAdmissions || [],
     gradeDistribution: data?.gradeDistribution || [],
-    houseDistribution: data?.houseDistribution || [],
     departmentDistribution: data?.departmentDistribution || [],
     recentPayments: data?.recentPayments || [],
     balanceByGrade: data?.balanceByGrade || [],

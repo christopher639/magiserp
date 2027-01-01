@@ -22,7 +22,6 @@ export function useAdminSearch() {
   const routes: SearchResult[] = [
     { id: "dashboard", type: "route", title: t("Dashboard"), route: "/" },
     { id: "learners", type: "route", title: t("Learners"), subtitle: t("Manage students"), route: "/learners" },
-    { id: "admissions", type: "route", title: t("Admissions"), subtitle: t("New enrollments"), route: "/admissions" },
     { id: "teachers", type: "route", title: t("Teachers"), subtitle: t("Staff management"), route: "/teachers" },
     { id: "staff", type: "route", title: t("Non-Teaching Staff"), subtitle: t("Support staff"), route: "/non-teaching-staff" },
     { id: "grades", type: "route", title: t("Grades & Streams"), subtitle: t("Class management"), route: "/grades" },

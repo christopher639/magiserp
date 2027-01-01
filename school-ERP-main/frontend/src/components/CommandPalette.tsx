@@ -55,7 +55,6 @@ export function CommandPalette() {
       { label: t("Non-Teaching Staff"), path: "/non-teaching-staff" },
       { label: t("Finance"), path: "/fees" },
       { label: t("Communication"), path: "/communication" },
-      { label: t("Admissions"), path: "/admissions" },
       { label: t("Applications"), path: "/applications" },
       { label: t("Academic Settings"), path: "/academic-settings" },
       { label: t("Timetable"), path: "/timetable" },

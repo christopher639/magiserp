@@ -28,7 +28,6 @@ import Grades from "./pages/Grades";
 import GradeDetail from "./pages/GradeDetail";
 import StreamDetail from "./pages/StreamDetail";
 import LearningAreasPage from "./pages/LearningAreas";
-import Admissions from "./pages/Admissions";
 import FeeManagement from "./pages/FeeManagement";
 import FinanceDashboard from "./pages/FinanceDashboard";
 import BulkLearnerReports from "./pages/BulkLearnerReports";
@@ -314,16 +313,6 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <Activities />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admissions"
-        element={
-          <ProtectedRoute>
-            <AdminRoute>
-              <Admissions />
-            </AdminRoute>
           </ProtectedRoute>
         }
       />
