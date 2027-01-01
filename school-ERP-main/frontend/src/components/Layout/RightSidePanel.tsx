@@ -99,10 +99,6 @@ export function RightSidePanel() {
 
   const { getTopbarClass } = useUIStyles();
   const isArabic = language === "ar";
-  const actionIconClass = isArabic ? "text-white" : "text-primary";
-  const actionButtonClass = isArabic
-    ? "bg-primary text-primary-foreground hover:bg-primary/90"
-    : "bg-primary/10 hover:bg-primary/20";
 
   // Fetch contact messages
   const { data: messages = [], isLoading: messagesLoading, refetch: refetchMessages } = useQuery({
@@ -334,16 +330,12 @@ export function RightSidePanel() {
       id: "add-learner" as PanelType,
       icon: UserPlus,
       label: t("Add Learner"),
-      color: actionIconClass,
-      bgColor: actionButtonClass,
       badge: 0,
     },
     {
       id: "applications" as PanelType,
       icon: FileCheck,
       label: t("Applications"),
-      color: actionIconClass,
-      bgColor: actionButtonClass,
       badge: unreadCounts?.applications || 0,
       onClick: () => navigate("/applications"),
     },
@@ -351,32 +343,24 @@ export function RightSidePanel() {
       id: "messages" as PanelType,
       icon: MessageSquare,
       label: t("Messages"),
-      color: actionIconClass,
-      bgColor: actionButtonClass,
       badge: unreadCounts?.messages || 0,
     },
     {
       id: "activity" as PanelType,
       icon: Activity,
       label: t("Activity"),
-      color: actionIconClass,
-      bgColor: actionButtonClass,
       badge: 0,
     },
     {
       id: "notifications" as PanelType,
       icon: Bell,
       label: t("Notifications"),
-      color: actionIconClass,
-      bgColor: actionButtonClass,
       badge: unreadCounts?.notifications || 0,
     },
     {
       id: "issues" as PanelType,
       icon: Bug,
       label: t("Issue Desk"),
-      color: actionIconClass,
-      bgColor: actionButtonClass,
       badge: unreadCounts?.openIssues || 0,
     },
   ];
@@ -398,8 +382,7 @@ export function RightSidePanel() {
                   variant="ghost"
                   size="icon"
                   className={cn(
-                    "relative h-10 w-10 rounded-full transition-all",
-                    item.bgColor,
+                    "relative h-10 w-10 rounded-full !bg-transparent text-black hover:!bg-transparent active:!bg-transparent",
                     activePanel === item.id && cn(
                       "ring-2 ring-offset-2",
                       "ring-offset-background",
@@ -407,7 +390,7 @@ export function RightSidePanel() {
                   )}
                   onClick={() => handlePanelClick(item.id, (item as any).onClick)}
                 >
-                  <item.icon className={cn("h-5 w-5", item.color)} />
+                  <item.icon className="h-5 w-5 !text-black" />
                   {item.badge > 0 && (
                     <Badge 
                       className={cn(

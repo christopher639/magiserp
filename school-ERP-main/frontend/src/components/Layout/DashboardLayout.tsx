@@ -13,7 +13,6 @@ import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { NotificationsDropdown } from "@/components/NotificationsDropdown";
 import { LanguageSelector } from "@/components/LanguageSelector";
-import { AdminSearchBar } from "@/components/AdminSearchBar";
 import { SCHOOL_NAME } from "@/constants/school";
 import { useAdminNavigation } from "@/hooks/useAdminNavigation";
 import { useUIStyles } from "@/hooks/useUIStyles";
@@ -133,41 +132,6 @@ function ThemeToggle() {
   );
 }
 
-// Icon color values (actual hex/rgb for inline styles to override theme)
-const iconColorValues: Record<string, string> = {
-  "Dashboard": "#0ea5e9",      // sky-500
-  "Learners": "#10b981",       // emerald-500
-  "Parents": "#f97316",        // orange-500
-  "Grades & Streams": "#8b5cf6", // violet-500
-  "Houses": "#f59e0b",         // amber-500
-  "Learning Areas": "#14b8a6", // teal-500
-  "Timetable": "#f43f5e",      // rose-500
-  "Release Marks": "#84cc16",  // lime-500
-  "Teachers": "#6366f1",       // indigo-500
-  "Departments": "#f97316",    // orange-500
-  "Non-Teaching Staff": "#06b6d4", // cyan-500
-  "Finance": "#16a34a",        // green-600
-  "Fee Discounts": "#db2777",  // pink-600
-  "Academic Settings": "#a855f7", // purple-500
-  "Programs": "#d946ef",       // fuchsia-500
-  "Blogs": "#ec4899",          // pink-500
-  "Gallery": "#eab308",        // yellow-500
-  "Messages": "#3b82f6",  // blue-500
-  "Admissions": "#059669",     // emerald-600
-  "Applications": "#0891b2",   // cyan-600
-  "Alumni": "#d97706",         // amber-600
-  "Learner Reports": "#ea580c", // orange-600
-  "Users & Roles": "#7c3aed",  // violet-600
-  "Activities": "#0d9488",     // teal-600
-  "Offline Storage": "#64748b", // slate-500
-  "Settings": "#71717a",       // zinc-500
-};
-
-// Helper function to get icon color value
-const getIconColor = (name: string): string => {
-  return iconColorValues[name] || "#64748b";
-};
-
 // Main navigation items
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ["admin", "finance"] },
@@ -203,7 +167,6 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
   const { user } = useAuth();
   const { state, isMobile, openMobile } = useSidebar();
   const collapsed = state === "collapsed";
-  const { getSidebarClass, getSidebarStyle, getSidebarTextType, isGradientSidebar, loading: stylesLoading } = useUIStyles();
   const [navSearchQuery, setNavSearchQuery] = useState("");
 
   const filteredNav = useMemo(() => {
@@ -223,36 +186,12 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
     onNavigate(href);
   };
 
-  const sidebarClass = getSidebarClass();
-  const sidebarStyle = getSidebarStyle();
-  const isGradient = isGradientSidebar();
-  const sidebarTextType = getSidebarTextType();
-  
-  // Determine if we should use light text styling (for gradient or dark hex colors)
-  const useLightText = isGradient && sidebarTextType !== 'dark';
-
   return (
     <Sidebar
       side={language === "ar" ? "right" : "left"}
       collapsible="icon"
-      className={cn(sidebarClass, "relative overflow-hidden", language === "ar" ? "border-l" : "border-r")}
-      style={sidebarStyle}
+      className={cn("relative overflow-hidden", language === "ar" ? "border-l" : "border-r")}
     >
-      {/* Decorative bubble pattern */}
-      <div className="absolute inset-0 pointer-events-none opacity-10">
-        <div className="absolute top-0 left-0 w-20 h-20 bg-white rounded-full -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 right-0 w-32 h-32 bg-white rounded-full translate-x-1/3 translate-y-1/3" />
-        <div className="absolute top-1/3 right-0 w-16 h-16 bg-white rounded-full translate-x-1/2" />
-        <div className="absolute top-2/3 left-0 w-12 h-12 bg-white rounded-full -translate-x-1/2" />
-        <div className="absolute top-1/2 left-1/2 w-8 h-8 bg-white rounded-full -translate-x-1/2 -translate-y-1/2" />
-      </div>
-
-      {/* Sidebar navigation starts directly below the decorative background. */}
-
-
-
-      
-
       {/* Search Filter - Only visible when expanded */}
       {!collapsed && (
         <div className="px-3 pt-6 pb-2 relative z-10">
@@ -263,7 +202,7 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
               placeholder={translateSidebar("Search pages...")}
               value={navSearchQuery}
               onChange={(e) => setNavSearchQuery(e.target.value)}
-              className="h-8 pl-8 pr-8 text-sm bg-white border-border placeholder:text-slate-400 focus-visible:ring-primary/30 !text-slate-900 dark:!text-slate-900 dark:placeholder:text-slate-500"
+              className="h-8 pl-8 pr-8 text-sm bg-background border-border placeholder:text-muted-foreground focus-visible:ring-primary/30 text-foreground"
             />
             {navSearchQuery && (
               <Button
@@ -271,7 +210,7 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
                 size="icon"
                 className={cn(
                   "absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6",
-                  useLightText ? "text-white/70 hover:text-white hover:bg-white/10" : isGradient ? "text-slate-900/70 hover:text-slate-900 hover:bg-black/10" : ""
+                  "text-foreground/80 hover:text-foreground hover:bg-muted"
                 )}
                 onClick={() => setNavSearchQuery("")}
               >
@@ -292,7 +231,6 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
                   const isActive = location.pathname === item.href;
                   const isPending = pendingPath === item.href;
                   const isDashboard = item.name === "Dashboard";
-                  const iconColor = getIconColor(item.name);
                   return (
                     <SidebarMenuItem key={item.name} className="border-b border-border/40">
                       <TooltipProvider>
@@ -303,21 +241,16 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
                                 isActive={isActive}
                                 className={cn(
                                   "cursor-pointer flex-1",
-                                  useLightText && "text-white/90 hover:text-white hover:bg-white/10",
-                                  !useLightText && isGradient && "text-slate-900/90 hover:text-slate-900 hover:bg-black/10",
-                                  isActive && (useLightText 
-                                    ? "bg-white/20 text-white font-medium" 
-                                    : isGradient 
-                                      ? "bg-black/20 text-slate-900 font-medium"
-                                      : "bg-primary text-primary-foreground"),
+                                  "text-foreground hover:text-foreground hover:bg-muted/70",
+                                  isActive && "bg-muted text-foreground font-medium",
                                   isPending && "opacity-70"
                                 )}
                                 onClick={(e) => handleNavClick(e, item.href)}
                               >
                                 {isPending ? (
-                                  <Loader2 className="h-5 w-5 animate-spin" />
+                                  <Loader2 className="h-5 w-5 animate-spin !text-black" />
                                 ) : (
-                                  <item.icon className="h-5 w-5" color="#ffffff" stroke="#ffffff" />
+                                  <item.icon className="h-5 w-5 !text-black" />
                                 )}
                                 <span>{translateSidebar(item.name)}</span>
                               </SidebarMenuButton>
@@ -326,11 +259,7 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
                                   className={cn(
                                   "h-7 w-7 p-0 shrink-0 rounded-md transition-colors",
                                   language === "ar" ? "ml-1" : "mr-1",
-                                    useLightText 
-                                      ? "text-white/70 hover:text-white hover:bg-white/10" 
-                                      : isGradient 
-                                        ? "text-slate-900/70 hover:text-slate-900 hover:bg-black/10"
-                                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                                    "!text-black hover:!text-black hover:bg-muted"
                                   )}
                                 >
                                   {language === "ar" ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -341,11 +270,7 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
                                   className={cn(
                                   "absolute h-6 w-6 p-0 shrink-0 rounded-md transition-colors",
                                   language === "ar" ? "left-1" : "right-1",
-                                    useLightText 
-                                      ? "text-white/70 hover:text-white hover:bg-white/10" 
-                                      : isGradient 
-                                        ? "text-slate-900/70 hover:text-slate-900 hover:bg-black/10"
-                                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                                    "!text-black hover:!text-black hover:bg-muted"
                                   )}
                                 >
                                   {language === "ar" ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
@@ -519,15 +444,15 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             </span>
           </div>
           
-          {/* Admin search stays between the brand and controls, moving left in RTL. */}
+          {/* Center brand text in place of admin search on wide screens. */}
           {(user?.role === "admin" || user?.role === "developer") && (
             <div className={cn(
-              "hidden min-w-0 flex-1 max-w-2xl px-4 lg:flex",
+              "hidden min-w-0 flex-1 justify-center px-4 lg:flex",
               language === "ar" ? "order-3" : "order-2",
             )}>
-              <div className="w-full">
-                <AdminSearchBar />
-              </div>
+              <span className="text-xl font-bold tracking-wider text-foreground xl:text-2xl">
+                SCHOOL SYSTEM
+              </span>
             </div>
           )}
 

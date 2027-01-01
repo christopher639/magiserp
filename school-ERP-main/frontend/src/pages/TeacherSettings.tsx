@@ -238,7 +238,7 @@ export default function TeacherSettings() {
       {/* Settings Layout - Left Nav + Right Content */}
       <div className="flex flex-col lg:flex-row gap-6 lg:h-[calc(100vh-12rem)]">
         {/* Left Navigation - Fixed on large screens */}
-        <Card className="lg:w-56 shrink-0 lg:sticky lg:top-0 lg:self-start bg-sidebar text-sidebar-foreground border-sidebar-border/30">
+        <Card className="lg:w-56 shrink-0 lg:sticky lg:top-0 lg:self-start bg-transparent text-foreground border-border">
           <CardContent className="p-2">
             <nav className="space-y-1">
               {settingsNav.map((item) => (
@@ -249,10 +249,10 @@ export default function TeacherSettings() {
                     "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left",
                     activeSection === item.id
                       ? "bg-primary text-primary-foreground"
-                      : "hover:bg-sidebar-accent/30 text-sidebar-foreground/80 hover:text-sidebar-foreground"
+                      : "text-foreground hover:bg-muted"
                   )}
                 >
-                  <item.icon className="h-5 w-5 text-white" />
+                  <item.icon className="h-5 w-5 text-primary" />
                   <span>{item.name}</span>
                 </button>
               ))}

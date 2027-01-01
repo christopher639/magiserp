@@ -99,7 +99,6 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
     { data: learnerCounts },
     { data: housesData },
     { data: learnerHouseCounts },
-    { count: dayScholarCount },
     { data: departmentsData },
     { data: teacherDeptCounts },
     { data: paymentsHistoryData },
@@ -162,8 +161,7 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
       .limit(5),
     azureApi.from("learners").select("current_grade_id, boarding_status, current_stream:streams(name)").eq("status", "active").limit(20000),
     azureApi.from("houses").select("id, name, color"),
-    azureApi.from("learners").select("house_id").eq("status", "active").not("house_id", "is", null).limit(20000),
-    azureApi.from("learners").select("*", { count: "exact", head: true }).eq("status", "active").is("house_id", null),
+    azureApi.from("learners").select("house_id, boarding_status").eq("status", "active").limit(20000),
     azureApi.from("departments").select("id, name"),
     azureApi.from("teachers").select("department_id").not("department_id", "is", null),
     azureApi
@@ -493,14 +491,22 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
   }).filter((g) => g.learners > 0);
 
   // Get house distribution
-  // Count day scholars (learners without a house)
+  // Count boarders by assigned house, retaining those without a valid house as a slice.
   const houseCountMap = new Map<string, number>();
+  const knownHouseIds = new Set((housesData || []).map((house: any) => house.id));
+  let unassignedBoarders = 0;
   learnerHouseCounts?.forEach(learner => {
-    if (learner.house_id) {
+    const boardingStatus = String(learner.boarding_status || "").toLowerCase();
+    const isBoarder = boardingStatus === "boarder" || boardingStatus === "boarding";
+    if (!isBoarder) return;
+
+    if (learner.house_id && knownHouseIds.has(learner.house_id)) {
       houseCountMap.set(
         learner.house_id,
         (houseCountMap.get(learner.house_id) || 0) + 1
       );
+    } else {
+      unassignedBoarders += 1;
     }
   });
 
@@ -510,11 +516,10 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
     color: house.color,
   })).filter(h => h.learners > 0);
 
-  // Add day scholars to the distribution
-  if (dayScholarCount && dayScholarCount > 0) {
+  if (unassignedBoarders > 0) {
     houseDistributionData.push({
-      name: "Dayschoolers",
-      learners: dayScholarCount,
+      name: "Unassigned",
+      learners: unassignedBoarders,
       color: "#94a3b8", // Neutral slate color
     });
   }

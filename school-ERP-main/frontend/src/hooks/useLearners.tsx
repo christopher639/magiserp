@@ -51,11 +51,37 @@ const fetchLearnersData = async (gradeId?: string, streamId?: string, status: st
   if (error) throw error;
 
   const learnerRows = data || [];
+  const gradeIds = [...new Set(learnerRows
+    .map((learner) => learner.current_grade_id)
+    .filter((id): id is string => typeof id === "string" && id.length > 0))];
+  const streamIds = [...new Set(learnerRows
+    .map((learner) => learner.current_stream_id)
+    .filter((id): id is string => typeof id === "string" && id.length > 0))];
+  const [gradesResult, streamsResult] = await Promise.all([
+    gradeIds.length
+      ? azureApi.from("grades").select("id, name, grade_level").in("id", gradeIds)
+      : Promise.resolve({ data: [], error: null }),
+    streamIds.length
+      ? azureApi.from("streams").select("id, name").in("id", streamIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+
+  if (gradesResult.error) throw gradesResult.error;
+  if (streamsResult.error) throw streamsResult.error;
+
+  const gradesById = new Map((gradesResult.data || []).map((grade) => [grade.id, grade]));
+  const streamsById = new Map((streamsResult.data || []).map((stream) => [stream.id, stream]));
+  const learnersWithClassRelations = learnerRows.map((learner) => ({
+    ...learner,
+    grades: gradesById.get(learner.current_grade_id),
+    streams: streamsById.get(learner.current_stream_id),
+  }));
+
   if (!normalizedStatus || normalizedStatus === "all") {
-    return learnerRows;
+    return learnersWithClassRelations;
   }
 
-  return learnerRows.filter((learner: any) => {
+  return learnersWithClassRelations.filter((learner) => {
     const currentStatus = String(learner.status ?? "").trim().toLowerCase();
     return currentStatus === normalizedStatus;
   });

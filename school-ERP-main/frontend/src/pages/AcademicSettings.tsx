@@ -410,14 +410,20 @@ export default function AcademicSettings() {
     try {
       const { data, error } = await azureApi
         .from("learners")
-        .select("id, first_name, last_name, admission_number, current_grade_id, grades:current_grade_id(id, name)")
+        .select("id, first_name, last_name, admission_number, current_grade_id")
         .eq("admission_number", admissionNumberSearch.trim())
         .maybeSingle();
 
       if (error) throw error;
 
       if (data) {
-        setFoundLearner(data);
+        const { data: grade, error: gradeError } = data.current_grade_id
+          ? await azureApi.from("grades").select("id, name").eq("id", data.current_grade_id).maybeSingle()
+          : { data: null, error: null };
+        if (gradeError) throw gradeError;
+
+        const learnerWithGrade = { ...data, grades: grade };
+        setFoundLearner(learnerWithGrade);
         if (data.current_grade_id) {
           setSelectedRegGrade(data.current_grade_id);
         }

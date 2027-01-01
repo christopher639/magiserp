@@ -59,15 +59,32 @@ export function useLearningAreaRegistration() {
     queryFn: async () => {
       const { data, error } = await azureApi
         .from("grade_learning_areas")
-        .select(`
-          *,
-          learning_areas:learning_area_id (id, name, code),
-          grades:grade_id (id, name)
-        `)
+        .select("*")
         .order("academic_year", { ascending: false });
-      
+
       if (error) throw error;
-      return data as GradeLearningArea[];
+      const registrations = (data || []) as GradeLearningArea[];
+      const gradeIds = [...new Set(registrations.map((registration) => registration.grade_id))];
+      const learningAreaIds = [...new Set(registrations.map((registration) => registration.learning_area_id))];
+      const [gradesResult, learningAreasResult] = await Promise.all([
+        gradeIds.length
+          ? azureApi.from("grades").select("id, name").in("id", gradeIds)
+          : Promise.resolve({ data: [], error: null }),
+        learningAreaIds.length
+          ? azureApi.from("learning_areas").select("id, name, code").in("id", learningAreaIds)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+
+      if (gradesResult.error) throw gradesResult.error;
+      if (learningAreasResult.error) throw learningAreasResult.error;
+
+      const gradesById = new Map((gradesResult.data || []).map((grade) => [grade.id, grade]));
+      const learningAreasById = new Map((learningAreasResult.data || []).map((area) => [area.id, area]));
+      return registrations.map((registration) => ({
+        ...registration,
+        grades: gradesById.get(registration.grade_id),
+        learning_areas: learningAreasById.get(registration.learning_area_id),
+      })) as GradeLearningArea[];
     },
   });
 
@@ -77,16 +94,39 @@ export function useLearningAreaRegistration() {
     queryFn: async () => {
       const { data, error } = await azureApi
         .from("learner_learning_areas")
-        .select(`
-          *,
-          learning_areas:learning_area_id (id, name, code),
-          learners:learner_id (id, first_name, last_name, admission_number),
-          grades:grade_id (id, name)
-        `)
+        .select("*")
         .order("academic_year", { ascending: false });
-      
+
       if (error) throw error;
-      return data as LearnerLearningArea[];
+      const registrations = (data || []) as LearnerLearningArea[];
+      const learnerIds = [...new Set(registrations.map((registration) => registration.learner_id))];
+      const gradeIds = [...new Set(registrations.map((registration) => registration.grade_id))];
+      const learningAreaIds = [...new Set(registrations.map((registration) => registration.learning_area_id))];
+      const [learnersResult, gradesResult, learningAreasResult] = await Promise.all([
+        learnerIds.length
+          ? azureApi.from("learners").select("id, first_name, last_name, admission_number").in("id", learnerIds)
+          : Promise.resolve({ data: [], error: null }),
+        gradeIds.length
+          ? azureApi.from("grades").select("id, name").in("id", gradeIds)
+          : Promise.resolve({ data: [], error: null }),
+        learningAreaIds.length
+          ? azureApi.from("learning_areas").select("id, name, code").in("id", learningAreaIds)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+
+      if (learnersResult.error) throw learnersResult.error;
+      if (gradesResult.error) throw gradesResult.error;
+      if (learningAreasResult.error) throw learningAreasResult.error;
+
+      const learnersById = new Map((learnersResult.data || []).map((learner) => [learner.id, learner]));
+      const gradesById = new Map((gradesResult.data || []).map((grade) => [grade.id, grade]));
+      const learningAreasById = new Map((learningAreasResult.data || []).map((area) => [area.id, area]));
+      return registrations.map((registration) => ({
+        ...registration,
+        learners: learnersById.get(registration.learner_id),
+        grades: gradesById.get(registration.grade_id),
+        learning_areas: learningAreasById.get(registration.learning_area_id),
+      })) as LearnerLearningArea[];
     },
   });
 

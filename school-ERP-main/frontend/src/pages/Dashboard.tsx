@@ -5,14 +5,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import {
   Users,
   GraduationCap,
-  DollarSign,
   UserCog,
   Calendar,
   TrendingDown,
-  Home,
   Building2,
   CalendarDays,
-  Wallet,
   Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -24,17 +21,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
-import { cn } from "@/lib/utils";
-import { formatCurrencyCompact } from "@/lib/currency";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
 import { useAcademicPeriods } from "@/hooks/useAcademicPeriods";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
-import { AttendanceOverview } from "@/components/Dashboard/AttendanceOverview";
-import { AttendanceStatCard } from "@/components/Dashboard/AttendanceStatCard";
-import { EventsCalendarCard } from "@/components/Dashboard/EventsCalendarCard";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, Legend, PieChart, Pie } from "recharts";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { SCHOOL_LOGO, SCHOOL_NAME } from "@/constants/school";
 
+const houseChartColors = [
+  "hsl(var(--primary))",
+  "hsl(var(--info))",
+  "hsl(var(--success))",
+  "hsl(var(--warning))",
+  "hsl(262 83% 58%)",
+  "hsl(330 81% 60%)",
+];
 
 const Dashboard = () => {
   const { t: translatePage } = useLanguage();
@@ -44,9 +45,6 @@ const Dashboard = () => {
     recentAdmissions,
     gradeDistribution,
     houseDistribution,
-    departmentDistribution,
-    recentPayments,
-    balanceByGrade,
     loading,
     refreshing,
   } = useDashboardStats(dateRange.start, dateRange.end);
@@ -170,7 +168,7 @@ const Dashboard = () => {
           </div>
           <div className="flex flex-wrap gap-2">
             {isAdmin && (
-              <>
+              <div className="lg:hidden">
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" className="gap-2 text-xs sm:text-sm" aria-label={translatePage("Filter by date")}>
@@ -212,8 +210,13 @@ const Dashboard = () => {
                     </div>
                   </PopoverContent>
                 </Popover>
-              </>
+              </div>
             )}
+            <img
+              src={schoolInfo?.logo_url || SCHOOL_LOGO}
+              alt={SCHOOL_NAME}
+              className="hidden h-24 w-24 object-contain lg:block xl:h-28 xl:w-28"
+            />
           </div>
         </div>
 
@@ -224,199 +227,7 @@ const Dashboard = () => {
               <StatCard {...stat} />
             </div>
           ))}
-          <div className="min-w-0">
-            <AttendanceStatCard />
-          </div>
         </div>
-
-
-        {/* Mobile: Recent Payments after stats */}
-        <div className="lg:hidden">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm sm:text-base">{translatePage("Recent Payments")}</CardTitle>
-              <CardDescription className="text-xs">{translatePage("Latest fee transactions recorded in the system")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 gap-3">
-                {loading ? (
-                  <>
-                    {[1, 2, 3, 4].map((i) => (
-                      <Skeleton key={i} className="h-14 w-full" />
-                    ))}
-                  </>
-                ) : recentPayments.length === 0 ? (
-                  <p className="text-center text-muted-foreground py-4 col-span-full">{translatePage("No recent payments")}</p>
-                ) : (
-                  recentPayments.map((payment) => (
-                    <div
-                      key={payment.id}
-                      className="flex items-center justify-between bg-muted/50 rounded-md px-3 py-2"
-                    >
-                      <div className="flex items-center gap-2">
-                        <div className="h-8 w-8 flex items-center justify-center flex-shrink-0">
-                          <DollarSign className="h-4 w-4 text-primary" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-medium text-foreground text-sm flex items-center gap-1 truncate">
-                            {payment.learner?.first_name} {payment.learner?.last_name}
-                            <Badge
-                              variant={
-                                payment.status === "paid"
-                                  ? "default"
-                                  : payment.status === "partial"
-                                    ? "secondary"
-                                    : payment.status === "overdue"
-                                      ? "destructive"
-                                      : "outline"
-                              }
-                              className={cn(
-                                "text-[10px] px-1.5 py-0",
-                                payment.status === "paid" && "bg-primary text-primary-foreground",
-                                payment.status === "partial" && "bg-warning text-warning-foreground",
-                              )}
-                            >
-                              {payment.status || "pending"}
-                            </Badge>
-                          </p>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {payment.payment_method || "N/A"}{" "}
-                            {payment.receipt_number ? `• ${payment.receipt_number}` : ""}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="text-right flex-shrink-0 ml-2">
-                        <p className="font-semibold text-foreground text-sm">
-                          {formatCurrencyCompact(payment.amount_paid)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {new Date(payment.payment_date).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
-          {/* Uncollected Balance by Grade */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm sm:text-base">{translatePage("Fee Balances across Grades")}</CardTitle>
-              <CardDescription className="text-xs">{translatePage("Outstanding fees breakdown by grade level")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <Skeleton className="h-[300px] w-full" />
-              ) : balanceByGrade.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">{translatePage("No outstanding balances")}</p>
-              ) : (
-                <ResponsiveContainer width="100%" height={340}>
-                  <BarChart data={balanceByGrade} margin={{ top: 8, right: 16, left: 8, bottom: 60 }}>
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="hsl(var(--muted-foreground) / 0.35)"
-                      vertical={true}
-                      horizontal={true}
-                    />
-                    <XAxis
-                      dataKey="name"
-                      tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
-                      angle={-40}
-                      textAnchor="end"
-                      interval={0}
-                      height={70}
-                      axisLine={{ stroke: "hsl(var(--border))" }}
-                      tickLine={{ stroke: "hsl(var(--border))" }}
-                    />
-                    <YAxis
-                      className="text-xs"
-                      tick={{ fill: "hsl(var(--muted-foreground))" }}
-                      tickFormatter={(value) => `${formatCurrencyCompact(value)}`}
-                      axisLine={{ stroke: "hsl(var(--border))" }}
-                      tickLine={{ stroke: "hsl(var(--border))" }}
-                    />
-                    <Tooltip
-                      formatter={(value: any) => formatCurrencyCompact(value)}
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--popover))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: "8px",
-                      }}
-                      labelStyle={{ color: "hsl(var(--foreground))" }}
-                    />
-                    <Bar dataKey="balance" radius={[6, 6, 0, 0]} fill="hsl(var(--primary))">
-                      {balanceByGrade.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill="hsl(var(--primary))" />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Recent Admissions */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm">{translatePage("Recent Admissions")}</CardTitle>
-              <CardDescription className="text-xs">{translatePage("Latest learners enrolled in the system")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {loading ? (
-                  <>
-                    {[1, 2, 3, 4].map((i) => (
-                      <Skeleton key={i} className="h-14 w-full" />
-                    ))}
-                  </>
-                ) : recentAdmissions.length === 0 ? (
-                  <p className="text-center text-muted-foreground py-4">{translatePage("No recent admissions")}</p>
-                ) : (
-                  recentAdmissions.map((admission, index) => (
-                    <div key={index} className="flex items-center justify-between bg-muted/50 rounded-md px-3 py-2 gap-2">
-                      <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <div className="h-8 w-8 flex items-center justify-center flex-shrink-0">
-                          <span className="text-xs font-semibold text-muted-foreground">
-                            {admission.first_name?.[0]}
-                            {admission.last_name?.[0]}
-                          </span>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="font-medium text-foreground text-sm truncate">
-                            {admission.first_name} {admission.last_name}
-                          </p>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {admission.current_grade?.name}{admission.current_stream?.name ? ` - ${admission.current_stream.name}` : ''}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-xs text-muted-foreground flex-shrink-0 whitespace-nowrap">
-                        {new Date(admission.enrollment_date).toLocaleDateString()}
-                      </span>
-                    </div>
-                  ))
-                )}
-              </div>
-              <Link to="/admissions" className="w-full mt-4 block">
-                <Button variant="outline" className="w-full">
-
-                  {translatePage("View All Admissions")}
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* School Calendar & Upcoming Events */}
-        <EventsCalendarCard />
-
-        {/* Attendance Overview - Full Width */}
-        <AttendanceOverview />
-
         {/* Grade Distribution - Full Width */}
         <Card>
           <CardHeader>
@@ -424,208 +235,166 @@ const Dashboard = () => {
             <CardDescription className="text-xs">{translatePage("Learner enrollment by grade level")}</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-              {loading ? (
-                <>
-                  {[1, 2, 3, 4].map((i) => (
-                    <Skeleton key={i} className="h-10 w-full" />
-                  ))}
-                </>
-              ) : gradeDistribution.length === 0 ? (
-                <p className="text-center text-muted-foreground py-4 col-span-full">{translatePage("No learners enrolled yet")}</p>
-              ) : (
-                gradeDistribution.map((grade: any) => {
-                  const dayScholars = grade.dayScholars ?? 0;
-                  const boarders = grade.boarders ?? 0;
-                  const totalLearners = grade.learners ?? dayScholars + boarders;
-                  const streams = grade.streams ?? [];
+            {loading ? (
+              <Skeleton className="h-[320px] w-full" />
+            ) : gradeDistribution.length === 0 ? (
+              <p className="py-8 text-center text-muted-foreground">{translatePage("No learners enrolled yet")}</p>
+            ) : (
+              <ResponsiveContainer width="100%" height={Math.max(260, gradeDistribution.length * 44)}>
+                <BarChart
+                  data={gradeDistribution}
+                  layout="vertical"
+                  margin={{ top: 8, right: 24, left: 8, bottom: 8 }}
+                  barCategoryGap="28%"
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="hsl(var(--border))"
+                    horizontal={false}
+                  />
+                  <XAxis
+                    type="number"
+                    allowDecimals={false}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                    axisLine={{ stroke: "hsl(var(--border))" }}
+                    tickLine={{ stroke: "hsl(var(--border))" }}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="grade"
+                    width={100}
+                    tick={{ fill: "hsl(var(--foreground))", fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    formatter={(value: number, name: string) => [value, translatePage(name)]}
+                    labelFormatter={(label) => `${translatePage("Grade")}: ${label}`}
+                    contentStyle={{
+                      backgroundColor: "hsl(var(--popover))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: "8px",
+                    }}
+                    labelStyle={{ color: "hsl(var(--foreground))" }}
+                    itemStyle={{ color: "hsl(var(--foreground))" }}
+                  />
+                  <Legend
+                    formatter={(value) => <span className="text-foreground">{translatePage(value)}</span>}
+                  />
+                  <Bar
+                    dataKey="dayScholars"
+                    name="Day Scholars"
+                    stackId="enrollment"
+                    fill="hsl(var(--primary))"
+                    radius={[4, 0, 0, 4]}
+                  />
+                  <Bar
+                    dataKey="boarders"
+                    name="Boarders"
+                    stackId="enrollment"
+                    fill="hsl(var(--info))"
+                    radius={[0, 4, 4, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
 
-                  return (
-                    <div
-                      key={grade.grade}
-                      className="flex flex-col gap-3 rounded-md border border-border/60 bg-card/70 px-3 py-3 transition hover:-translate-y-0.5 hover:border-border/80"
+        {/* Boarder distribution by house */}
+        <Card>
+          <CardContent className="pt-6">
+            {loading ? (
+              <Skeleton className="h-[300px] w-full" />
+            ) : houseDistribution.length === 0 ? (
+              <p className="py-8 text-center text-muted-foreground">{translatePage("No learners assigned to houses")}</p>
+            ) : (
+              <div className="relative mx-auto h-[300px] w-full max-w-[420px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={houseDistribution}
+                      dataKey="learners"
+                      nameKey="name"
+                      innerRadius="58%"
+                      outerRadius="82%"
+                      paddingAngle={2}
+                      stroke="hsl(var(--background))"
+                      strokeWidth={2}
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <div>
-                          <p className="text-sm font-semibold text-foreground">{grade.grade}</p>
-                          <p className="text-[11px] uppercase tracking-wide text-muted-foreground/60">
-
-                            {translatePage("Total learners:")} {totalLearners}
-                          </p>
-                        </div>
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-semibold shadow-[0_0_0_3px_hsl(var(--primary)/0.15)]">
-                          {totalLearners}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3 text-xs text-muted-foreground">
-                        <div className="flex flex-col gap-1 rounded-md border border-border/40 bg-muted/30 px-3 py-2">
-                           <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">
-
-                             {translatePage("Day Scholars")}
-                           </span>
-                           <span className="flex items-center justify-center rounded-full bg-muted px-3 py-1 text-base font-semibold text-foreground">
-                             {dayScholars}
-                           </span>
-                         </div>
-                         <div className="flex flex-col gap-1 rounded-md border border-border/40 bg-muted/30 px-3 py-2">
-                           <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">
-
-                             {translatePage("Boarders")}
-                           </span>
-                           <span className="flex items-center justify-center rounded-full bg-muted px-3 py-1 text-base font-semibold text-foreground">
-                             {boarders}
-                           </span>
-                         </div>
-                      </div>
-                      {streams.length > 0 && (
-                        <div className="space-y-1 border-t border-border/40 pt-2 text-xs text-muted-foreground">
-                          <p className="text-[10px] uppercase tracking-wide text-muted-foreground/70">{translatePage("Streams")}</p>
-                          {streams.map((stream: any) => (
-                            <div
-                              key={`${grade.grade}-${stream.name}`}
-                              className="flex items-center justify-between text-[12px] text-foreground/80"
-                            >
-                              <span className="truncate">{stream.name}</span>
-                              <span className="font-semibold text-foreground">{stream.total}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* House & Department Distribution */}
-        <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
-          {/* House Distribution */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm sm:text-base flex items-center gap-2">
-                <Home className="h-4 w-4" />
-
-                {translatePage("House Distribution")}
-              </CardTitle>
-              <CardDescription className="text-xs">{translatePage("Learners distributed across houses")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {loading ? (
-                  <div className="space-y-4">
-                    {[1, 2, 3].map((i) => (
-                      <Skeleton key={i} className="h-12 w-full" />
-                    ))}
-                  </div>
-                ) : houseDistribution.length === 0 ? (
-                  <p className="text-center text-muted-foreground py-4">{translatePage("No learners assigned to houses")}</p>
-                ) : (
-                  houseDistribution.map((house) => {
-                    const circleStyle = house.color
-                      ? {
-                          borderColor: house.color,
-                          color: house.color,
-                          backgroundColor: house.color.length === 7 ? `${house.color}22` : house.color,
-                        }
-                      : {
-                          borderColor: "rgba(148,163,184,0.5)",
-                          color: "hsl(var(--foreground))",
-                          backgroundColor: "rgba(148,163,184,0.15)",
-                        };
-
-                    return (
-                      <div
-                        key={house.name}
-                        className="flex items-center justify-between border-b border-border pb-3 last:border-0 last:pb-0"
-                      >
-                        <div className="flex items-center gap-3">
-                          {house.color && (
-                            <div className="h-4 w-4 rounded-full border border-border/60" style={{ backgroundColor: house.color }} />
-                          )}
-                          <p className="font-medium text-foreground">{house.name}</p>
-                        </div>
-                        <span
-                          className="flex h-10 w-10 items-center justify-center rounded-full border text-sm font-semibold uppercase tracking-wide"
-                          style={circleStyle}
-                        >
-                          {house.learners}
-                        </span>
-                      </div>
-                    );
-                  })
-                )}
+                      {houseDistribution.map((house, index) => (
+                        <Cell
+                          key={house.name}
+                          fill={house.color || houseChartColors[index % houseChartColors.length]}
+                        />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(value: number, name: string) => [value, name]}
+                      contentStyle={{
+                        backgroundColor: "hsl(var(--popover))",
+                        border: "1px solid hsl(var(--border))",
+                        borderRadius: "8px",
+                      }}
+                      labelStyle={{ color: "hsl(var(--foreground))" }}
+                      itemStyle={{ color: "hsl(var(--foreground))" }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <img
+                    src={schoolInfo?.logo_url || SCHOOL_LOGO}
+                    alt={SCHOOL_NAME}
+                    className="h-14 w-14 object-contain lg:h-24 lg:w-24"
+                  />
+                </div>
               </div>
-            </CardContent>
-          </Card>
-
-        </div>
-
-
-        {/* Recent Payments - Desktop only (mobile version above) */}
-        <Card className="hidden lg:block">
-          <CardHeader>
-            <CardTitle className="text-sm">{translatePage("Recent Payments")}</CardTitle>
-            <CardDescription className="text-xs">{translatePage("Latest fee transactions recorded in the system")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              {loading ? (
-                <>
-                  {[1, 2, 3, 4].map((i) => (
-                    <Skeleton key={i} className="h-14 w-full" />
-                  ))}
-                </>
-              ) : recentPayments.length === 0 ? (
-                <p className="text-center text-muted-foreground py-4 col-span-full">{translatePage("No recent payments")}</p>
-              ) : (
-                recentPayments.map((payment) => (
-                  <div key={payment.id} className="flex items-center justify-between bg-muted/50 rounded-md px-3 py-2">
-                    <div className="flex items-center gap-2">
-                      <div className="h-8 w-8 flex items-center justify-center flex-shrink-0">
-                        <DollarSign className="h-4 w-4 text-primary" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-medium text-foreground text-sm flex items-center gap-1 truncate">
-                          {payment.learner?.first_name} {payment.learner?.last_name}
-                          <Badge
-                            variant={
-                              payment.status === "paid"
-                                ? "default"
-                                : payment.status === "partial"
-                                  ? "secondary"
-                                  : payment.status === "overdue"
-                                    ? "destructive"
-                                    : "outline"
-                            }
-                            className={cn(
-                              "text-[10px] px-1.5 py-0",
-                              payment.status === "paid" && "bg-primary text-primary-foreground",
-                              payment.status === "partial" && "bg-warning text-warning-foreground",
-                            )}
-                          >
-                            {payment.status || "pending"}
-                          </Badge>
-                        </p>
-                        <p className="text-xs text-muted-foreground truncate">
-                          {payment.payment_method || "N/A"}{" "}
-                          {payment.receipt_number ? `• ${payment.receipt_number}` : ""}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right flex-shrink-0 ml-2">
-                      <p className="font-semibold text-foreground text-sm">{formatCurrencyCompact(payment.amount_paid)}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {new Date(payment.payment_date).toLocaleDateString()}
-                      </p>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
+            )}
           </CardContent>
         </Card>
+
+        {/* Recent Admissions */}
+        <section className="min-w-0">
+          <div className="mb-3">
+            <h2 className="text-sm font-semibold sm:text-base">{translatePage("Recent Admissions")}</h2>
+            <p className="text-xs text-muted-foreground">{translatePage("Latest learners enrolled in the system")}</p>
+          </div>
+          {loading ? (
+            <div className="space-y-3">
+              {[1, 2, 3, 4, 5].map((index) => <Skeleton key={index} className="h-12 w-full" />)}
+            </div>
+          ) : recentAdmissions.length === 0 ? (
+            <p className="py-4 text-center text-muted-foreground">{translatePage("No recent admissions")}</p>
+          ) : (
+            <div className="w-full overflow-x-auto">
+              <table className="w-full min-w-[32rem] text-left text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col" className="pb-2 pr-4 text-xs font-medium text-muted-foreground">{translatePage("Learner")}</th>
+                    <th scope="col" className="pb-2 pr-4 text-xs font-medium text-muted-foreground">{translatePage("Admission Number")}</th>
+                    <th scope="col" className="pb-2 text-right text-xs font-medium text-muted-foreground">{translatePage("Enrollment Date")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentAdmissions.slice(0, 5).map((admission, index) => (
+                    <tr key={admission.admission_number || index}>
+                      <td className="py-2 pr-4 font-medium text-foreground">
+                        {admission.first_name} {admission.last_name}
+                      </td>
+                      <td className="py-2 pr-4 text-muted-foreground">{admission.admission_number}</td>
+                      <td className="py-2 text-right text-muted-foreground">
+                        {new Date(admission.enrollment_date).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <Link to="/admissions" className="mt-3 inline-flex w-full justify-center text-sm text-foreground underline-offset-4 hover:underline">
+            {translatePage("View All Admissions")}
+          </Link>
+        </section>
 
       </div>
     </DashboardLayout>

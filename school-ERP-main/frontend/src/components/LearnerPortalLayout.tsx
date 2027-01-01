@@ -15,7 +15,6 @@ import { useLearnerPortalCache } from "@/hooks/useLearnerCache";
 import { PortalFooter } from "@/components/PortalFooter";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { SCHOOL_NAME, SCHOOL_LOGO } from "@/constants/school";
-import { useUIStyles } from "@/hooks/useUIStyles";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 
@@ -56,7 +55,6 @@ function LearnerSidebar({ onNavigate, pendingUrl, schoolInfo }: { onNavigate: (u
   const { language, t } = useLanguage();
   const location = useLocation();
   const { state, setOpenMobile } = useSidebar();
-  const { getSidebarClass, getSidebarStyle } = useUIStyles();
   const collapsed = state === "collapsed";
 
 
@@ -78,8 +76,7 @@ function LearnerSidebar({ onNavigate, pendingUrl, schoolInfo }: { onNavigate: (u
       side={language === "ar" ? "right" : "left"}
       collapsible="icon"
       mobileSheetClassName="bottom-0"
-      className={cn("relative overflow-hidden", getSidebarClass(), language === "ar" ? "border-l" : "border-r")}
-      style={getSidebarStyle()}
+      className={cn("relative overflow-hidden", language === "ar" ? "border-l" : "border-r")}
     >
 
       <SidebarContent className="flex flex-col relative z-10 h-full overflow-hidden">

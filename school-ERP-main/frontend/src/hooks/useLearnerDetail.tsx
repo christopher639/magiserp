@@ -24,6 +24,22 @@ const fetchLearnerDetail = async (learnerId: string) => {
 
   if (learnerError) throw learnerError;
 
+  const [gradeResult, streamResult] = await Promise.all([
+    learnerData.current_grade_id
+      ? azureApi.from("grades").select("id, name, grade_level").eq("id", learnerData.current_grade_id).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+    learnerData.current_stream_id
+      ? azureApi.from("streams").select("id, name").eq("id", learnerData.current_stream_id).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+  if (gradeResult.error) throw gradeResult.error;
+  if (streamResult.error) throw streamResult.error;
+  const learnerWithClassRelations = {
+    ...learnerData,
+    current_grade: gradeResult.data,
+    current_stream: streamResult.data,
+  };
+
   // Get current academic period (priority) or fallback to active year
   const { data: currentPeriod } = await azureApi
     .from("academic_periods")
@@ -240,7 +256,7 @@ const fetchLearnerDetail = async (learnerId: string) => {
   const currentYearBalance = Math.max(0, currentYearFees - currentYearPaid);
 
   return {
-    ...learnerData,
+    ...learnerWithClassRelations,
     promotionHistory: promotionHistory || [],
     performance: performance || [],
     currentAcademicYear: currentPeriod?.academic_year || currentYear?.year || "Not Set",

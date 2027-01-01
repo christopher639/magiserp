@@ -25,7 +25,6 @@ import {
 import { PortalFooter } from "@/components/PortalFooter";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { SCHOOL_NAME, SCHOOL_LOGO } from "@/constants/school";
-import { useUIStyles } from "@/hooks/useUIStyles";
 import {
   Sidebar,
   SidebarContent,
@@ -58,12 +57,6 @@ function TeacherSidebar({ schoolInfo }: { schoolInfo: any }) {
   const navigate = useNavigate();
   const { state, setOpenMobile, isMobile } = useSidebar();
   const collapsed = state === "collapsed";
-  const { getSidebarClass, getSidebarStyle, getSidebarTextType, isGradientSidebar } = useUIStyles();
-  const isGradient = isGradientSidebar();
-  const sidebarTextType = getSidebarTextType();
-  // Use light text for dark backgrounds, dark text for light backgrounds
-  const useLightText = isGradient && sidebarTextType !== 'dark';
-
   const isActive = (path: string) => {
     return location.pathname === path;
   };
@@ -78,8 +71,7 @@ function TeacherSidebar({ schoolInfo }: { schoolInfo: any }) {
     <Sidebar
       side={language === "ar" ? "right" : "left"}
       collapsible="icon"
-      className={cn("relative overflow-hidden", getSidebarClass(), language === "ar" ? "border-l" : "border-r")}
-      style={getSidebarStyle()}
+      className={cn("relative overflow-hidden", language === "ar" ? "border-l" : "border-r")}
     >
 
 
@@ -88,7 +80,7 @@ function TeacherSidebar({ schoolInfo }: { schoolInfo: any }) {
         <div className="flex h-10 items-center justify-end px-3 relative z-10">
           <SidebarTrigger className={cn(
             "hidden lg:flex", 
-            useLightText ? "text-white hover:bg-white/10" : isGradient ? "text-slate-900 hover:bg-black/10" : ""
+            "text-foreground/80 hover:text-foreground hover:bg-muted"
           )}>
             {collapsed ? <PanelLeft className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
           </SidebarTrigger>
@@ -108,13 +100,8 @@ function TeacherSidebar({ schoolInfo }: { schoolInfo: any }) {
                           isActive={isActive(item.path)}
                           className={cn(
                             "cursor-pointer",
-                            useLightText && "text-white/90 hover:text-white hover:bg-white/10",
-                            !useLightText && isGradient && "text-slate-900/90 hover:text-slate-900 hover:bg-black/10",
-                            isActive(item.path) && (useLightText 
-                              ? "bg-white/20 text-white font-medium" 
-                              : isGradient 
-                                ? "bg-black/20 text-slate-900 font-medium"
-                                : "bg-primary text-primary-foreground")
+                            "text-foreground hover:text-foreground hover:bg-muted/70",
+                            isActive(item.path) && "bg-muted text-foreground font-medium"
                           )}
                           onClick={() => handleNavigate(item.path)}
                         >

@@ -1,8 +1,8 @@
 import { azureApi } from "@/integrations/azure/client";
 import { LEARNER_SESSION_KEY } from "@/constants/sessionKeys";
 
-export const LEARNER_PRELOAD_KEY = "learner_dashboard_preload";
-export const LEARNER_DASHBOARD_CACHE_KEY = "learner_dashboard_cache";
+export const LEARNER_PRELOAD_KEY = "learner_dashboard_preload_v2";
+export const LEARNER_DASHBOARD_CACHE_KEY = "learner_dashboard_cache_v2";
 
 export interface LearnerPreloadPayload {
   period: { year: string; term: string } | null;

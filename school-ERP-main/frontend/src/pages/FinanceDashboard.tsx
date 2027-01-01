@@ -29,7 +29,6 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import { useUIStyles } from "@/hooks/useUIStyles";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const financeNavigation = [
@@ -59,10 +58,6 @@ function FinanceSidebar({
 }) {
   const { t: translatePage } = useLanguage();
   const { isMobile, setOpen, setOpenMobile } = useSidebar();
-  const { getSidebarClass, getSidebarStyle, getSidebarTextType, isGradientSidebar } = useUIStyles();
-  const isGradient = isGradientSidebar();
-  const useLightText = isGradient && getSidebarTextType() !== "dark";
-
   useEffect(() => {
     if (!isMobile) setOpen(true);
   }, [isMobile, setOpen]);
@@ -73,13 +68,8 @@ function FinanceSidebar({
   };
 
   return (
-    <Sidebar collapsible="offcanvas" className={cn("relative overflow-hidden border-r", getSidebarClass())} style={getSidebarStyle()}>
-      <div className="pointer-events-none absolute inset-0 opacity-10">
-        <div className="absolute -left-10 -top-10 h-20 w-20 rounded-full bg-white" />
-        <div className="absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-white" />
-        <div className="absolute right-0 top-1/3 h-16 w-16 translate-x-1/2 rounded-full bg-white" />
-      </div>
-      <SidebarContent className="relative z-10">
+    <Sidebar collapsible="offcanvas" className="relative overflow-hidden border-r">
+      <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -93,9 +83,8 @@ function FinanceSidebar({
                       onClick={() => handleSectionSelect(item.id)}
                       className={cn(
                         "cursor-pointer",
-                        useLightText && "text-white/90 hover:bg-white/10 hover:text-white",
-                        !useLightText && isGradient && "text-slate-900/90 hover:bg-black/10 hover:text-slate-900",
-                        active && (useLightText ? "bg-white/20 text-white hover:bg-white/25 hover:text-white" : isGradient ? "bg-black/20 text-slate-900 hover:bg-black/25 hover:text-slate-900" : "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"),
+                        "text-foreground hover:bg-muted/70 hover:text-foreground",
+                        active && "bg-muted text-foreground hover:bg-muted hover:text-foreground",
                       )}
                     >
                       <item.icon className="h-5 w-5" />

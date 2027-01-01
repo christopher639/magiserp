@@ -319,7 +319,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
           <div className="flex h-full w-full overflow-hidden">
 
             {/* ── SIDEBAR ── */}
-            <div className="hidden sm:flex flex-col w-52 shrink-0 border-r bg-sidebar overflow-y-auto">
+            <div className="hidden sm:flex flex-col w-52 shrink-0 border-r bg-transparent text-foreground overflow-y-auto">
               {/* Cover photo / avatar hero */}
               <div className="relative h-44 shrink-0 overflow-hidden">
                 {learner.photo_url ? (
@@ -360,7 +360,7 @@ export const LearnerQuickViewDialog = ({ open, onOpenChange, learnerId }: Learne
                         "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left",
                         isActive
                           ? "bg-primary text-primary-foreground"
-                          : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                          : "text-foreground hover:bg-muted hover:text-foreground"
                       )}
                     >
                       <Icon className="h-4 w-4 shrink-0" />
