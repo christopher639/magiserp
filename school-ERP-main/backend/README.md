@@ -28,3 +28,7 @@ The migration runner records filenames and SHA-256 checksums in `public.__schema
 ## Accounts
 
 Sign-up stores the normalized email and password hash in `auth.users`, with the account profile and role in `public.profiles` and `public.user_roles`. These writes are transactional. The first active account is an active administrator; later public sign-ups require administrator approval before login. Duplicate email addresses return a friendly conflict instead of a database constraint message.
+
+Successful staff sign-ins create opaque 24-hour API sessions. Only a SHA-256 hash of each access token is stored in `public.api_sessions`; sign-out revokes the active token. The frontend sends the bearer token with protected table and RPC requests. The session table is created by migration `0019_api_sessions.sql`, so apply the migrations before deploying this authentication change. Learner and teacher portals continue to use their database-validated portal sessions and an explicit RPC/table allowlist.
+
+The supported email functions use Resend. Configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` on the backend deployment; never put these values in frontend code. Contact/application confirmation emails are sent only after the matching database record is verified. SMS, AI, M-Pesa, object storage, and realtime endpoints remain explicitly unavailable until their providers are selected and configured.

@@ -23,3 +23,22 @@ test("preserves explicit duplicate-email guidance", () => {
     message: "An account with this email already exists. Sign in or reset your password.",
   });
 });
+
+test("sanitizes internal database failures while preserving public HTTP errors", () => {
+  assert.deepEqual(normalizeApiError({ code: "42P01", message: 'relation "private_table" does not exist' }), {
+    statusCode: 500,
+    message: "The server could not complete the request.",
+  });
+  assert.deepEqual(normalizeApiError(Object.assign(new Error("Please sign in again."), { statusCode: 401 })), {
+    statusCode: 401,
+    message: "Please sign in again.",
+  });
+  assert.deepEqual(normalizeApiError(Object.assign(new Error("Email provider unavailable."), { statusCode: 503 })), {
+    statusCode: 503,
+    message: "The server could not complete the request.",
+  });
+  assert.deepEqual(normalizeApiError(Object.assign(new Error("Nested relation unsupported."), { statusCode: 501 })), {
+    statusCode: 501,
+    message: "Nested relation unsupported.",
+  });
+});

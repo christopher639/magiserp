@@ -73,30 +73,28 @@ export function usePerformanceReport() {
     try {
       setLoading(true);
 
-      // Fetch learning areas registered for the specific grade and academic year
+      // Fetch learning areas registered for the specific grade and academic year.
       const { data: gradeLearningAreas, error: glaError } = await azureApi
         .from("grade_learning_areas")
-        .select(`
-          learning_area_id,
-          learning_areas:learning_area_id (id, code, name)
-        `)
+        .select("learning_area_id")
         .eq("grade_id", filters.gradeId)
         .eq("academic_year", filters.academicYear);
 
       if (glaError) throw glaError;
 
-      // Extract learning areas from the grade registration, fallback to all if none registered
+      // Resolve the relation explicitly so reports do not depend on nested-select support.
       let learningAreas: Array<{ id: string; code: string; name: string }> = [];
-      
-      if (gradeLearningAreas && gradeLearningAreas.length > 0) {
-        learningAreas = gradeLearningAreas
-          .filter(gla => gla.learning_areas)
-          .map(gla => ({
-            id: (gla.learning_areas as any).id,
-            code: (gla.learning_areas as any).code,
-            name: (gla.learning_areas as any).name,
-          }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+      const learningAreaIds = [...new Set((gradeLearningAreas || [])
+        .map((registration) => registration.learning_area_id)
+        .filter((id): id is string => Boolean(id)))];
+      if (learningAreaIds.length > 0) {
+        const { data: registeredLearningAreas, error: registeredAreasError } = await azureApi
+          .from("learning_areas")
+          .select("id, code, name")
+          .in("id", learningAreaIds)
+          .order("name");
+        if (registeredAreasError) throw registeredAreasError;
+        learningAreas = registeredLearningAreas || [];
       } else {
         // Fallback: if no grade registration, fetch all learning areas (backwards compatibility)
         const { data: allLAs, error: laError } = await azureApi
@@ -186,7 +184,7 @@ export function usePerformanceReport() {
       // Get unique learner IDs from performance records
       const learnerIds = [...new Set(perfRecords?.map(r => r.learner_id) || [])];
 
-      // Fetch learner details for those who have performance records (include stream info)
+      // Fetch learner details for those who have performance records.
       let learners: any[] = [];
       if (learnerIds.length > 0) {
         const { data: learnersData, error: lError } = await azureApi
@@ -197,14 +195,26 @@ export function usePerformanceReport() {
             first_name, 
             last_name, 
             photo_url,
-            current_stream_id,
-            streams:current_stream_id (name)
+            current_stream_id
           `)
           .in("id", learnerIds)
           .order("first_name");
         
         if (lError) throw lError;
         learners = learnersData || [];
+      }
+
+      const learnerStreamIds = [...new Set(learners
+        .map((learner) => learner.current_stream_id)
+        .filter((id): id is string => Boolean(id)))];
+      const streamNameById = new Map<string, string>();
+      if (learnerStreamIds.length > 0) {
+        const { data: learnerStreams, error: streamsError } = await azureApi
+          .from("streams")
+          .select("id, name")
+          .in("id", learnerStreamIds);
+        if (streamsError) throw streamsError;
+        (learnerStreams || []).forEach((stream) => streamNameById.set(stream.id, stream.name));
       }
 
       // Build marks map: learner_id -> learning_area_id -> exam_type -> marks
@@ -277,7 +287,7 @@ export function usePerformanceReport() {
         });
 
         // Get stream name from the learner's current stream
-        const learnerStreamName = learner.streams?.name || undefined;
+        const learnerStreamName = streamNameById.get(learner.current_stream_id) || undefined;
 
         return {
           id: learner.id,

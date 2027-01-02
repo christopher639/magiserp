@@ -8,7 +8,7 @@
     "dev": "node --env-file-if-exists=.env api/server.mjs",
     "start": "node --env-file-if-exists=.env api/server.mjs",
     "test": "node --test api/*.test.mjs",
-    "check": "node --check api/server.mjs && node --check api/database.mjs && node --check scripts/migrate-postgres.mjs",
+    "check": "node --check api/server.mjs && node --check api/database.mjs && node --check api/authorization.mjs && node --check api/email.mjs && node --check api/format.mjs && node --check api/functions.mjs && node --check api/rateLimit.mjs && node --check scripts/migrate-postgres.mjs",
     "migrate:postgres": "node --env-file-if-exists=.env scripts/migrate-postgres.mjs"
   },
   "dependencies": {
