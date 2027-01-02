@@ -21,6 +21,23 @@ test("staff table and RPC access follows role permissions", () => {
   assert.equal(tableAccess({ role: "finance" }, "student_invoices", "update"), true);
   assert.equal(tableAccess({ role: "finance" }, "user_roles", "select"), true);
   assert.equal(tableAccess({ role: "finance" }, "user_roles", "update"), false);
+  assert.equal(
+    tableAccess(
+      { role: "finance" },
+      "teachers",
+      "select",
+      new URLSearchParams("select=id&count=exact&head=true"),
+    ),
+    true,
+  );
+  assert.equal(
+    tableAccess({ role: "finance" }, "teachers", "select", new URLSearchParams("select=*")),
+    false,
+  );
+  assert.equal(tableAccess({ role: "teacher", kind: "staff" }, "user_roles", "select"), true);
+  assert.equal(tableAccess({ role: "teacher", kind: "staff" }, "profiles", "update"), false);
+  assert.equal(tableAccess({ role: "teacher", kind: "portal" }, "user_roles", "select"), false);
+  assert.equal(tableAccess({ role: "teacher", kind: "portal" }, "public_school_info", "select"), true);
   assert.equal(rpcAccess({ role: "finance" }, "generate_learner_invoice"), true);
   assert.equal(rpcAccess({ role: "finance" }, "delete_user"), false);
   assert.equal(rpcAccess({ role: "teacher" }, "delete_user"), false);

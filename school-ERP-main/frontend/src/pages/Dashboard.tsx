@@ -1,24 +1,29 @@
 import { DashboardLayout } from "@/components/Layout/DashboardLayout";
-import { StatCard } from "@/components/Dashboard/StatCard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Users,
   GraduationCap,
   UserCog,
-  Calendar,
-  TrendingDown,
-  Building2,
-  CalendarDays,
   Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useDashboardStats } from "@/hooks/useDashboardStats";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAuth } from "@/contexts/AuthContext";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
 import { useAcademicPeriods } from "@/hooks/useAcademicPeriods";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { SCHOOL_LOGO, SCHOOL_NAME } from "@/constants/school";
 
@@ -30,58 +35,28 @@ const Dashboard = () => {
     loading,
     refreshing,
   } = useDashboardStats();
-  const { user, loading: authLoading } = useAuth();
-  const { schoolInfo, loading: schoolLoading } = useSchoolInfo();
+  const { schoolInfo } = useSchoolInfo();
   const { currentYear } = useAcademicYears();
   const { currentPeriod } = useAcademicPeriods();
+  const activeLearnerCount = Number.isFinite(stats.activeLearners) ? stats.activeLearners : 0;
+  const inactiveLearnerCount = Number.isFinite(stats.inactiveLearners) ? stats.inactiveLearners : 0;
+  const alumniCount = Number.isFinite(stats.totalAlumni) ? stats.totalAlumni : 0;
+  const learnerStatusData = [
+    { name: "Active", value: activeLearnerCount, color: "hsl(var(--primary))" },
+    { name: "Inactive", value: inactiveLearnerCount, color: "#f59e0b" },
+    { name: "Alumni", value: alumniCount, color: "hsl(var(--muted-foreground))" },
+  ];
+  const learnerStatusTotal = learnerStatusData.reduce((total, item) => total + item.value, 0);
+  const activeRate = learnerStatusTotal > 0
+    ? ((activeLearnerCount / learnerStatusTotal) * 100).toFixed(1)
+    : "0.0";
+  const streamsPerGrade = stats.activeGrades > 0
+    ? (stats.activeStreams / stats.activeGrades).toFixed(1)
+    : "0.0";
   const formatTerm = (term?: string | null) => {
     if (!term) return "";
     return term.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   };
-
-  // Get first name based on user role
-  const getFirstName = () => {
-    if (!user) return "Admin";
-    if (user.role === "admin" || user.role === "developer") {
-      return user.data?.user_metadata?.full_name?.split(" ")[0] || user.data?.email?.split("@")[0] || "Admin";
-    }
-    return user.data?.first_name || "User";
-  };
-
-  const statsDisplay = [
-    {
-      title: "Total Learners",
-      value: loading ? (
-        "..."
-      ) : (
-        <span className="text-sm sm:text-base">
-          {stats.totalLearners}  {translatePage("Active •")} {stats.inactiveLearners}  {translatePage("Inactive •")} {stats.totalAlumni}  {translatePage("Alumni")}
-        </span>
-      ),
-      icon: Users,
-      colorClass: "text-foreground",
-    },
-    {
-      title: "Grades & Streams",
-      value: loading ? "..." : (
-        <span className="text-sm sm:text-base">
-          {stats.activeGrades}  {translatePage("Grades •")} {stats.activeStreams}  {translatePage("Streams")}
-        </span>
-      ),
-      icon: GraduationCap,
-      colorClass: "text-secondary",
-    },
-    {
-      title: "Total Teachers",
-      value: loading ? "..." : (
-        <span className="text-sm sm:text-base">
-          {stats.totalTeachers}  {translatePage("Teachers")}
-        </span>
-      ),
-      icon: UserCog,
-      colorClass: "text-foreground",
-    },
-  ];
 
   if (loading) {
     // Full-screen loader: keep the sidebar/layout hidden until dashboard data is ready
@@ -125,15 +100,12 @@ const Dashboard = () => {
             {(currentYear || currentPeriod) && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {currentYear && (
-                  <Badge variant="default" className="gap-1 bg-primary text-primary-foreground text-xs px-2 py-1">
-                    <CalendarDays className="h-3.5 w-3.5" />
-
-                    {translatePage("Academic Year:")} {currentYear.year}
+                  <Badge variant="default" className="bg-primary text-primary-foreground text-xs px-2 py-1">
+                    {translatePage("Year:")} {currentYear.year}
                   </Badge>
                 )}
                 {currentPeriod && (
-                  <Badge variant="secondary" className="gap-1 text-xs px-2 py-1">
-                    <Calendar className="h-3.5 w-3.5" />
+                  <Badge variant="secondary" className="text-xs px-2 py-1">
                     {formatTerm(currentPeriod.term)}
                   </Badge>
                 )}
@@ -155,13 +127,126 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Keep stat cards readable until there is room for four columns. */}
-        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 2xl:grid-cols-4">
-          {statsDisplay.map((stat) => (
-            <div key={stat.title} className="min-w-0">
-              <StatCard {...stat} />
-            </div>
-          ))}
+        <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Card className="h-full min-w-0">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">{translatePage("Total Learners")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid min-w-0 items-center gap-3 sm:grid-cols-[minmax(145px,1fr)_minmax(0,1fr)]">
+                <div className="relative mx-auto h-48 w-full max-w-[220px]">
+                  {learnerStatusTotal > 0 ? (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={learnerStatusData}
+                          dataKey="value"
+                          nameKey="name"
+                          innerRadius="54%"
+                          outerRadius="92%"
+                          paddingAngle={1}
+                          stroke="hsl(var(--card))"
+                          strokeWidth={2}
+                        >
+                          {learnerStatusData.map((item) => (
+                            <Cell key={item.name} fill={item.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          formatter={(value: number, name: string) => [value, translatePage(name)]}
+                          contentStyle={{
+                            backgroundColor: "hsl(var(--popover))",
+                            border: "1px solid hsl(var(--border))",
+                            borderRadius: "8px",
+                          }}
+                          labelStyle={{ color: "hsl(var(--foreground))" }}
+                          itemStyle={{ color: "hsl(var(--foreground))" }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className="absolute inset-4 rounded-full border-[18px] border-muted" />
+                  )}
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-3xl font-bold leading-none text-foreground">
+                      {learnerStatusTotal}
+                    </span>
+                    <span className="mt-1 text-xs text-muted-foreground">{translatePage("learners")}</span>
+                  </div>
+                </div>
+                <div className="min-w-0 space-y-3">
+                  {learnerStatusData.map((item) => (
+                    <div key={item.name} className="flex items-center justify-between gap-2 text-sm">
+                      <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+                        <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: item.color }} />
+                        <span className="truncate">{translatePage(item.name)}</span>
+                      </span>
+                      <span className="font-semibold tabular-nums text-foreground">{item.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {activeRate}% {translatePage("of learners are active")}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="h-full min-w-0">
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <GraduationCap className="h-4 w-4 text-primary" />
+                {translatePage("Grades & Streams")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-3xl font-bold tabular-nums text-foreground">{stats.activeGrades}</p>
+                  <p className="text-sm text-muted-foreground">{translatePage("Grades")}</p>
+                </div>
+                <div>
+                  <p className="text-3xl font-bold tabular-nums text-foreground">{stats.activeStreams}</p>
+                  <p className="text-sm text-muted-foreground">{translatePage("Streams")}</p>
+                </div>
+              </div>
+              <div
+                className="mt-4 grid grid-cols-5 gap-2 2xl:grid-cols-10"
+                role="img"
+                aria-label={`${stats.activeStreams} ${translatePage("streams")}`}
+              >
+                {Array.from({ length: stats.activeStreams }, (_, index) => (
+                  <span
+                    key={index}
+                    title={`${translatePage("Stream")} ${index + 1}`}
+                    className="aspect-square max-h-8 rounded-md bg-primary"
+                  />
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {translatePage("One square per stream")} · {streamsPerGrade} {translatePage("streams per grade")}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="h-full min-w-0">
+            <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
+              <CardTitle className="text-base">{translatePage("Total Teachers")}</CardTitle>
+              <UserCog className="h-5 w-5 text-primary" />
+            </CardHeader>
+            <CardContent className="flex min-h-[190px] flex-col justify-center">
+              <p className="text-5xl font-bold tabular-nums text-foreground">{stats.totalTeachers}</p>
+              {stats.totalTeachers > 0 ? (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  {Math.round(activeLearnerCount / stats.totalTeachers)} {translatePage("active learners per teacher")}
+                </p>
+              ) : (
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {translatePage("No teachers added yet. Add staff to see the learner-teacher ratio.")}
+                </p>
+              )}
+            </CardContent>
+          </Card>
         </div>
         {/* Grade Distribution - Full Width */}
         <Card>

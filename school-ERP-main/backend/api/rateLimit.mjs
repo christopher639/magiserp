@@ -1,3 +1,5 @@
+import { isIP } from "node:net";
+
 export class FixedWindowRateLimiter {
   constructor(maxEntries = 10_000) {
     this.maxEntries = maxEntries;
@@ -29,4 +31,13 @@ export class FixedWindowRateLimiter {
       if (this.buckets.size <= this.maxEntries) break;
     }
   }
+}
+
+export function getClientAddress(request, trustForwarded = process.env.RENDER === "true") {
+  const remoteAddress = request.socket?.remoteAddress || "unknown";
+  if (!trustForwarded) return remoteAddress;
+
+  const forwardedFor = request.headers?.["x-forwarded-for"];
+  const candidate = typeof forwardedFor === "string" ? forwardedFor.split(",")[0].trim() : "";
+  return isIP(candidate) ? candidate : remoteAddress;
 }

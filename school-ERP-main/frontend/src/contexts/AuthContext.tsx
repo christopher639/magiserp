@@ -157,36 +157,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       if (!error && data.user) {
-        // Check if user is activated
-        const { data: profileData } = await azureApi
-          .from("profiles")
-          .select("is_activated, activation_status")
-          .eq("id", data.user.id)
-          .maybeSingle();
-
-        // If user exists but is not activated, deny login
-        if (profileData && profileData.is_activated === false) {
-          await azureApi.auth.signOut();
-          if (!silent) {
-            toast({
-              title: "Account Pending",
-              description: "Your account is pending admin approval. Please wait for activation.",
-              variant: "destructive",
-            });
-          }
-          return { success: false, role: null };
-        }
-
-        const { data: roleData } = await azureApi
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", data.user.id)
-          .maybeSingle();
-
-        if (roleData) {
+        const role = data.role as UserRole | undefined;
+        if (role) {
           setUser({
             id: data.user.id,
-            role: roleData.role as UserRole,
+            role,
             data: data.user,
           });
 
@@ -196,7 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             entity_name: data.user.email,
             user_id: data.user.id,
             user_name: data.user.email,
-            user_role: roleData.role,
+            user_role: role,
           });
 
           if (!silent) {
@@ -206,7 +181,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             });
           }
 
-          return { success: true, role: roleData.role };
+          return { success: true, role };
         }
       }
 
@@ -329,51 +304,55 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       setLoading(true);
 
-      // Try teacher login first (TSC/employee number + ID number)
-      const teacherResult = await loginTeacher(username, password, true);
-      if (teacherResult.success) {
-        if (!silent) {
-          toast({
-            title: "Welcome!",
-            description: "Successfully logged in as Teacher",
-          });
+      if (!username.includes("@")) {
+        // Try teacher login first (TSC/employee number + ID number)
+        const teacherResult = await loginTeacher(username, password, true);
+        if (teacherResult.success) {
+          if (!silent) {
+            toast({
+              title: "Welcome!",
+              description: "Successfully logged in as Teacher",
+            });
+          }
+          return teacherResult;
         }
-        return teacherResult;
+
+        // Try learner login (admission number + admission number)
+        const learnerResult = await loginLearner(username, password, true);
+        if (learnerResult.success) {
+          if (!silent) {
+            toast({
+              title: "Welcome!",
+              description: "Successfully logged in as Learner",
+            });
+          }
+          return learnerResult;
+        }
+
+        if (learnerResult.error) {
+          toast({
+            title: "Learner login unavailable",
+            description: learnerResult.error.toLowerCase().includes("does not exist")
+              ? "The learner login database migration has not been installed. Run npm run migrate:postgres in the backend, then try again."
+              : learnerResult.error,
+            variant: "destructive",
+          });
+          return { success: false, role: null };
+        }
       }
 
-      // Try learner login (admission number + admission number)
-      const learnerResult = await loginLearner(username, password, true);
-      if (learnerResult.success) {
-        if (!silent) {
-          toast({
-            title: "Welcome!",
-            description: "Successfully logged in as Learner",
-          });
+      if (username.includes("@")) {
+        // Staff sign-in requires email; portal usernames use their dedicated login procedures.
+        const adminResult = await loginAdmin(username, password, true);
+        if (adminResult.success) {
+          if (!silent) {
+            toast({
+              title: "Welcome!",
+              description: "Successfully logged in",
+            });
+          }
+          return adminResult;
         }
-        return learnerResult;
-      }
-
-      if (learnerResult.error) {
-        toast({
-          title: "Learner login unavailable",
-          description: learnerResult.error.toLowerCase().includes("does not exist")
-            ? "The learner login database migration has not been installed. Run npm run migrate:postgres in the backend, then try again."
-            : learnerResult.error,
-          variant: "destructive",
-        });
-        return { success: false, role: null };
-      }
-
-      // Try admin/staff login (email + password via the backend)
-      const adminResult = await loginAdmin(username, password, true);
-      if (adminResult.success) {
-        if (!silent) {
-          toast({
-            title: "Welcome!",
-            description: "Successfully logged in",
-          });
-        }
-        return adminResult;
       }
 
       // Only show error after trying all authentication methods

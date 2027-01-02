@@ -4,7 +4,9 @@ A web-based school administration system for managing learners, academics, fees,
 
 ## Super Administration Account
 
-The first screenshot shows the Super Administration Account's grades and streams view. Learner records in list screenshots have been redacted for documentation.
+The first screenshot shows the Super Administration Account dashboard. Learner records in list screenshots have been redacted for documentation.
+
+<p><img src="docs/screenshots/super-admin-dashboard-overview.png" alt="Super administrator dashboard overview, light mode" width="1000"></p>
 
 <p><img src="docs/screenshots/super-admin-01-grades-streams-light.png" alt="Super administrator grades and streams, light mode" width="1000"></p>
 

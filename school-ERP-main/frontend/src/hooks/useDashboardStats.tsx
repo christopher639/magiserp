@@ -3,6 +3,7 @@ import { azureApi } from "@/integrations/azure/client";
 
 interface DashboardStats {
   totalLearners: number;
+  activeLearners: number;
   inactiveLearners: number;
   totalAlumni: number;
   totalTeachers: number;
@@ -96,15 +97,13 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
     { data: allTransactions },
     { data: allFeePayments },
     { data: learnerCounts },
-    { data: departmentsData },
-    { data: teacherDeptCounts },
     { data: paymentsHistoryData },
     { count: inactiveLearnersCount },
     { data: ledgerPaymentsData },
   ] = await settleAll([
-    azureApi.from("learners").select("*", { count: "exact", head: true }).eq("status", "active"),
-    azureApi.from("teachers").select("*", { count: "exact", head: true }),
-    azureApi.from("alumni").select("*", { count: "exact", head: true }),
+    azureApi.from("learners").select("id", { count: "exact", head: true }).eq("status", "active"),
+    azureApi.from("teachers").select("id", { count: "exact", head: true }),
+    azureApi.from("alumni").select("id", { count: "exact", head: true }),
     azureApi.from("streams").select("*", { count: "exact", head: true }),
     azureApi.from("grades").select("*", { count: "exact", head: true }),
     feePaymentsQuery,
@@ -145,8 +144,6 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
     azureApi.from("fee_transactions").select("learner_id, amount_paid").limit(20000),
     azureApi.from("fee_payments").select("learner_id, amount_paid").limit(20000),
     azureApi.from("learners").select("current_grade_id, boarding_status, current_stream:streams(name)").eq("status", "active").limit(20000),
-    azureApi.from("departments").select("id, name"),
-    azureApi.from("teachers").select("department_id").not("department_id", "is", null),
     azureApi
       .from("fee_payments")
       .select(`
@@ -165,7 +162,7 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
       `)
       .order("created_at", { ascending: false })
       .limit(5),
-    azureApi.from("learners").select("*", { count: "exact", head: true }).eq("status", "inactive"),
+    azureApi.from("learners").select("id", { count: "exact", head: true }).eq("status", "inactive"),
     ledgerPaymentsQuery,
   ]);
 
@@ -473,26 +470,11 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
     };
   }).filter((g) => g.learners > 0);
 
-  // Get department distribution for teachers
-  const deptCountMap = new Map<string, number>();
-  teacherDeptCounts?.forEach(teacher => {
-    if (teacher.department_id) {
-      deptCountMap.set(
-        teacher.department_id,
-        (deptCountMap.get(teacher.department_id) || 0) + 1
-      );
-    }
-  });
-
-  const departmentDistributionData = (departmentsData || []).map((dept: any) => ({
-    name: dept.name,
-    teachers: deptCountMap.get(dept.id) || 0,
-  })).filter(d => d.teachers > 0);
-
   // Get recent payments
   return {
     stats: {
-      totalLearners: learnersCount || 0,
+      totalLearners: (learnersCount || 0) + (inactiveLearnersCount || 0) + (alumniCount || 0),
+      activeLearners: learnersCount || 0,
       inactiveLearners: inactiveLearnersCount || 0,
       totalAlumni: alumniCount || 0,
       totalTeachers: teachersCount || 0,
@@ -508,7 +490,7 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
       currentYear,
     } as DashboardStats,
     gradeDistribution: distribution,
-    departmentDistribution: departmentDistributionData,
+    departmentDistribution: [],
     recentPayments: paymentsHistoryData || [],
     balanceByGrade: balanceByGradeData,
   };
@@ -517,6 +499,7 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
     return {
       stats: {
         totalLearners: 0,
+        activeLearners: 0,
         inactiveLearners: 0,
         totalAlumni: 0,
         totalTeachers: 0,
@@ -540,7 +523,7 @@ export const fetchDashboardStats = async (startDate?: Date, endDate?: Date) => {
 };
 
 export function useDashboardStats(startDate?: Date, endDate?: Date) {
-  const queryKey = ['dashboardStats', startDate?.toISOString(), endDate?.toISOString()];
+  const queryKey = ['dashboardStats', 'status-counts-v2', startDate?.toISOString(), endDate?.toISOString()];
   
   const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey,
@@ -552,13 +535,14 @@ export function useDashboardStats(startDate?: Date, endDate?: Date) {
     // Keep showing the previous dashboard while a new fetch resolves
     placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnMount: true,
     refetchOnReconnect: false,
   });
 
   return {
     stats: data?.stats || {
       totalLearners: 0,
+      activeLearners: 0,
       inactiveLearners: 0,
       totalAlumni: 0,
       totalTeachers: 0,

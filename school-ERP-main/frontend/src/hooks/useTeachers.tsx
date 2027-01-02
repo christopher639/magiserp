@@ -31,7 +31,7 @@ export function useTeachers() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: teachers = [], isLoading: loading, refetch } = useQuery({
+  const { data: teachers = [], isLoading: loading, error, refetch } = useQuery({
     queryKey: ['teachers'],
     queryFn: fetchTeachersData,
     staleTime: 5 * 60 * 1000,
@@ -138,5 +138,5 @@ export function useTeachers() {
     }
   };
 
-  return { teachers, loading, fetchTeachers: refetch, addTeacher, updateTeacher, deleteTeacher };
+  return { teachers, loading, error, fetchTeachers: refetch, addTeacher, updateTeacher, deleteTeacher };
 }

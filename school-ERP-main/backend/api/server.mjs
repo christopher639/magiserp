@@ -5,7 +5,7 @@ import { normalizeApiError } from "./errors.mjs";
 import { formatCsv } from "./format.mjs";
 import { executeFunction, functionPolicy } from "./functions.mjs";
 import { PORTAL_RPC_PROCEDURES, PUBLIC_RPC_PROCEDURES, portalRpcRole, rpcAccess, tableAccess } from "./authorization.mjs";
-import { FixedWindowRateLimiter } from "./rateLimit.mjs";
+import { FixedWindowRateLimiter, getClientAddress } from "./rateLimit.mjs";
 
 const port = Number(process.env.PORT || process.env.BACKEND_PORT || 3001);
 const MAX_REQUEST_BODY_BYTES = 1024 * 1024;
@@ -148,14 +148,19 @@ const server = http.createServer(async (request, response) => {
       if (request.method === "POST" && !["insert", "update", "upsert", "delete"].includes(operation)) {
         throw httpError(400, "A supported table operation is required.");
       }
-      const principal = await requestPrincipal(request);
-      if (!tableAccess(principal, table, operation)) throw httpError(403, "You do not have permission to access this table.");
       const params = new URLSearchParams(url.searchParams);
+      const principal = await requestPrincipal(request);
+      if (!tableAccess(principal, table, operation, params)) {
+        throw httpError(
+          principal ? 403 : 401,
+          principal ? "You do not have permission to access this table." : "Authentication is required.",
+        );
+      }
       let values = body.values;
-      if (principal?.role === "finance" && table.split(".").pop() === "profiles") {
+      if (principal?.kind === "staff" && ["finance", "teacher"].includes(principal.role) && table.split(".").pop() === "profiles") {
         params.set("eq.id", principal.id);
       }
-      if (principal?.role === "finance" && table.split(".").pop() === "user_roles") {
+      if (principal?.kind === "staff" && ["finance", "teacher"].includes(principal.role) && table.split(".").pop() === "user_roles") {
         params.set("eq.user_id", principal.id);
       }
       if (principal?.role === "learner") {
@@ -397,14 +402,17 @@ async function signIn({ email, password }) {
     [String(email || "").trim().toLowerCase()],
   );
   const account = result.rows[0];
-  if (!account || !verifyPassword(String(password || ""), account.encrypted_password)) throw new Error("Invalid credentials");
-  if (!account.is_active) throw new Error("Your account is pending admin approval");
-  if (account.is_activated === false) throw new Error("Your account is pending admin approval");
+  if (!account || !verifyPassword(String(password || ""), account.encrypted_password)) {
+    throw httpError(401, "Invalid email or password.");
+  }
+  if (!account.is_active || account.is_activated === false) {
+    throw httpError(403, "Your account is pending admin approval.");
+  }
   const roleResult = await pool.query(
     "SELECT role FROM public.user_roles WHERE user_id = $1 ORDER BY created_at LIMIT 1",
     [account.id],
   );
-  if (!roleResult.rows[0]) throw new Error("Your account has no assigned role");
+  if (!roleResult.rows[0]) throw httpError(403, "Your account has no assigned role.");
   const accessToken = randomBytes(32).toString("hex");
   const expiresAt = new Date(Date.now() + API_SESSION_DURATION_MS);
   await pool.query(
@@ -519,7 +527,7 @@ server.headersTimeout = 10_000;
 server.keepAliveTimeout = 5_000;
 
 function enforceRateLimit(request, operation, limit, windowMs) {
-  const address = request.socket.remoteAddress || "unknown";
+  const address = getClientAddress(request);
   const result = rateLimiter.consume(`${address}:${operation}`, limit, windowMs);
   if (!result.allowed) {
     const error = httpError(429, "Too many requests. Please wait before trying again.");

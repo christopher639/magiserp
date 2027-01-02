@@ -137,18 +137,22 @@ const TEACHER_READ_TABLES = new Set([
   "grade_learning_areas",
   "grades",
   "learning_areas",
+  "public_school_info",
   "streams",
 ]);
 
-export function tableAccess(principal, table, operation) {
+export function tableAccess(principal, table, operation, searchParams) {
   const tableName = table.split(".").pop();
   if (!principal) return PUBLIC_TABLE_OPERATIONS.get(tableName)?.has(operation) ?? false;
 
   if (principal.role === "admin" || principal.role === "developer") return true;
   if (principal.role === "finance") {
-    return operation === "select"
-      ? FINANCE_READ_TABLES.has(tableName)
-      : FINANCE_WRITE_TABLES.has(tableName);
+    if (operation !== "select") return FINANCE_WRITE_TABLES.has(tableName);
+    return FINANCE_READ_TABLES.has(tableName) ||
+      tableName === "teachers" &&
+        searchParams?.get("select") === "id" &&
+        searchParams.get("count") === "exact" &&
+        searchParams.get("head") === "true";
   }
   if (principal.role === "learner") {
     return operation === "select" && LEARNER_READ_TABLES.has(tableName) ||
@@ -156,6 +160,7 @@ export function tableAccess(principal, table, operation) {
   }
   if (principal.role === "teacher") {
     return operation === "select" && TEACHER_READ_TABLES.has(tableName) ||
+      principal.kind === "staff" && operation === "select" && ["profiles", "user_roles"].includes(tableName) ||
       tableName === "activity_logs" && operation === "insert";
   }
   return false;

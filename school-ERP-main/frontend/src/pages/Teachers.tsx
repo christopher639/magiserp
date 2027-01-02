@@ -45,7 +45,7 @@ const Teachers = () => {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [previewTeacher, setPreviewTeacher] = useState<any>(null);
   const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
-  const { teachers, loading } = useTeachers();
+  const { teachers, loading, error, fetchTeachers } = useTeachers();
   const { schoolInfo } = useSchoolInfo();
 
   const filteredTeachers = teachers.filter(teacher => {
@@ -117,6 +117,17 @@ const Teachers = () => {
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <Skeleton key={i} className="h-9 w-full" />
             ))}
+          </div>
+        ) : error && teachers.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 py-12 text-center" role="alert">
+            <Users className="h-10 w-10 text-destructive/60" />
+            <p className="text-sm font-medium">{translatePage("Unable to load teachers")}</p>
+            <p className="text-sm text-muted-foreground">
+              {translatePage("Check that the backend API is running, then try again.")}
+            </p>
+            <Button size="sm" variant="outline" onClick={() => fetchTeachers()}>
+              {translatePage("Retry")}
+            </Button>
           </div>
         ) : filteredTeachers.length === 0 ? (
           <div className="text-center py-12">

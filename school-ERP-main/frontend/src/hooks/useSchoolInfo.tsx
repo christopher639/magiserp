@@ -2,8 +2,19 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAuth } from "@/contexts/AuthContext";
 
-export const fetchSchoolInfoData = async () => {
+export const fetchSchoolInfoData = async (role?: string) => {
+  if (!["admin", "developer", "finance"].includes(role || "")) {
+    const { data, error } = await azureApi
+      .from("public_school_info")
+      .select("*")
+      .maybeSingle();
+
+    if (error) throw error;
+    return data || null;
+  }
+
   const { data, error } = await azureApi
     .from("school_info")
     .select("*")
@@ -24,13 +35,14 @@ export const fetchSchoolInfoData = async () => {
 
 
 export function useSchoolInfo() {
+  const { user } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const { data: schoolInfo, isLoading: loading, refetch } = useQuery({
-    queryKey: ['schoolInfo'],
-    queryFn: fetchSchoolInfoData,
+    queryKey: ['schoolInfo', user?.role],
+    queryFn: () => fetchSchoolInfoData(user?.role),
     staleTime: 10 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
   });
