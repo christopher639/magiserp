@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/Layout/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,16 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
+
+const ACADEMIC_SETTINGS_SECTIONS = [
+  { id: "academic-year", name: "Academic Year", icon: Calendar },
+  { id: "academic-term", name: "Academic Term", icon: Calendar },
+  { id: "exam-types", name: "Exam Types", icon: FileText },
+  { id: "grading-system", name: "Grading System", icon: Award },
+  { id: "formula-settings", name: "Formula Settings", icon: Calculator },
+  { id: "learning-area-registration", name: "Learning Areas", icon: BookOpen },
+  { id: "academic-summary", name: "Summary", icon: CheckCircle },
+];
 
 export default function AcademicSettings() {
   const { t: translatePage } = useLanguage();
@@ -128,19 +138,28 @@ export default function AcademicSettings() {
   const [activeSection, setActiveSection] = useState("academic-year");
   const [sectionSearch, setSectionSearch] = useState("");
 
-  const settingsNav = [
-    { id: "academic-year", name: "Academic Year", icon: Calendar },
-    { id: "academic-term", name: "Academic Term", icon: Calendar },
-    { id: "exam-types", name: "Exam Types", icon: FileText },
-    { id: "grading-system", name: "Grading System", icon: Award },
-    { id: "formula-settings", name: "Formula Settings", icon: Calculator },
-    { id: "learning-area-registration", name: "Learning Areas", icon: BookOpen },
-    { id: "academic-summary", name: "Summary", icon: CheckCircle },
-  ];
-
-  const filteredNav = settingsNav.filter((item) =>
-    item.name.toLowerCase().includes(sectionSearch.toLowerCase()),
+  const filteredNav = ACADEMIC_SETTINGS_SECTIONS.filter((item) =>
+    translatePage(item.name).toLowerCase().includes(sectionSearch.toLowerCase()),
   );
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleSection = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visibleSection) setActiveSection(visibleSection.target.id);
+      },
+      { rootMargin: "-15% 0px -75% 0px", threshold: 0 },
+    );
+
+    ACADEMIC_SETTINGS_SECTIONS.forEach(({ id }) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   const jumpToSection = (sectionId: string) => {
     setActiveSection(sectionId);
@@ -517,15 +536,41 @@ export default function AcademicSettings() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-4 sm:space-y-6 p-2 sm:p-0">
-        <div>
-          <h1 className="text-xl font-bold">{translatePage("Academic Settings")}</h1>
-        </div>
+      <div className="space-y-5 sm:space-y-6 p-2 sm:p-0">
+        <section className="relative overflow-hidden rounded-xl border border-border/70 bg-card p-5 sm:p-7">
+          <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl space-y-2">
+              <Badge variant="outline" className="gap-1.5 border-primary/20 bg-primary/5 text-primary">
+                <Calendar className="h-3.5 w-3.5" />
+                {translatePage("Academic Operations")}
+              </Badge>
+              <div>
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                  {translatePage("Academic Settings")}
+                </h1>
+                <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+                  {translatePage("Manage school calendars, assessment rules, grading, and learning area registrations.")}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant={currentYear ? "secondary" : "outline"} className="h-8 gap-1.5 px-3">
+                <CheckCircle className="h-3.5 w-3.5" />
+                {translatePage("Year:")} {currentYear?.year || translatePage("Not set")}
+              </Badge>
+              <Badge variant={currentPeriod ? "secondary" : "outline"} className="h-8 gap-1.5 px-3">
+                <Calendar className="h-3.5 w-3.5" />
+                {translatePage("Term:")}{" "}
+                {currentPeriod?.term.replace("_", " ").toUpperCase() || translatePage("Not set")}
+              </Badge>
+            </div>
+          </div>
+        </section>
 
         <div className="flex flex-col lg:flex-row gap-6 lg:min-h-[calc(100vh-8rem)]">
-          <Card className="lg:w-56 shrink-0 lg:sticky lg:top-0 lg:self-start">
-            <CardHeader className="p-4 pb-2">
-              <CardTitle className="text-base">{translatePage("Academic Sections")}</CardTitle>
+          <Card className="h-fit shrink-0 border-border/70 lg:sticky lg:top-4 lg:w-60 lg:self-start">
+            <CardHeader className="p-4 pb-3">
+              <CardTitle className="text-sm font-semibold">{translatePage("Academic Sections")}</CardTitle>
               <CardDescription className="text-xs">{translatePage("Quick navigation")}</CardDescription>
             </CardHeader>
             <CardContent className="p-3 pt-0 space-y-3">
@@ -538,21 +583,22 @@ export default function AcademicSettings() {
                   className="pl-9 h-9"
                 />
               </div>
-              <nav className="space-y-1 max-h-[55vh] overflow-y-auto">
+              <nav aria-label={translatePage("Academic settings sections")} className="max-h-[55vh] space-y-1 overflow-y-auto">
                 {filteredNav.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => jumpToSection(item.id)}
+                    aria-current={activeSection === item.id ? "location" : undefined}
                     className={cn(
-                      "w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm text-left transition-colors",
+                      "w-full flex items-center gap-2 rounded-md px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       activeSection === item.id
-                        ? "bg-primary text-primary-foreground"
-                        : "hover:bg-muted text-muted-foreground hover:text-foreground",
+                        ? "bg-primary/10 font-medium text-primary ring-1 ring-inset ring-primary/15"
+                        : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
                     )}
                   >
-                    <item.icon className="h-4 w-4" />
-                    <span>{item.name}</span>
+                    <item.icon className={cn("h-4 w-4 shrink-0", activeSection === item.id && "text-primary")} />
+                    <span>{translatePage(item.name)}</span>
                   </button>
                 ))}
                 {filteredNav.length === 0 && (
@@ -565,7 +611,7 @@ export default function AcademicSettings() {
           <div className="flex-1 min-w-0 lg:overflow-y-auto lg:pr-2 space-y-6">
         <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
           {/* Active Academic Year */}
-          <Card id="academic-year">
+          <Card id="academic-year" className="scroll-mt-4 border-border/70">
             <CardHeader className="p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -639,7 +685,7 @@ export default function AcademicSettings() {
           </Card>
 
           {/* Active Term */}
-          <Card id="academic-term">
+          <Card id="academic-term" className="scroll-mt-4 border-border/70">
             <CardHeader className="p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -691,7 +737,7 @@ export default function AcademicSettings() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="space-y-2">
                           <Label>{translatePage("Start Date")}</Label>
                           <Input type="date" value={newStartDate} onChange={(e) => setNewStartDate(e.target.value)} />
@@ -786,7 +832,7 @@ export default function AcademicSettings() {
 
           {/* Exam Types & Grading System - side by side on xl */}
           <div className="lg:col-span-2 grid grid-cols-1 2xl:grid-cols-2 gap-6">
-          <Card id="exam-types">
+          <Card id="exam-types" className="scroll-mt-4 border-border/70">
             <CardHeader className="p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -1000,7 +1046,7 @@ export default function AcademicSettings() {
           </Card>
 
           {/* Grading System */}
-          <Card id="grading-system">
+          <Card id="grading-system" className="scroll-mt-4 border-border/70">
             <CardHeader className="p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -1032,7 +1078,7 @@ export default function AcademicSettings() {
                           onChange={(e) => setNewGradeName(e.target.value)}
                         />
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="space-y-2">
                           <Label>{translatePage("Min Percentage *")}</Label>
                           <Input
@@ -1242,7 +1288,7 @@ export default function AcademicSettings() {
           </div>
 
           {/* Formula Settings */}
-          <Card id="formula-settings" className="lg:col-span-2">
+          <Card id="formula-settings" className="scroll-mt-4 border-border/70 lg:col-span-2">
             <CardHeader className="p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -1484,7 +1530,7 @@ export default function AcademicSettings() {
           </Card>
 
           {/* Learning Area Registration */}
-          <Card id="learning-area-registration" className="lg:col-span-2">
+          <Card id="learning-area-registration" className="scroll-mt-4 border-border/70 lg:col-span-2">
             <CardHeader className="p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -1513,7 +1559,7 @@ export default function AcademicSettings() {
                         </DialogDescription>
                       </DialogHeader>
                       <div className="space-y-4 py-4">
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                           <div className="space-y-2">
                             <Label>{translatePage("Academic Year *")}</Label>
                             <Select value={selectedRegYear} onValueChange={setSelectedRegYear}>
@@ -1918,7 +1964,7 @@ export default function AcademicSettings() {
         </div>
 
         {/* Summary Card */}
-        <Card id="academic-summary">
+        <Card id="academic-summary" className="scroll-mt-4 border-border/70">
           <CardHeader className="p-4 sm:p-6">
             <CardTitle className="text-base">{translatePage("Current Academic Configuration")}</CardTitle>
           </CardHeader>

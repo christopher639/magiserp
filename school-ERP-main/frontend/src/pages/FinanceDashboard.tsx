@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Bus, FileText, LayoutDashboard, LogOut, Menu, Percent, Receipt, Settings, User, Users, Wallet, WalletCards } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -40,13 +40,6 @@ const financeNavigation = [
   { id: "discounts", label: "Discounts", icon: Percent },
   { id: "other", label: "Other Payments", icon: Wallet },
   { id: "transport", label: "Routes", icon: Bus },
-];
-
-const financeBottomNavigation = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "invoices", label: "Invoices", icon: Receipt },
-  { id: "statement", label: "Statement", icon: FileText },
-  { id: "learner", label: "Fees Account", icon: Users },
 ];
 
 function FinanceSidebar({
@@ -98,46 +91,6 @@ function FinanceSidebar({
         </SidebarGroup>
       </SidebarContent>
     </Sidebar>
-  );
-}
-
-export function FinanceBottomNavigation({
-  activeSection,
-  onSectionChange,
-}: {
-  activeSection: string;
-  onSectionChange: (section: string) => void;
-}) {
-  const { t: translatePage } = useLanguage();
-  const location = useLocation();
-
-  return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 lg:hidden safe-area-inset-bottom">
-      <div className="grid grid-cols-4 gap-1 px-2 py-1.5">
-        {financeBottomNavigation.map((item) => {
-          const Icon = item.icon;
-          const active = item.id === "profile" ? location.pathname === "/profile" : activeSection === item.id;
-
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSectionChange(item.id)}
-              aria-label={item.label}
-              className={cn(
-                "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[10px] font-medium leading-tight transition-all",
-                active
-                  ? "bg-primary/10 text-primary shadow-sm"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              )}
-            >
-              <Icon className={cn("h-4 w-4", active && "scale-105")} />
-              <span className="max-w-full truncate">{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </nav>
   );
 }
 
@@ -244,14 +197,13 @@ export default function FinanceDashboard() {
         </header>
         <div className="flex min-h-0 flex-1 overflow-hidden">
           <FinanceSidebar activeSection={activeSection} onSectionChange={selectSection} />
-          <main className="min-w-0 flex-1 overflow-auto px-3 py-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-4 md:px-5 md:py-4 lg:px-6 lg:pb-6 xl:px-8">
+          <main className="min-w-0 flex-1 overflow-auto px-3 py-3 sm:px-4 md:px-5 md:py-4 lg:px-6 lg:pb-6 xl:px-8">
             <div className="relative z-10 mx-auto w-full max-w-[1600px]">
               <FeeManagement embedded hideNavigation />
             </div>
           </main>
         </div>
 
-        <FinanceBottomNavigation activeSection={activeSection} onSectionChange={selectSection} />
       </div>
     </SidebarProvider>
   );

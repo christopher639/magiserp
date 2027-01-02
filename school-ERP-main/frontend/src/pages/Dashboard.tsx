@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { DashboardLayout } from "@/components/Layout/DashboardLayout";
 import { StatCard } from "@/components/Dashboard/StatCard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,13 +12,9 @@ import {
   Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { useDashboardStats } from "@/hooks/useDashboardStats";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
-import { format } from "date-fns";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { useAcademicYears } from "@/hooks/useAcademicYears";
 import { useAcademicPeriods } from "@/hooks/useAcademicPeriods";
@@ -29,19 +24,16 @@ import { SCHOOL_LOGO, SCHOOL_NAME } from "@/constants/school";
 
 const Dashboard = () => {
   const { t: translatePage } = useLanguage();
-  const [dateRange, setDateRange] = useState<{ start?: Date; end?: Date }>({});
   const {
     stats,
     gradeDistribution,
     loading,
     refreshing,
-  } = useDashboardStats(dateRange.start, dateRange.end);
+  } = useDashboardStats();
   const { user, loading: authLoading } = useAuth();
   const { schoolInfo, loading: schoolLoading } = useSchoolInfo();
   const { currentYear } = useAcademicYears();
   const { currentPeriod } = useAcademicPeriods();
-  const isAdmin = user?.role === "admin" || user?.role === "developer";
-
   const formatTerm = (term?: string | null) => {
     if (!term) return "";
     return term.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -155,51 +147,6 @@ const Dashboard = () => {
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            {isAdmin && (
-              <div className="lg:hidden">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline" className="gap-2 text-xs sm:text-sm" aria-label={translatePage("Filter by date")}>
-                      <Calendar className="h-4 w-4" />
-                      {dateRange.start && dateRange.end ? (
-                        <span className="hidden sm:inline">
-                          {format(dateRange.start, "PP")} - {format(dateRange.end, "PP")}
-                        </span>
-                      ) : (
-                        <span className="hidden sm:inline">{translatePage("Select dates")}</span>
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 max-w-[calc(100vw-2rem)]" align="end">
-                    <div className="p-3 space-y-2 max-h-[70vh] overflow-y-auto">
-                      <div>
-                        <p className="text-sm font-medium mb-2">{translatePage("Start Date")}</p>
-                        <CalendarComponent
-                          mode="single"
-                          selected={dateRange.start}
-                          onSelect={(date) => setDateRange({ ...dateRange, start: date })}
-                          className="pointer-events-auto"
-                        />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium mb-2">{translatePage("End Date")}</p>
-                        <CalendarComponent
-                          mode="single"
-                          selected={dateRange.end}
-                          onSelect={(date) => setDateRange({ ...dateRange, end: date })}
-                          disabled={(date) => (dateRange.start ? date < dateRange.start : false)}
-                          className="pointer-events-auto"
-                        />
-                      </div>
-                      <Button variant="outline" size="sm" className="w-full" onClick={() => setDateRange({})}>
-
-                        {translatePage("Clear Filters")}
-                      </Button>
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              </div>
-            )}
             <img
               src={schoolInfo?.logo_url || SCHOOL_LOGO}
               alt={SCHOOL_NAME}

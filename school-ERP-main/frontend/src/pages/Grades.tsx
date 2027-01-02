@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/Layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,10 +29,12 @@ import { azureApi } from "@/integrations/azure/client";
 import { GradeSelect } from "@/components/GradeSelect";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 const Grades = () => {
   const { t: translatePage } = useLanguage();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { schoolInfo } = useSchoolInfo();
   const { toast } = useToast();
   const [addStreamDialogOpen, setAddStreamDialogOpen] = useState(false);
@@ -57,8 +60,62 @@ const Grades = () => {
     selectedGradeId || undefined,
     selectedStreamId !== "all" ? selectedStreamId : undefined
   );
+  const {
+    data: chartStreams = [],
+    isLoading: chartLoading,
+    error: chartError,
+  } = useQuery({
+    queryKey: ["learners", "grade-stream-distribution"],
+    queryFn: async () => {
+      const [streamsResult, learnersResult] = await Promise.all([
+        azureApi.from("streams").select("id, name, grade_id, capacity, class_teacher_id").order("name"),
+        azureApi
+          .from("learners")
+          .select("current_grade_id, current_stream_id")
+          .eq("status", "active")
+          .limit(20000),
+      ]);
+
+      if (streamsResult.error) throw streamsResult.error;
+      if (learnersResult.error) throw learnersResult.error;
+
+      return (streamsResult.data || []).map((stream) => ({
+        ...stream,
+        learner_count: (learnersResult.data || []).filter(
+          (learner) =>
+            learner.current_grade_id === stream.grade_id &&
+            learner.current_stream_id === stream.id
+        ).length,
+      }));
+    },
+  });
 
   const managedGrade = grades.find((g) => g.id === manageGradeId);
+  const streamColors = [
+    "hsl(var(--primary))",
+    "hsl(var(--info))",
+    "hsl(var(--success))",
+    "hsl(var(--warning))",
+    "hsl(var(--destructive))",
+  ];
+  const gradeStreamDistribution = grades.map((grade) => ({
+    grade: grade.name,
+    ...Object.fromEntries(
+      chartStreams
+        .filter((stream) => stream.grade_id === grade.id)
+        .map((stream) => [stream.id, stream.learner_count])
+    ),
+  }));
+
+  const openGradeSettings = (gradeId: string) => {
+    setManageGradeId(gradeId);
+    setManageStreamsModalOpen(true);
+  };
+
+  const openStreamSettings = (stream: (typeof chartStreams)[number]) => {
+    setSelectedStream(stream);
+    setEditStreamDialogOpen(true);
+  };
 
   const closeManageStreamsModal = () => {
     setManageStreamsModalOpen(false);
@@ -70,6 +127,7 @@ const Grades = () => {
     if (!open) {
       fetchGrades();
       fetchLearners();
+      queryClient.invalidateQueries({ queryKey: ["learners", "grade-stream-distribution"] });
     }
   };
 
@@ -107,6 +165,7 @@ const Grades = () => {
         description: translatePage("Grade deleted successfully"),
       });
       fetchGrades();
+      queryClient.invalidateQueries({ queryKey: ["learners", "grade-stream-distribution"] });
       setDeleteGradeDialogOpen(false);
       setSelectedGrade(null);
     } catch (error: any) {
@@ -134,6 +193,7 @@ const Grades = () => {
       });
       fetchManageStreams();
       fetchGrades();
+      queryClient.invalidateQueries({ queryKey: ["learners", "grade-stream-distribution"] });
       setDeleteStreamDialogOpen(false);
       setSelectedStream(null);
     } catch (error: any) {
@@ -306,24 +366,145 @@ const Grades = () => {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl font-bold text-foreground">{translatePage("Grades & Streams")}</h1>
-            <p className="text-sm text-muted-foreground">{translatePage("Filter by grade and stream to manage learners")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="icon" onClick={() => navigate("/settings")}>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => navigate("/settings")}
+              aria-label={translatePage("Settings")}
+              title={translatePage("Settings")}
+            >
               <Settings className="h-4 w-4" />
             </Button>
-            <Button className="gap-2" onClick={() => setAddStreamDialogOpen(true)}>
+            <Button
+              className="gap-0 sm:gap-2"
+              onClick={() => setAddStreamDialogOpen(true)}
+              aria-label={translatePage("Add New Stream")}
+              title={translatePage("Add New Stream")}
+            >
               <Plus className="h-4 w-4" />
-
-              {translatePage("Add New Stream")}
+              <span className="hidden sm:inline">{translatePage("Add New Stream")}</span>
             </Button>
-            <Button variant="outline" className="gap-2" onClick={() => setFilterDialogOpen(true)}>
+            <Button
+              variant="outline"
+              className="gap-0 sm:gap-2"
+              onClick={() => setFilterDialogOpen(true)}
+              aria-label={translatePage("Filter learners")}
+              title={translatePage("Filter learners")}
+            >
               <Filter className="h-4 w-4" />
-
-              {translatePage("Filter learners")}
+              <span className="hidden sm:inline">{translatePage("Filter learners")}</span>
             </Button>
           </div>
         </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm sm:text-base">{translatePage("Learners by Grade and Stream")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {chartLoading || gradesLoading ? (
+              <Skeleton className="h-[280px] w-full" />
+            ) : chartError ? (
+              <p className="py-8 text-center text-sm text-destructive">
+                {translatePage("Unable to load grade and stream chart")}: {chartError.message}
+              </p>
+            ) : grades.length === 0 ? (
+              <p className="py-8 text-center text-muted-foreground">{translatePage("No grades available")}</p>
+            ) : (
+              <ResponsiveContainer width="100%" height={Math.max(260, grades.length * 48)}>
+                <BarChart
+                  data={gradeStreamDistribution}
+                  layout="vertical"
+                  margin={{ top: 8, right: 24, left: 8, bottom: 8 }}
+                  barCategoryGap="28%"
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="hsl(var(--border))"
+                    horizontal={false}
+                  />
+                  <XAxis
+                    type="number"
+                    allowDecimals={false}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                    axisLine={{ stroke: "hsl(var(--border))" }}
+                    tickLine={{ stroke: "hsl(var(--border))" }}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="grade"
+                    width={100}
+                    tick={(props) => {
+                      const grade = grades.find((item) => item.name === props.payload.value);
+                      return (
+                        <g
+                          transform={`translate(${props.x},${props.y})`}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${translatePage("Manage grade")}: ${props.payload.value}`}
+                          style={{ cursor: "pointer" }}
+                          onClick={() => grade && openGradeSettings(grade.id)}
+                          onKeyDown={(event) => {
+                            if ((event.key === "Enter" || event.key === " ") && grade) {
+                              event.preventDefault();
+                              openGradeSettings(grade.id);
+                            }
+                          }}
+                        >
+                          <text
+                            x={-8}
+                            y={4}
+                            textAnchor="end"
+                            fill="hsl(var(--foreground))"
+                            fontSize={12}
+                          >
+                            {props.payload.value}
+                          </text>
+                        </g>
+                      );
+                    }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    formatter={(value: number, name: string) => [
+                      value,
+                      chartStreams.find((stream) => stream.id === name)?.name || name,
+                    ]}
+                    labelFormatter={(label) => `${translatePage("Grade")}: ${label}`}
+                    contentStyle={{
+                      backgroundColor: "hsl(var(--popover))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: "8px",
+                    }}
+                    labelStyle={{ color: "hsl(var(--foreground))" }}
+                    itemStyle={{ color: "hsl(var(--foreground))" }}
+                  />
+                  <Legend
+                    formatter={(value) => (
+                      <span className="text-foreground">
+                        {chartStreams.find((stream) => stream.id === value)?.name || value}
+                      </span>
+                    )}
+                  />
+                  {chartStreams.map((stream, index) => (
+                    <Bar
+                      key={stream.id}
+                      dataKey={stream.id}
+                      name={stream.id}
+                      stackId="streams"
+                      fill={streamColors[index % streamColors.length]}
+                      cursor="pointer"
+                      onClick={() => openStreamSettings(stream)}
+                    />
+                  ))}
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Grade overview table */}
         <div className="rounded-lg border border-border overflow-hidden flex flex-col flex-1 min-h-0">
@@ -769,6 +950,7 @@ const Grades = () => {
             onSuccess={() => {
               fetchManageStreams();
               fetchGrades();
+              queryClient.invalidateQueries({ queryKey: ["learners", "grade-stream-distribution"] });
               setSelectedStream(null);
             }}
           />

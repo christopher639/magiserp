@@ -186,8 +186,6 @@ export function TeacherPortalLayout() {
     }
   };
 
-  const isActive = (path: string) => location.pathname === path;
-
   const { unreadCount: teacherMessageCount } = useParentTeacherMessageNotifications({
     role: "teacher",
     userId: teacher?.id,
@@ -300,42 +298,14 @@ export function TeacherPortalLayout() {
           </header>
 
           {/* Main Content */}
-          <main className="flex-1 mb-14 md:mb-0 overflow-x-hidden overflow-y-auto pt-14 md:pt-16 lg:pt-20">
+          <main className="flex-1 overflow-x-hidden overflow-y-auto pt-14 md:pt-16 lg:pt-20">
             <div className="max-w-6xl mx-auto px-2 sm:px-3 md:px-4 py-2 md:py-4">
               <Outlet context={{ teacher }} />
             </div>
             
-            {/* Footer - Hidden on mobile */}
-            <div className="hidden md:block">
-              <PortalFooter schoolInfo={schoolInfo} />
-            </div>
+            <PortalFooter schoolInfo={schoolInfo} />
           </main>
 
-          {/* Mobile Bottom Navigation */}
-          <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden border-t border-border/30 bg-card/70 backdrop-blur-lg supports-[backdrop-filter]:bg-card/60 safe-area-inset-bottom">
-            <div className="flex items-stretch justify-around min-h-16 px-1 py-1">
-              {navItems
-                .filter((item) => item.label !== "Results Uploads" && item.label !== "Settings")
-                .slice(0, 5)
-                .map((item) => (
-                  <Button
-                    key={item.path}
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => navigate(item.path)}
-                    className={cn(
-                      "h-14 min-w-0 flex-1 flex-col gap-0.5 rounded-md px-1 py-1 text-[11px] font-medium leading-tight transition-all",
-                      isActive(item.path) 
-                        ? "text-primary bg-primary/15 shadow-sm" 
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
-                    )}
-                  >
-                    <item.icon className={cn("h-5 w-5 transition-transform", isActive(item.path) && "scale-110")} />
-                    <span className="max-w-full truncate">{t(item.label)}</span>
-                  </Button>
-                ))}
-            </div>
-          </nav>
         </div>
       </div>
     </SidebarProvider>

@@ -480,10 +480,7 @@ export default function LearnerPortalLayout() {
               {renderedOutlet}
             </div>
             
-            {/* Footer - Hidden on mobile (bottom nav takes that space) */}
-            <div className="hidden md:block">
-              <PortalFooter schoolInfo={displaySchool} />
-            </div>
+            <PortalFooter schoolInfo={displaySchool} />
           </main>
 
         </div>

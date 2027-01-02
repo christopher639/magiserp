@@ -184,7 +184,7 @@ const Sidebar = React.forwardRef<
         <SheetContent
           data-sidebar="sidebar"
           data-mobile="true"
-          className={cn("w-[--sidebar-width] bg-transparent p-0 [&>button]:hidden top-14 bottom-16 h-auto", mobileSheetClassName)}
+          className={cn("w-[--sidebar-width] bg-background p-0 [&>button]:hidden top-14 bottom-0 h-auto", mobileSheetClassName)}
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -196,7 +196,7 @@ const Sidebar = React.forwardRef<
         >
           <div 
             data-sidebar="sidebar"
-            className={cn("flex h-full w-full flex-col overflow-y-auto bg-transparent text-foreground", className)}
+            className={cn("flex h-full w-full flex-col overflow-y-auto bg-background text-foreground", className)}
           >
             {children}
           </div>

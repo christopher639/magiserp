@@ -131,7 +131,6 @@ function ThemeToggle() {
     </TooltipProvider>
   );
 }
-
 // Main navigation items
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ["admin", "finance"] },
@@ -311,7 +310,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const { schoolInfo } = useSchoolInfo();
   const { navigateTo, isNavigating, pendingPath } = useAdminNavigation();
   const schoolLogo = schoolInfo?.logo_url || SCHOOL_LOGO;
-
   const handleLogout = async () => {
     // Clear profile cache on logout
     profileCache = null;
@@ -401,7 +399,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       .slice(0, 2);
   };
 
-  const { getPageBackgroundClass, getPageBackgroundStyle, getTopbarClass, getBottomNavClass } = useUIStyles();
+  const { getPageBackgroundClass, getPageBackgroundStyle, getTopbarClass } = useUIStyles();
   const displayName =
     profile?.full_name ||
     user?.data?.email?.split("@")[0] ||
@@ -508,7 +506,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           <div className="flex-1 flex flex-col overflow-hidden">
             {/* Main content area with Right Side Panel */}
             <div className="flex-1 flex overflow-hidden">
-              <div className="flex-1 overflow-auto px-1.5 sm:px-3 md:px-5 lg:px-6 xl:px-8 py-2 sm:py-3 md:py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-6">
+              <div className="flex-1 overflow-auto px-1.5 sm:px-3 md:px-5 lg:px-6 xl:px-8 py-2 sm:py-3 md:py-4 lg:pb-6">
                 <div className="admin-page-shell">
                   {children}
                 </div>
@@ -520,72 +518,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
         </div>
         
-        {/* Bottom Navigation - Mobile Only */}
-        <BottomNavigation onNavigate={navigateTo} isNavigating={isNavigating} pendingPath={pendingPath} />
-        
         <OfflineIndicator />
         <SystemUpdateModal />
         </div>
       </GlobalContextMenu>
     </SidebarProvider>
-  );
-}
-
-// Bottom Navigation Component for mobile
-function BottomNavigation({ onNavigate, isNavigating, pendingPath }: { onNavigate: (path: string) => void; isNavigating: boolean; pendingPath: string | null }) {
-  const { t: translateBottomNavigation } = useLanguage();
-  const location = useLocation();
-  const { user } = useAuth();
-  const { getBottomNavClass } = useUIStyles();
-  
-  // Only show for admin, finance, and visitor on small screens
-  if (!["admin", "developer", "finance"].includes(user?.role || "")) return null;
-  
-  const bottomNavItems = [
-    { name: "Home", href: "/dashboard", icon: LayoutDashboard },
-    { name: "Learners", href: "/learners", icon: Users },
-    { name: "Fees", href: "/fees", icon: DollarSign },
-    { name: "Settings", href: "/settings", icon: Settings },
-  ];
-
-  const handleNavClick = (e: React.MouseEvent, href: string) => {
-    e.preventDefault();
-    onNavigate(href);
-  };
-  
-  return (
-    <nav className={cn(
-      "fixed bottom-0 left-0 right-0 z-50 lg:hidden border-t safe-area-inset-bottom",
-      getBottomNavClass()
-    )}>
-      <div className="flex items-stretch justify-around min-h-12 px-1 py-0">
-        {bottomNavItems.map((item) => {
-          const isActive = location.pathname === item.href;
-          const isPending = pendingPath === item.href;
-          return (
-            <button
-              key={item.name}
-              onClick={(e) => handleNavClick(e, item.href)}
-              className={cn(
-                "group h-10 min-w-0 flex-1 flex flex-col items-center justify-center gap-0.5 rounded-md bg-transparent px-1 py-0 text-[10px] font-medium leading-tight hover:bg-transparent active:bg-transparent",
-                isPending && "opacity-70"
-              )}
-            >
-              {isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin text-primary" />
-              ) : (
-                <item.icon
-                  className={cn(
-                    "h-4 w-4 transition-colors",
-                    isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary group-active:text-primary",
-                  )}
-                />
-              )}
-              <span className="max-w-full truncate text-muted-foreground">{translateBottomNavigation(item.name)}</span>
-            </button>
-          );
-        })}
-      </div>
-    </nav>
   );
 }
