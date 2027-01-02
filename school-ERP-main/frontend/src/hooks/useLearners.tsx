@@ -25,9 +25,9 @@ const fetchLearnersData = async (gradeId?: string, streamId?: string, status: st
       transport_route_id,
       grades:current_grade_id (id, name, grade_level),
       streams:current_stream_id (id, name),
-      parent:parent_id (id, first_name, last_name, phone),
-      house:house_id (id, name, color),
-      transport_route:transport_route_id (id, name, fee_amount)
+      parent:parents (id, first_name, last_name, phone, email),
+      house:houses (id, name, color),
+      transport_route:transport_routes (id, name, fee_amount)
     `)
     .order("created_at", { ascending: false })
     .limit(2000);
@@ -41,9 +41,10 @@ const fetchLearnersData = async (gradeId?: string, streamId?: string, status: st
   }
 
   if (normalizedStatus && normalizedStatus !== "all") {
-    query = query.or(
-      `status.eq.${normalizedStatus},status.eq.${normalizedStatus.charAt(0).toUpperCase() + normalizedStatus.slice(1)}`
-    );
+    query = query.in("status", [
+      normalizedStatus,
+      normalizedStatus.charAt(0).toUpperCase() + normalizedStatus.slice(1),
+    ]);
   }
 
   const { data, error } = await query;
@@ -92,7 +93,7 @@ export function useLearners(gradeId?: string, streamId?: string, status: string 
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: learners = [], isLoading: loading, refetch } = useQuery({
+  const { data: learners = [], isLoading: loading, error, refetch } = useQuery({
     queryKey: ['learners', gradeId, streamId, status],
     queryFn: () => fetchLearnersData(gradeId, streamId, status),
     staleTime: 5 * 60 * 1000, // 5 minutes
@@ -184,5 +185,5 @@ export function useLearners(gradeId?: string, streamId?: string, status: string 
     }
   };
 
-  return { learners, loading, fetchLearners: refetch, addLearner };
+  return { learners, loading, error, fetchLearners: refetch, addLearner };
 }

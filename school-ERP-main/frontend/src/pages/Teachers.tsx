@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AddTeacherDialog } from "@/components/AddTeacherDialog";
 import { SendTeacherMessageDialog } from "@/components/SendTeacherMessageDialog";
-import { Plus, Search, MoreHorizontal, Eye, Users, GraduationCap, CheckCircle, XCircle, User, Loader2, X, Send } from "lucide-react";
+import { Plus, Search, MoreVertical, Eye, Users, GraduationCap, CheckCircle, XCircle, User, Loader2, X, Send } from "lucide-react";
 import { useTeachers } from "@/hooks/useTeachers";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -161,17 +161,19 @@ const Teachers = () => {
                 />
               </div>
             )}
-            <div className="min-w-[520px]">
-                <table className="w-full table-auto text-sm">
+            <div className="min-w-0 sm:min-w-[660px]">
+                <table className="w-full table-fixed text-sm sm:table-auto">
                   <thead className="border-b border-border bg-muted/50 sticky top-0 z-10">
                     <tr className="text-left font-medium text-muted-foreground">
-                      <th className="px-2.5 py-2 w-8"></th>
-                      <th className="px-2.5 py-2">{translatePage("Name")}</th>
-                      <th className="px-2.5 py-2 hidden md:table-cell">{translatePage("Phone")}</th>
-                      <th className="px-2.5 py-2 hidden lg:table-cell">{translatePage("Class")}</th>
-                      <th className="px-2.5 py-2 hidden xl:table-cell">{translatePage("Hired Date")}</th>
-                      <th className="px-2.5 py-2">{translatePage("Status")}</th>
-                      <th className="px-2.5 py-2 text-right w-16">{translatePage("Actions")}</th>
+                      <th className="w-[66px] px-1 py-2 text-xs sm:w-[110px] sm:px-2.5 sm:text-sm">{translatePage("Emp. No.")}</th>
+                      <th className="w-9 px-1 py-2 text-xs sm:w-10 sm:px-2.5 sm:text-sm">{translatePage("Photo")}</th>
+                      <th className="px-1 py-2 sm:px-2.5">{translatePage("Name")}</th>
+                      <th className="px-3 py-2 hidden md:table-cell">{translatePage("Phone")}</th>
+                      <th className="px-3 py-2 hidden lg:table-cell">{translatePage("Specialization")}</th>
+                      <th className="px-3 py-2 hidden lg:table-cell">{translatePage("Class")}</th>
+                      <th className="px-3 py-2 hidden xl:table-cell">{translatePage("Hired Date")}</th>
+                      <th className="w-[62px] px-1 py-2 text-xs sm:w-[110px] sm:px-2.5 sm:text-sm">{translatePage("Status")}</th>
+                      <th className="w-[58px] px-1 py-2 text-right text-xs sm:w-20 sm:px-2.5 sm:text-sm">{translatePage("Profile")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -179,7 +181,7 @@ const Teachers = () => {
                       <tr
                         key={teacher.id}
                         className={cn(
-                          "hover:bg-muted/40 cursor-pointer transition-colors",
+                          "hover:bg-muted/50 cursor-pointer transition-colors",
                           previewTeacher?.id === teacher.id ? "bg-muted/30" : "",
                           navigatingTo === teacher.id ? "opacity-50" : ""
                         )}
@@ -192,7 +194,12 @@ const Teachers = () => {
                         }}
                         onDoubleClick={() => handleTeacherClick(teacher.id)}
                       >
-                         <td className="px-2.5 py-1.5">
+                        <td className="px-1 py-1.5 sm:px-2.5">
+                          <span className="block truncate font-medium text-foreground text-xs sm:text-sm">
+                            {teacher.employee_number || teacher.tsc_number || "N/A"}
+                          </span>
+                        </td>
+                        <td className="px-1 py-1.5 sm:px-2.5">
                           <Avatar className="h-7 w-7">
                             {navigatingTo === teacher.id ? (
                               <AvatarFallback className="bg-muted">
@@ -208,12 +215,17 @@ const Teachers = () => {
                             )}
                           </Avatar>
                         </td>
-                        <td className="px-2.5 py-1.5">
-                          <span className="block font-medium text-foreground text-sm">{teacher.first_name} {teacher.last_name}</span>
-                          <span className="text-sm text-muted-foreground md:hidden truncate max-w-[160px]">{teacher.phone || 'N/A'}</span>
+                        <td className="min-w-0 px-1 py-1.5 sm:px-2.5">
+                          <span className="block truncate font-medium text-foreground text-xs sm:text-sm">{teacher.first_name} {teacher.last_name}</span>
+                          <span className="block max-w-[160px] truncate text-xs text-muted-foreground md:hidden">{teacher.phone || 'N/A'}</span>
                         </td>
                         <td className="px-2.5 py-1.5 hidden md:table-cell">
                           <span className="text-sm text-muted-foreground">{teacher.phone || 'N/A'}</span>
+                        </td>
+                        <td className="px-3 py-1.5 hidden lg:table-cell">
+                          <span className={cn("text-sm", teacher.specialization ? "text-foreground" : "text-muted-foreground")}>
+                            {teacher.specialization || "N/A"}
+                          </span>
                         </td>
                         <td className="px-2.5 py-1.5 hidden lg:table-cell">
                           {(teacher as any).classStreams?.length > 0 ? (
@@ -233,7 +245,7 @@ const Teachers = () => {
                             {teacher.hired_date ? new Date(teacher.hired_date).toLocaleDateString() : 'N/A'}
                           </span>
                         </td>
-                        <td className="px-2.5 py-1.5">
+                        <td className="px-1 py-1.5 sm:px-2.5">
                           <Badge
                             variant="outline"
                             className={cn(
@@ -246,7 +258,7 @@ const Teachers = () => {
                             {teacher.status === "active" ? "active" : "inactive"}
                           </Badge>
                         </td>
-                        <td className="px-2.5 py-1.5 text-right" onClick={(e) => e.stopPropagation()}>
+                        <td className="px-1 py-1.5 text-right sm:px-2.5" onClick={(e) => e.stopPropagation()}>
                           <div className="hidden lg:flex items-center justify-end gap-0.5">
                             <Button
                               variant="ghost"
@@ -278,7 +290,7 @@ const Teachers = () => {
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" size="icon" className="h-6 w-6">
-                                  <MoreHorizontal className="h-3 w-3" />
+                                  <MoreVertical className="h-3 w-3" />
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">

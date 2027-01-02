@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus, Filter, Download, Eye, Edit, MoreVertical, X, ChevronDown, Loader2, UserCircle, ArrowUp } from "lucide-react";
+import { Search, Plus, Filter, Download, Eye, Edit, MoreVertical, X, ChevronDown, Loader2, UserCircle, ArrowUp, AlertCircle } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PromoteLearnerDialog } from "@/components/PromoteLearnerDialog";
 import { useGrades } from "@/hooks/useGrades";
@@ -89,7 +89,7 @@ const Learners = () => {
   // When searching, include learners of ALL statuses (active and inactive)
   // so an admin can always find a learner by name/admission number regardless of status.
   const effectiveStatus = searchQuery.trim() ? "all" : selectedStatus;
-  const { learners, loading, fetchLearners } = useLearners(selectedGrade, selectedStream, effectiveStatus);
+  const { learners, loading, error, fetchLearners } = useLearners(selectedGrade, selectedStream, effectiveStatus);
   const { grades } = useGrades();
   const { streams } = useStreams();
   
@@ -216,6 +216,17 @@ const Learners = () => {
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <Skeleton key={i} className="h-12 w-full" />
             ))}
+          </div>
+        ) : error && learners.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 py-12 text-center" role="alert">
+            <AlertCircle className="h-10 w-10 text-destructive/60" />
+            <p className="text-sm font-medium">{translatePage("Unable to load learners")}</p>
+            <p className="text-sm text-muted-foreground">
+              {translatePage("Check that the backend API is running, then try again.")}
+            </p>
+            <Button size="sm" variant="outline" onClick={() => fetchLearners()}>
+              {translatePage("Retry")}
+            </Button>
           </div>
         ) : filteredLearners.length === 0 ? (
           <div className="text-center py-8">
