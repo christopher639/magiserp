@@ -18,7 +18,6 @@ import { useAdminNavigation } from "@/hooks/useAdminNavigation";
 import { useUIStyles } from "@/hooks/useUIStyles";
 import { RightSidePanel } from "@/components/Layout/RightSidePanel";
 import { SystemUpdateModal } from "@/components/SystemUpdateModal";
-import { GlobalContextMenu } from "@/components/GlobalContextMenu";
 import { SCHOOL_LOGO } from "@/constants/school";
 import {
   Sidebar,
@@ -136,7 +135,7 @@ const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ["admin", "finance"] },
   { name: "Learners", href: "/learners", icon: Users, roles: ["admin", "teacher", "finance"] },
   { name: "Parents", href: "/parents", icon: Users, roles: ["admin"] },
-  { name: "Learner Reports", href: "/bulk-learner-reports", icon: FileText, roles: ["admin", "finance"] },
+  { name: "Results", href: "/bulk-learner-reports", icon: FileText, roles: ["admin", "finance"] },
   { name: "Grades & Streams", href: "/grades", icon: GraduationCap, roles: ["admin", "teacher", "finance"] },
   { name: "Houses", href: "/houses", icon: Home, roles: ["admin", "finance"] },
   { name: "Learning Areas", href: "/learning-areas", icon: BookOpen, roles: ["admin", "finance"] },
@@ -407,12 +406,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <SidebarProvider>
-      <GlobalContextMenu>
-        <div
-          dir={language === "ar" ? "rtl" : "ltr"}
-          className={cn("admin-portal relative h-screen w-full flex flex-col overflow-hidden", getPageBackgroundClass())}
-          style={getPageBackgroundStyle()}
-        >
+      <div
+        dir={language === "ar" ? "rtl" : "ltr"}
+        className={cn("admin-portal relative h-screen w-full flex flex-col overflow-hidden", getPageBackgroundClass())}
+        style={getPageBackgroundStyle()}
+      >
         <div
           className={cn(
             "pointer-events-none absolute top-0 left-0 right-0 h-0.5 bg-primary/80 transition-all duration-300",
@@ -520,8 +518,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         
         <OfflineIndicator />
         <SystemUpdateModal />
-        </div>
-      </GlobalContextMenu>
+      </div>
     </SidebarProvider>
   );
 }

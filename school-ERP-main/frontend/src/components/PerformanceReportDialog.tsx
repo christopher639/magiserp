@@ -24,10 +24,13 @@ import { useLanguage } from "@/contexts/LanguageContext";
 interface PerformanceReportDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  queryOnOpen?: boolean;
   prefilledFilters?: {
     academicYear?: string;
     term?: string;
     examType?: string;
+    gradeId?: string;
+    streamId?: string;
   };
 }
 
@@ -39,7 +42,12 @@ interface SignatureData {
   classTeacherName?: string;
 }
 
-export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }: PerformanceReportDialogProps) => {
+export const PerformanceReportDialog = ({
+  open,
+  onOpenChange,
+  queryOnOpen = false,
+  prefilledFilters,
+}: PerformanceReportDialogProps) => {
   const { t } = useLanguage();
   const [filters, setFilters] = useState({
     academicYear: "",
@@ -58,7 +66,9 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
   const [downloadingCards, setDownloadingCards] = useState(false);
   const [signatures, setSignatures] = useState<SignatureData | null>(null);
   const [streamSignatures, setStreamSignatures] = useState<Record<string, SignatureData>>({});
-  const { reportData, loading, fetchReport } = usePerformanceReport();
+  const { reportData, loading, fetchReport, setReportData } = usePerformanceReport();
+  const fetchReportRef = useRef(fetchReport);
+  fetchReportRef.current = fetchReport;
   const { academicYears } = useAcademicYears();
   const { grades } = useGrades();
   const { streams } = useStreams(filters.gradeId || undefined);
@@ -89,11 +99,29 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
         academicYear: prefilledFilters.academicYear || prev.academicYear,
         term: prefilledFilters.term || prev.term,
         examType: matchedExamType,
-        gradeId: "",
-        streamId: "",
+        gradeId: prefilledFilters.gradeId || "",
+        streamId: prefilledFilters.streamId || "all",
       }));
     }
   }, [open, prefilledFilters, examTypes]);
+
+  useEffect(() => {
+    if (!open || !queryOnOpen || !prefilledFilters) return;
+
+    const queryFilters = {
+      academicYear: prefilledFilters.academicYear || "",
+      term: prefilledFilters.term || "",
+      examType: prefilledFilters.examType || "all",
+      gradeId: prefilledFilters.gradeId || "",
+      streamId: prefilledFilters.streamId || "all",
+    };
+    if (!queryFilters.academicYear || !queryFilters.term || !queryFilters.gradeId) return;
+
+    setFilters(queryFilters);
+    setReportData(null);
+    setLearnerSearch("");
+    fetchReportRef.current(queryFilters);
+  }, [open, queryOnOpen, prefilledFilters, setReportData]);
 
   // Fetch all staff signatures and stream class-teacher mappings
   useEffect(() => {
@@ -252,7 +280,7 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
 
           <div className="space-y-4 flex-1 min-h-0 min-w-0 overflow-hidden flex flex-col">
             {/* Mobile toggle for filters - visible only when collapsed on small screens */}
-            {!filtersOpen && (
+            {!queryOnOpen && !filtersOpen && (
               <button
                 type="button"
                 onClick={() => setFiltersOpen(true)}
@@ -268,6 +296,7 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
                 </span>
               </button>
             )}
+            {!queryOnOpen && (
             <div className={`${filtersOpen ? "grid" : "hidden sm:grid"} grid-cols-2 lg:grid-cols-5 gap-3 shrink-0`}>
               <div className="space-y-1.5">
                 <Label className="text-xs">{t("Academic Year *")}</Label>
@@ -366,8 +395,9 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
                 </Select>
               </div>
             </div>
+            )}
 
-            {filtersOpen && reportData && (
+            {!queryOnOpen && filtersOpen && reportData && (
               <button
                 type="button"
                 onClick={() => setFiltersOpen(false)}
@@ -377,11 +407,14 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
               </button>
             )}
 
+            {(!queryOnOpen || (reportData?.learners.length ?? 0) > 0) && (
             <div className="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
+              {!queryOnOpen && (
               <Button size="sm" onClick={handleSearch} disabled={loading || !canSearch}>
                 {loading ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Search className="h-4 w-4 mr-1.5" />}
                 {loading ? "Generating..." : "Generate Report"}
               </Button>
+              )}
               {reportData && reportData.learners.length > 0 && (
                 <>
                   <Button variant="outline" size="sm" onClick={handleDownloadReportPdf} disabled={downloadingReport || downloadingCards}>
@@ -395,18 +428,22 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
                 </>
               )}
             </div>
+            )}
 
             {/* Mobile: icon buttons in justify-between row with tooltips */}
+            {(!queryOnOpen || (reportData?.learners.length ?? 0) > 0) && (
             <div className="flex sm:hidden items-center justify-between gap-2 shrink-0">
               <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
+                {!queryOnOpen && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
                     <Button size="icon" onClick={handleSearch} disabled={loading || !canSearch} aria-label={t("Generate Report")}>
                       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                     </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>{loading ? "Generating..." : "Generate Report"}</TooltipContent>
-                </Tooltip>
+                    </TooltipTrigger>
+                    <TooltipContent>{loading ? "Generating..." : "Generate Report"}</TooltipContent>
+                  </Tooltip>
+                )}
                 {reportData && reportData.learners.length > 0 && (
                   <>
                     <Tooltip>
@@ -429,6 +466,7 @@ export const PerformanceReportDialog = ({ open, onOpenChange, prefilledFilters }
                 )}
               </TooltipProvider>
             </div>
+            )}
 
             {loading ? (
               <div className="space-y-2 flex-1 min-h-0 overflow-y-auto">
