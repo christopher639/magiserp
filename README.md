@@ -2,11 +2,34 @@
 
 A web-based school administration system for managing learners, academics, fees, staff, and school communications. It includes an administration interface, learner and teacher portals, English/Arabic UI, and limited offline support.
 
+## Super Administration Account
+
+The first screenshot shows the Super Administration Account's grades and streams view. Learner records in list screenshots have been redacted for documentation.
+
+<p><img src="docs/screenshots/super-admin-01-grades-streams-light.png" alt="Super administrator grades and streams, light mode" width="1000"></p>
+
+| Grades and streams (dark mode) | Learners (light mode; records redacted) |
+|---|---|
+| <img src="docs/screenshots/super-admin-02-grades-streams-dark.png" alt="Super administrator grades and streams, dark mode" width="480"> | <img src="docs/screenshots/super-admin-03-learners-light-redacted.png" alt="Learner list with records redacted, light mode" width="480"> |
+
+| Learners (dark mode; records redacted) | Dashboard (light mode) |
+|---|---|
+| <img src="docs/screenshots/super-admin-04-learners-dark-redacted.png" alt="Learner list with records redacted, dark mode" width="480"> | <img src="docs/screenshots/super-admin-05-dashboard-light.png" alt="Super administrator dashboard, light mode" width="480"> |
+
+| Dashboard (dark mode) | Dashboard (Arabic, dark mode) |
+|---|---|
+| <img src="docs/screenshots/super-admin-06-dashboard-dark.png" alt="Super administrator dashboard, dark mode" width="480"> | <img src="docs/screenshots/super-admin-07-dashboard-arabic-dark.png" alt="Super administrator dashboard in Arabic, dark mode" width="480"> |
+
+| Learners (Arabic, dark mode; records redacted) |
+|---|
+| <img src="docs/screenshots/super-admin-08-learners-arabic-dark-redacted.png" alt="Arabic learner list with records redacted, dark mode" width="480"> |
+
 ## Contents
 
 - [At a glance](#at-a-glance)
 - [System modules](#system-modules)
 - [User portals and access](#user-portals-and-access)
+- [Super Administration Account](#super-administration-account)
 - [Student Portal Screenshots](#student-portal-screenshots)
 - [Technology](#technology)
 - [Run locally](#run-locally)

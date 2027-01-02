@@ -382,7 +382,7 @@ export function RightSidePanel() {
                   variant="ghost"
                   size="icon"
                   className={cn(
-                    "relative h-10 w-10 rounded-full !bg-transparent text-black hover:!bg-transparent active:!bg-transparent",
+                    "relative h-10 w-10 rounded-full !bg-transparent text-black dark:text-white hover:!bg-transparent active:!bg-transparent",
                     activePanel === item.id && cn(
                       "ring-2 ring-offset-2",
                       "ring-offset-background",
@@ -390,7 +390,7 @@ export function RightSidePanel() {
                   )}
                   onClick={() => handlePanelClick(item.id, (item as any).onClick)}
                 >
-                  <item.icon className="h-5 w-5 !text-black" />
+                  <item.icon className="h-5 w-5 !text-black dark:!text-white" />
                   {item.badge > 0 && (
                     <Badge 
                       className={cn(

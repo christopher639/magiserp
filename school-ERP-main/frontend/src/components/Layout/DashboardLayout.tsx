@@ -246,9 +246,9 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
                                 onClick={(e) => handleNavClick(e, item.href)}
                               >
                                 {isPending ? (
-                                  <Loader2 className="h-5 w-5 animate-spin !text-black" />
+                                  <Loader2 className="h-5 w-5 animate-spin text-foreground dark:!text-white" />
                                 ) : (
-                                  <item.icon className="h-5 w-5 !text-black" />
+                                  <item.icon className="h-5 w-5 text-foreground dark:!text-white" />
                                 )}
                                 <span>{translateSidebar(item.name)}</span>
                               </SidebarMenuButton>
@@ -257,7 +257,7 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
                                   className={cn(
                                   "h-7 w-7 p-0 shrink-0 rounded-md transition-colors",
                                   language === "ar" ? "ml-1" : "mr-1",
-                                    "!text-black hover:!text-black hover:bg-muted"
+                                    "!text-black hover:!text-black dark:!text-white dark:hover:!text-white hover:bg-muted"
                                   )}
                                 >
                                   {language === "ar" ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -268,7 +268,7 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
                                   className={cn(
                                   "absolute h-6 w-6 p-0 shrink-0 rounded-md transition-colors",
                                   language === "ar" ? "left-1" : "right-1",
-                                    "!text-black hover:!text-black hover:bg-muted"
+                                    "!text-black hover:!text-black dark:!text-white dark:hover:!text-white hover:bg-muted"
                                   )}
                                 >
                                   {language === "ar" ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
@@ -283,6 +283,19 @@ function AppSidebar({ onNavigate, isNavigating, pendingPath }: { onNavigate: (pa
                           )}
                         </Tooltip>
                       </TooltipProvider>
+                      {isDashboard && !collapsed && (
+                        <div className="hidden px-3 pb-2 pt-1 text-center lg:block">
+                          <p className="text-[11px] font-semibold leading-tight text-sidebar-foreground">
+                            Modern Arab Generation
+                          </p>
+                          <p className="mt-0.5 text-[10px] font-bold leading-tight tracking-wide text-sidebar-foreground">
+                            INTERNATIONAL SCHOOL
+                          </p>
+                          <p dir="rtl" className="mt-1 text-xs leading-tight text-sidebar-foreground">
+                            مدارس الجيل العربي الحديث
+                          </p>
+                        </div>
+                      )}
                     </SidebarMenuItem>
                   );
                 })}
@@ -446,9 +459,17 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               "hidden min-w-0 flex-1 justify-center px-4 lg:flex",
               language === "ar" ? "order-3" : "order-2",
             )}>
-              <span className="text-xl font-bold tracking-wider text-foreground xl:text-2xl">
-                SCHOOL SYSTEM
-              </span>
+              <div className="flex flex-nowrap items-center justify-center gap-3 whitespace-nowrap text-center">
+                <span className="text-xs font-semibold leading-tight text-foreground lg:text-sm">
+                  Modern Arab Generation
+                </span>
+                <span className="text-xs font-bold leading-tight tracking-wide text-foreground lg:text-sm">
+                  INTERNATIONAL SCHOOL
+                </span>
+                <span dir="rtl" className="text-sm leading-tight text-foreground lg:text-base">
+                  مدارس الجيل العربي الحديث
+                </span>
+              </div>
             </div>
           )}
 
