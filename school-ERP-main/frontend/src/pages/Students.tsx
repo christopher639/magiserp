@@ -20,6 +20,7 @@ import { formatCurrencyCompact } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useSchoolInfo } from "@/hooks/useSchoolInfo";
+import { SCHOOL_LOGO } from "@/constants/school";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -180,36 +181,20 @@ const Learners = () => {
 
   const tableCard = (
     <Card className="flex-1 flex flex-col min-h-0 overflow-hidden">
-      <CardHeader className="shrink-0 py-3 px-4">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-base font-semibold sm:text-lg">{translatePage("All Learners (")}{filteredLearners.length})</CardTitle>
-          <div className="flex items-center gap-2">
-            {selectedLearnerIds.length > 0 && (
-              <Button
-                size="sm"
-                className="gap-1 h-7 text-xs"
-                onClick={() => setPromoteDialogOpen(true)}
-              >
-                <ArrowUp className="h-3.5 w-3.5" />
-
-                {translatePage("Promote Selected (")}{selectedLearnerIds.length})
-              </Button>
-            )}
-            <span className="text-xs text-muted-foreground">{translatePage("Show:")}</span>
-            <Select value={String(pageSize)} onValueChange={(v) => setPageSize(Number(v))}>
-              <SelectTrigger className="h-7 w-[80px] text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="25">25</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
-                <SelectItem value="-1">{translatePage("All")}</SelectItem>
-              </SelectContent>
-            </Select>
+      {selectedLearnerIds.length > 0 && (
+        <CardHeader className="shrink-0 py-3 px-4">
+          <div className="flex items-center justify-end">
+            <Button
+              size="sm"
+              className="gap-1 h-7 text-xs"
+              onClick={() => setPromoteDialogOpen(true)}
+            >
+              <ArrowUp className="h-3.5 w-3.5" />
+              {translatePage("Promote Selected (")}{selectedLearnerIds.length})
+            </Button>
           </div>
-        </div>
-      </CardHeader>
+        </CardHeader>
+      )}
       <CardContent className="flex-1 min-h-0 overflow-hidden p-0">
         {loading ? (
           <div className="space-y-2 p-4">
@@ -747,14 +732,21 @@ const Learners = () => {
 
   return (
     <DashboardLayout>
-      <div className="flex flex-col h-full min-h-0 space-y-1">
+      <div className="flex flex-col h-full min-h-0 space-y-0 lg:-my-4">
         {/* Header with Search and Filter inline */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div>
+            <img
+              src={schoolInfo?.logo_url || SCHOOL_LOGO}
+              alt={translatePage("School Logo")}
+              className="hidden h-24 w-24 shrink-0 object-contain lg:block"
+            />
+            <div className="min-w-0">
+              <div role="heading" aria-level={1} className="whitespace-nowrap text-base font-semibold sm:text-lg">
+                {translatePage("All Learners (")}{filteredLearners.length})
+              </div>
               {selectedGrade && (
-                <p className="text-base text-muted-foreground">
-
+                <p className="truncate text-sm text-muted-foreground">
                   {translatePage("Showing learners for")} {currentGradeName || selectedGrade}
                 </p>
               )}
@@ -763,6 +755,20 @@ const Learners = () => {
           
           {/* Search, Filter, and Add Button Row */}
           <div className="flex flex-wrap items-center gap-2 flex-1 lg:max-w-3xl">
+            <div className="flex shrink-0 items-center gap-1.5">
+              <span className="whitespace-nowrap text-xs text-muted-foreground">{translatePage("Show:")}</span>
+              <Select value={String(pageSize)} onValueChange={(v) => setPageSize(Number(v))}>
+                <SelectTrigger className="h-9 w-[76px] text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="25">25</SelectItem>
+                  <SelectItem value="50">50</SelectItem>
+                  <SelectItem value="100">100</SelectItem>
+                  <SelectItem value="-1">{translatePage("All")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input 
