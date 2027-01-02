@@ -124,6 +124,7 @@ export default function Auth() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading || isSubmitting) return;
     setIsSubmitting(true);
     
     if (rememberMe) {
@@ -657,8 +658,10 @@ export default function Auth() {
                 </Link>
               </div>
 
-              <Button type="submit" className="w-full h-11 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-base font-semibold mt-2" disabled={isSubmitting || isPrefetching}>
-                {isPrefetching ? (
+              <Button type="submit" className="w-full h-11 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-base font-semibold mt-2" disabled={isSubmitting || isPrefetching || loading}>
+                {loading && !isSubmitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-label={translatePage("Loading")} />
+                ) : isPrefetching ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-label={translatePage("Loading")} />
                 ) : isSubmitting ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{translatePage("Signing in...")}</>

@@ -47,7 +47,6 @@ export default function TeacherSettings() {
   const handleLogout = async () => {
     try {
       await logout();
-      navigate("/", { replace: true });
     } catch (error: any) {
       toast({
         title: translatePage("Error"),

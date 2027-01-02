@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useRef, ReactNode } from "react";
 import { azureApi } from "@/integrations/azure/client";
 import { useToast } from "@/hooks/use-toast";
 import { generateUUID } from "@/lib/utils";
@@ -14,6 +14,7 @@ import {
 } from "@/constants/sessionKeys";
 
 type UserRole = "admin" | "teacher" | "learner" | "parent" | "student" | "finance" | "developer";
+type LoginResult = { success: boolean; role: string | null; error?: string };
 
 interface AuthUser {
   id: string;
@@ -24,12 +25,12 @@ interface AuthUser {
 interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
-  login: (username: string, password: string, silent?: boolean) => Promise<{ success: boolean; role: string | null }>;
-  loginAdmin: (email: string, password: string) => Promise<{ success: boolean; role: string | null }>;
-  loginTeacher: (tscNumber: string, idNumber: string) => Promise<{ success: boolean; role: string | null }>;
-  loginLearner: (admissionNumber: string, birthCertificate: string) => Promise<{ success: boolean; role: string | null; error?: string }>;
+  login: (username: string, password: string, silent?: boolean) => Promise<LoginResult>;
+  loginAdmin: (email: string, password: string) => Promise<LoginResult>;
+  loginTeacher: (tscNumber: string, idNumber: string) => Promise<LoginResult>;
+  loginLearner: (admissionNumber: string, birthCertificate: string) => Promise<LoginResult>;
   validateCredentials: (username: string, password: string) => Promise<{ success: boolean; role: string | null; userType: string | null }>;
-  logout: () => Promise<void>;
+  logout: (silent?: boolean) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -45,9 +46,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const sessionCheckRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
-    checkSession();
+    if (!sessionCheckRef.current) {
+      sessionCheckRef.current = checkSession();
+    }
   }, []);
 
   const checkSession = async () => {
@@ -153,10 +157,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { data, error } = await azureApi.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
-        password: password.trim(),
+        password,
       });
 
-      if (!error && data.user) {
+      if (error) return { success: false, role: null, error: error.message };
+
+      if (data?.user) {
         const role = data.role as UserRole | undefined;
         if (role) {
           setUser({
@@ -183,12 +189,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           return { success: true, role };
         }
+        return { success: false, role: null, error: "Your account has no assigned role." };
       }
 
-      return { success: false, role: null };
+      return { success: false, role: null, error: "Authentication service returned no user." };
     } catch (error: any) {
       console.error("Admin login error:", error);
-      return { success: false, role: null };
+      return { success: false, role: null, error: error?.message || "Authentication service unavailable." };
     }
   };
 
@@ -268,7 +275,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
       const teacherData = teacherResults?.[0] || null;
 
-      if (!teacherError && teacherData) {
+      if (teacherError) {
+        return { success: false, role: null, error: teacherError.message };
+      }
+
+      if (teacherData) {
           localStorage.setItem(TEACHER_SESSION_KEY, sessionToken);
           localStorage.setItem(TEACHER_PROFILE_CACHE_KEY, JSON.stringify(teacherData));
           localStorage.setItem(TEACHER_SESSION_EXP_KEY, teacherData.expires_at || expiresAt.toISOString());
@@ -296,17 +307,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { success: false, role: null };
     } catch (error: any) {
       console.error("Teacher login error:", error);
-      return { success: false, role: null };
+      return { success: false, role: null, error: error?.message || "Authentication service unavailable." };
     }
   };
 
   const login = async (username: string, password: string, silent = false) => {
     try {
+      if (sessionCheckRef.current) await sessionCheckRef.current;
       setLoading(true);
+      const normalizedUsername = username.trim();
 
-      if (!username.includes("@")) {
+      if (!normalizedUsername.includes("@")) {
         // Try teacher login first (TSC/employee number + ID number)
-        const teacherResult = await loginTeacher(username, password, true);
+        const teacherResult = await loginTeacher(normalizedUsername, password, true);
         if (teacherResult.success) {
           if (!silent) {
             toast({
@@ -318,7 +331,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         // Try learner login (admission number + admission number)
-        const learnerResult = await loginLearner(username, password, true);
+        const learnerResult = await loginLearner(normalizedUsername, password, true);
         if (learnerResult.success) {
           if (!silent) {
             toast({
@@ -330,20 +343,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         if (learnerResult.error) {
+          const description = learnerResult.error.toLowerCase().includes("does not exist")
+            ? "The learner login database migration has not been installed. Run npm run migrate:postgres in the backend, then try again."
+            : learnerResult.error;
           toast({
             title: "Learner login unavailable",
-            description: learnerResult.error.toLowerCase().includes("does not exist")
-              ? "The learner login database migration has not been installed. Run npm run migrate:postgres in the backend, then try again."
-              : learnerResult.error,
+            description,
             variant: "destructive",
           });
-          return { success: false, role: null };
+          return { success: false, role: null, error: description };
+        }
+
+        if (teacherResult.error) {
+          toast({
+            title: "Teacher login unavailable",
+            description: teacherResult.error,
+            variant: "destructive",
+          });
+          return { success: false, role: null, error: teacherResult.error };
         }
       }
 
-      if (username.includes("@")) {
+      if (normalizedUsername.includes("@")) {
         // Staff sign-in requires email; portal usernames use their dedicated login procedures.
-        const adminResult = await loginAdmin(username, password, true);
+        const adminResult = await loginAdmin(normalizedUsername, password, true);
         if (adminResult.success) {
           if (!silent) {
             toast({
@@ -353,6 +376,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
           return adminResult;
         }
+        if (adminResult.error) {
+          const invalidCredentials = adminResult.error.toLowerCase().includes("invalid email or password");
+          const description = invalidCredentials
+            ? "Invalid credentials. Please verify your username and password."
+            : adminResult.error;
+          toast({
+            title: "Login Failed",
+            description,
+            variant: "destructive",
+          });
+          return { success: false, role: null, error: adminResult.error };
+        }
       }
 
       // Only show error after trying all authentication methods
@@ -361,14 +396,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: "Invalid credentials. Please verify your username and password.",
         variant: "destructive",
       });
-      return { success: false, role: null };
+      return { success: false, role: null, error: "Invalid credentials." };
     } catch (error: any) {
+      const message = error?.message || "Authentication service unavailable.";
       toast({
         title: "Error",
-        description: error.message,
+        description: message,
         variant: "destructive",
       });
-      return { success: false, role: null };
+      return { success: false, role: null, error: message };
     } finally {
       setLoading(false);
     }
@@ -377,42 +413,87 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Validate credentials WITHOUT creating a session (for 2FA flow)
   const validateCredentials = async (username: string, password: string): Promise<{ success: boolean; role: string | null; userType: string | null }> => {
     try {
-      // Check teacher credentials first
-      const { data: teacherResults } = await azureApi
-        .rpc("validate_teacher_credentials", {
-          _employee_number: username.trim(),
-          _id_number: password.trim(),
+      if (sessionCheckRef.current) await sessionCheckRef.current;
+      const normalizedUsername = username.trim();
+      let teacherLoginError: string | undefined;
+
+      if (!normalizedUsername.includes("@")) {
+        const { data: teacherResults, error: teacherError } = await azureApi
+          .rpc("validate_teacher_credentials", {
+            _employee_number: normalizedUsername,
+            _id_number: password.trim(),
+          });
+        const teacherData = teacherResults?.[0] || null;
+
+        if (teacherData) {
+          return { success: true, role: "teacher", userType: "teacher" };
+        }
+        teacherLoginError = teacherError?.message;
+
+        const { data: learnerData, error: learnerError } = await azureApi
+          .rpc("validate_learner_credentials", {
+            _admission: normalizedUsername,
+            _birth: password.trim(),
+          });
+
+        if (learnerData && learnerData.length > 0) {
+          return { success: true, role: "learner", userType: "learner" };
+        }
+        if (learnerError) {
+          toast({
+            title: "Learner login unavailable",
+            description: learnerError.message,
+            variant: "destructive",
+          });
+          return { success: false, role: null, userType: null };
+        }
+        if (teacherLoginError) {
+          toast({
+            title: "Teacher login unavailable",
+            description: teacherLoginError,
+            variant: "destructive",
+          });
+          return { success: false, role: null, userType: null };
+        }
+
+        toast({
+          title: "Login Failed",
+          description: "Invalid credentials. Please verify your username and password.",
+          variant: "destructive",
         });
-      const teacherData = teacherResults?.[0] || null;
-
-      if (teacherData) {
-        return { success: true, role: "teacher", userType: "teacher" };
-      }
-
-      // Check learner credentials (admission number + learner password)
-      const { data: learnerData } = await azureApi
-        .rpc("validate_learner_credentials", {
-          _admission: username.trim(),
-          _birth: password.trim(),
-        });
-
-      if (learnerData && learnerData.length > 0) {
-        return { success: true, role: "learner", userType: "learner" };
+        return { success: false, role: null, userType: null };
       }
 
       // Check admin credentials (verify by signing in briefly, then signing out)
       const { data, error } = await azureApi.auth.signInWithPassword({
-        email: username.trim().toLowerCase(),
-        password: password.trim(),
+        email: normalizedUsername.toLowerCase(),
+        password,
       });
 
-      if (!error && data.user) {
+      if (error) {
+        const description = error.message.toLowerCase().includes("invalid email or password")
+          ? "Invalid credentials. Please verify your username and password."
+          : error.message;
+        toast({
+          title: "Login Failed",
+          description,
+          variant: "destructive",
+        });
+        return { success: false, role: null, userType: null };
+      }
+
+      if (data?.user) {
         // IMPORTANT: while authenticated, read activation + role (RLS may require auth)
-        const { data: profileData } = await azureApi
+        const { data: profileData, error: profileError } = await azureApi
           .from("profiles")
           .select("is_activated, activation_status")
           .eq("id", data.user.id)
           .maybeSingle();
+
+        if (profileError) {
+          await azureApi.auth.signOut();
+          throw profileError;
+        }
 
         if (profileData && profileData.is_activated === false) {
           await azureApi.auth.signOut();
@@ -424,7 +505,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return { success: false, role: null, userType: null };
         }
 
-        const { data: roleData } = await azureApi
+        const { data: roleData, error: roleError } = await azureApi
           .from("user_roles")
           .select("role")
           .eq("user_id", data.user.id)
@@ -432,6 +513,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // Sign out after we’ve read what we need (this function should not keep a session)
         await azureApi.auth.signOut();
+
+        if (roleError) {
+          toast({
+            title: "Unable to verify your account",
+            description: roleError.message,
+            variant: "destructive",
+          });
+          return { success: false, role: null, userType: null };
+        }
 
         if (roleData?.role) {
           return { success: true, role: roleData.role, userType: "admin" };
@@ -462,55 +552,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const logout = async () => {
+  const logout = async (silent = false) => {
     const learnerToken = localStorage.getItem(LEARNER_SESSION_KEY);
     const teacherToken = localStorage.getItem(TEACHER_SESSION_KEY);
+    const cleanupTasks: Promise<void>[] = [];
 
-    try {
-      if (learnerToken) {
+    const revokePortalSession = (procedure: string, sessionToken: string, label: string) => {
+      cleanupTasks.push((async () => {
         try {
-          await (azureApi as any).rpc("delete_learner_session", {
-            p_session_token: learnerToken,
+          const { error } = await (azureApi as any).rpc(procedure, {
+            p_session_token: sessionToken,
           });
-        } catch (rpcError: any) {
-          console.warn("Unable to delete learner session on logout:", rpcError);
+          if (error) console.warn(`Unable to delete ${label} session on logout:`, error);
+        } catch (error) {
+          console.warn(`Unable to delete ${label} session on logout:`, error);
         }
-      }
+      })());
+    };
 
-      if (teacherToken) {
-        try {
-          await (azureApi as any).rpc("delete_teacher_session", {
-            p_session_token: teacherToken,
-          });
-        } catch (rpcError: any) {
-          console.warn("Unable to delete teacher session on logout:", rpcError);
-        }
-      }
-    } finally {
-      localStorage.removeItem(LEARNER_SESSION_KEY);
-      localStorage.removeItem(LEARNER_PROFILE_CACHE_KEY);
-      localStorage.removeItem(LEARNER_SESSION_EXP_KEY);
-      localStorage.removeItem(LEARNER_FORCE_PASSWORD_CHANGE_KEY);
-      localStorage.removeItem(LEARNER_FORCE_PASSWORD_PROMPT_SHOWN_KEY);
+    if (learnerToken) {
+      revokePortalSession("delete_learner_session", learnerToken, "learner");
+    }
+    if (teacherToken) {
+      revokePortalSession("delete_teacher_session", teacherToken, "teacher");
+    }
 
-      localStorage.removeItem(TEACHER_SESSION_KEY);
-      localStorage.removeItem(TEACHER_PROFILE_CACHE_KEY);
-      localStorage.removeItem(TEACHER_SESSION_EXP_KEY);
-      localStorage.removeItem("remembered_username");
+    const authSignOutTask = azureApi.auth.signOut().then(({ error }) => {
+      if (error) console.warn("Staff sign-out failed during logout:", error);
+    }).catch((error) => {
+      console.warn("Staff sign-out failed during logout:", error);
+    });
 
-      try {
-        await azureApi.auth.signOut();
-      } catch (authError: any) {
-        console.warn("Supabase sign-out failed during logout fallback:", authError);
-      }
+    localStorage.removeItem(LEARNER_SESSION_KEY);
+    localStorage.removeItem(LEARNER_PROFILE_CACHE_KEY);
+    localStorage.removeItem(LEARNER_SESSION_EXP_KEY);
+    localStorage.removeItem(LEARNER_FORCE_PASSWORD_CHANGE_KEY);
+    localStorage.removeItem(LEARNER_FORCE_PASSWORD_PROMPT_SHOWN_KEY);
 
-      setUser(null);
+    localStorage.removeItem(TEACHER_SESSION_KEY);
+    localStorage.removeItem(TEACHER_PROFILE_CACHE_KEY);
+    localStorage.removeItem(TEACHER_SESSION_EXP_KEY);
+    localStorage.removeItem("remembered_username");
+    setUser(null);
 
+    if (!silent) {
       toast({
         title: "Logged Out",
         description: "You have been logged out successfully",
       });
     }
+
+    await Promise.all([...cleanupTasks, authSignOutTask]);
   };
 
   return (

@@ -327,11 +327,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     profileCache = null;
     profileCacheUserId = null;
     await logout();
-    toast({
-      title: translateDashboard("Logged out"),
-      description: translateDashboard("You have been successfully logged out."),
-    });
-    navigate("/");
   };
 
   useEffect(() => {

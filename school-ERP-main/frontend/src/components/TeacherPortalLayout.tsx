@@ -181,8 +181,6 @@ export function TeacherPortalLayout() {
       await logout();
     } catch (error: any) {
       console.error("Teacher logout failed:", error);
-    } finally {
-      navigate("/auth", { replace: true });
     }
   };
 

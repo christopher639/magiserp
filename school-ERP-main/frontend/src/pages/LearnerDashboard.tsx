@@ -5,7 +5,7 @@ import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/compon
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, Award, AlertCircle, Users, BarChart3 } from "lucide-react";
+import { TrendingUp, Award, AlertCircle, Users, BarChart3, Loader2 } from "lucide-react";
 import { azureApi } from "@/integrations/azure/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, ComposedChart, Area } from "recharts";
@@ -53,7 +53,7 @@ export default function LearnerDashboard() {
     return { label: "B.E", description: "Below Expectation", color: "text-black dark:text-black", points: 1 };
   };
   
-  const preloaded = readLearnerPreload();
+  const preloaded = readLearnerPreload(learner?.id);
 
   const [stats, setStats] = useState({
     totalSubjects: 0,
@@ -69,6 +69,7 @@ export default function LearnerDashboard() {
   const [learningAreaGradePositions, setLearningAreaGradePositions] = useState<Record<string, { position: number; total: number }>>({});
   const [currentPeriod, setCurrentPeriod] = useState<{ year: string; term: string } | null>(preloaded?.period || null);
   const [loading, setLoading] = useState(!preloaded);
+  const [performanceLoadError, setPerformanceLoadError] = useState(false);
   const [gradeName, setGradeName] = useState("");
   const [promotionHistory, setPromotionHistory] = useState<any[]>([]);
   const [allGrades, setAllGrades] = useState<{id: string; name: string; isCurrent: boolean}[]>([]);
@@ -87,6 +88,7 @@ export default function LearnerDashboard() {
 
   const fetchAllData = async () => {
     if (!learner) return;
+    setPerformanceLoadError(false);
 
     try {
       const cachedSummary = readLearnerDashboardCache(learner.id);
@@ -127,11 +129,19 @@ export default function LearnerDashboard() {
       } else {
         // Fetch released performance data through the learner session so custom learner logins can see their marks securely
         const learnerSessionToken = localStorage.getItem(LEARNER_SESSION_KEY);
-        const { data: performanceRows } = learnerSessionToken
-          ? await (azureApi as any).rpc("get_learner_performance_by_session", {
-              p_session_token: learnerSessionToken,
-            })
-          : { data: [] };
+        if (!learnerSessionToken) {
+          setPerformanceLoadError(true);
+          throw new Error("Learner session is missing. Please sign in again.");
+        }
+
+        const { data: performanceRows, error: performanceError } = await (azureApi as any)
+          .rpc("get_learner_performance_by_session", {
+            p_session_token: learnerSessionToken,
+          });
+        if (performanceError) {
+          setPerformanceLoadError(true);
+          throw performanceError;
+        }
 
         performanceData = (performanceRows || []).map((row: any) => ({
           ...row,
@@ -149,6 +159,7 @@ export default function LearnerDashboard() {
       }
 
       setPerformance(performanceData || []);
+      setPerformanceLoadError(false);
 
       // Keep the selected filter and the visible dropdown option in sync. The
       // current school term may have no released marks yet, while an earlier
@@ -1147,16 +1158,35 @@ export default function LearnerDashboard() {
         </div>
       )}
 
-      {tableData.length === 0 && (
+      {loading && tableData.length === 0 && (
+        <div className="col-span-full flex min-h-[50vh] flex-col items-center justify-center gap-2 text-muted-foreground">
+          <Loader2 className="h-7 w-7 animate-spin" />
+          <p className="text-sm">{translatePage("Loading performance")}</p>
+        </div>
+      )}
+
+      {!loading && tableData.length === 0 && (
         <div className="col-span-full flex min-h-[50vh] items-center justify-center">
           <Card className="w-full max-w-2xl border-dashed">
             <CardContent className="py-12 text-center">
-              <BarChart3 className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
-              <p className="font-semibold">{translatePage("No marks found")}</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-
-                {translatePage("No marks are available for the selected grade, term, and exam.")}
+              {performanceLoadError ? (
+                <AlertCircle className="mx-auto mb-3 h-8 w-8 text-destructive" />
+              ) : (
+                <BarChart3 className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
+              )}
+              <p className="font-semibold">
+                {translatePage(performanceLoadError ? "Unable to load performance" : "No marks found")}
               </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {translatePage(performanceLoadError
+                  ? "Please check your connection and try again."
+                  : "No marks are available for the selected grade, term, and exam.")}
+              </p>
+              {performanceLoadError && (
+                <Button className="mt-4" size="sm" variant="outline" onClick={() => void fetchAllData()}>
+                  {translatePage("Retry")}
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>

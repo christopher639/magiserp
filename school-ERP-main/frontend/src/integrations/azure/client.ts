@@ -110,16 +110,22 @@ const auth = {
   async updateUser(attributes: Record<string, unknown>) { return authRequest("/api/auth/user", attributes, "PATCH"); },
   async signOut() {
     const session = readSession();
+    const headers = apiRequestHeaders();
+    const clearSignedOutSession = () => {
+      if (session?.access_token && readSession()?.access_token === session.access_token) {
+        localStorage.removeItem("azure_session");
+      }
+    };
     try {
       const response = await fetch(`${API_URL}/api/auth/sign-out`, {
         method: "POST",
-        headers: apiRequestHeaders(),
+        headers,
       });
       const result = await response.json();
-      localStorage.removeItem("azure_session");
+      clearSignedOutSession();
       return { error: response.ok ? null : { message: result.error || utilityT("Sign out failed") } };
     } catch (error) {
-      localStorage.removeItem("azure_session");
+      clearSignedOutSession();
       return { error: session ? { message: error instanceof Error ? error.message : utilityT("Sign out failed") } : null };
     }
   },

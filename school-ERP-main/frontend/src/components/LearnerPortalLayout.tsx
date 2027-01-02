@@ -251,8 +251,6 @@ export default function LearnerPortalLayout() {
       await logout();
     } catch (error) {
       console.error("Logout failed:", error);
-    } finally {
-      navigate("/auth", { replace: true });
     }
   };
 

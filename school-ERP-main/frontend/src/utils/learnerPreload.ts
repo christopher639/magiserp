@@ -1,10 +1,11 @@
 import { azureApi } from "@/integrations/azure/client";
-import { LEARNER_SESSION_KEY } from "@/constants/sessionKeys";
+import { LEARNER_PROFILE_CACHE_KEY, LEARNER_SESSION_KEY } from "@/constants/sessionKeys";
 
-export const LEARNER_PRELOAD_KEY = "learner_dashboard_preload_v2";
+export const LEARNER_PRELOAD_KEY = "learner_dashboard_preload_v3";
 export const LEARNER_DASHBOARD_CACHE_KEY = "learner_dashboard_cache_v2";
 
 export interface LearnerPreloadPayload {
+  learnerId: string;
   period: { year: string; term: string } | null;
   performance: any[];
   cachedAt: number;
@@ -35,6 +36,11 @@ const mapPerformanceRows = (rows: any[]) =>
 export async function preloadLearnerDashboard(): Promise<void> {
   try {
     const sessionToken = localStorage.getItem(LEARNER_SESSION_KEY);
+    const cachedLearner = JSON.parse(localStorage.getItem(LEARNER_PROFILE_CACHE_KEY) || "null");
+    const learnerId = typeof cachedLearner?.id === "string" ? cachedLearner.id : null;
+    if (!sessionToken || !learnerId) {
+      throw new Error("Cannot preload the learner dashboard without an active learner session.");
+    }
 
     const [periodResult, performanceResult] = await Promise.all([
       azureApi
@@ -46,10 +52,13 @@ export async function preloadLearnerDashboard(): Promise<void> {
         ? (azureApi as any).rpc("get_learner_performance_by_session", {
             p_session_token: sessionToken,
           })
-        : Promise.resolve({ data: [] }),
+        : Promise.resolve({ data: [], error: null }),
     ]);
+    if (periodResult.error) console.warn("Learner academic period preload failed:", periodResult.error);
+    if (performanceResult.error) throw performanceResult.error;
 
     const payload: LearnerPreloadPayload = {
+      learnerId,
       period: periodResult.data
         ? { year: periodResult.data.academic_year, term: periodResult.data.term }
         : null,
@@ -63,13 +72,15 @@ export async function preloadLearnerDashboard(): Promise<void> {
   }
 }
 
-export function readLearnerPreload(): LearnerPreloadPayload | null {
+export function readLearnerPreload(learnerId?: string | null): LearnerPreloadPayload | null {
   try {
+    if (!learnerId) return null;
     const raw = sessionStorage.getItem(LEARNER_PRELOAD_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as LearnerPreloadPayload;
     // Only trust a fresh preload (5 minutes)
     if (!parsed?.cachedAt || Date.now() - parsed.cachedAt > 5 * 60 * 1000) return null;
+    if (parsed.learnerId !== learnerId) return null;
     return parsed;
   } catch {
     return null;
@@ -78,11 +89,12 @@ export function readLearnerPreload(): LearnerPreloadPayload | null {
 
 export function readLearnerDashboardCache(learnerId?: string | null): LearnerDashboardCachePayload | null {
   try {
+    if (!learnerId) return null;
     const raw = sessionStorage.getItem(LEARNER_DASHBOARD_CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as LearnerDashboardCachePayload;
     if (!parsed?.cachedAt || Date.now() - parsed.cachedAt > 5 * 60 * 1000) return null;
-    if (learnerId && parsed.learnerId && parsed.learnerId !== learnerId) return null;
+    if (parsed.learnerId !== learnerId) return null;
     return parsed;
   } catch {
     return null;

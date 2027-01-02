@@ -130,7 +130,6 @@ export default function FinanceDashboard() {
 
   const handleLogout = async () => {
     await logout();
-    navigate("/auth", { replace: true });
   };
 
   const activeSection = searchParams.get("section") || "overview";

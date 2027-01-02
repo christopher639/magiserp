@@ -34,6 +34,7 @@ The first screenshot shows the Super Administration Account dashboard. Learner r
 - [Super Administration Account](#super-administration-account)
 - [Student Portal Screenshots](#student-portal-screenshots)
 - [Technology](#technology)
+- [Architecture](#architecture)
 - [Run locally](#run-locally)
 - [Configuration](#configuration)
 - [HTTP API](#http-api)
@@ -114,6 +115,10 @@ Sample mobile screens from the learner portal and sign-in page. Entered sign-in 
 | Database | PostgreSQL with versioned SQL migrations |
 | Offline/browser features | IndexedDB, service worker, browser local storage |
 | Quality tools | ESLint, TypeScript, Node's built-in test runner |
+
+## Architecture
+
+See the [system architecture diagram and request/session model](docs/architecture.md).
 
 ## Run locally
 

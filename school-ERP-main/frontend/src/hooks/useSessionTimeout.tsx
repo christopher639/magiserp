@@ -27,9 +27,11 @@ export function useSessionTimeout() {
   const { t } = useLanguage();
   const auth = useOptionalAuth();
   const user = auth?.user ?? null;
-  const logout = auth?.logout ?? (async () => {});
+  const logout = auth?.logout ?? (async (_silent?: boolean) => {});
   const navigate = useNavigate();
   const { toast } = useToast();
+  const userRef = useRef(user);
+  userRef.current = user;
 
   const [showWarning, setShowWarning] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(0);
@@ -44,16 +46,18 @@ export function useSessionTimeout() {
   const handleLogout = useCallback(async () => {
     if (loggingOutRef.current) return;
     loggingOutRef.current = true;
+    const expiredUser = user;
     setShowWarning(false);
     localStorage.removeItem(LAST_ACTIVITY_KEY);
-    await logout();
+    await logout(true);
+    if (userRef.current && userRef.current !== expiredUser) return;
     toast({
       title: t("Session Expired"),
       description: t("You have been logged out due to inactivity."),
       variant: "destructive",
     });
     navigate("/auth");
-  }, [logout, navigate, toast]);
+  }, [logout, navigate, toast, user]);
 
   const markActivity = useCallback(() => {
     writeLastActivity(Date.now());
